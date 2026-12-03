@@ -200,6 +200,7 @@ html[lang="ja"] td, html[lang="ja"] th, html[lang="ko"] td, html[lang="ko"] th {
 <a href="#getting-started" style="color: #a5f3fc; margin-right: 20px; text-decoration: none;">Getting Started</a>
 <a href="#prefab-palette" style="color: #a5f3fc; margin-right: 20px; text-decoration: none;">Prefab Palette</a>
 <a href="#painting-controls" style="color: #a5f3fc; margin-right: 20px; text-decoration: none;">Painting &amp; Controls</a>
+<a href="#terrain-filters-projection" style="color: #a5f3fc; margin-right: 20px; text-decoration: none;">Terrain Filters &amp; Surface Projection</a>
 <a href="#visuals-variation" style="color: #a5f3fc; margin-right: 20px; text-decoration: none;">Visuals &amp; Variation</a>
 <a href="#transform-placement" style="color: #a5f3fc; margin-right: 20px; text-decoration: none;">Transform &amp; Placement</a>
 <a href="#hierarchy-tags-layers-scripts" style="color: #a5f3fc; margin-right: 20px; text-decoration: none;">Hierarchy, Tags, Layers &amp; Scripts</a>
@@ -213,7 +214,7 @@ html[lang="ja"] td, html[lang="ja"] th, html[lang="ko"] td, html[lang="ko"] th {
 <h3>Quick Start</h3>
 <ol>
 <li>Open <strong>Tools → DPT Games → Prefab Painter</strong> from the Unity menu bar. The window can be docked or resized; narrower layouts stack controls vertically while wider layouts display multiple columns.</li>
-<li>Drag individual prefabs onto a group to add them there. To automatically organise a folder hierarchy, drop its top-level folder into <strong>Create Groups from Subfolders</strong> at the top of the Prefab Palette. Each immediate child folder becomes a named group; nested folders are included in their nearest top-level group.</li>
+<li>Drag individual prefabs onto a palette group. To import a folder, use the same group’s <strong>Drag &amp; Drop Prefabs or Folders Here</strong> area. Prefabs directly inside the folder go into that group; prefabs in subfolders are organised into groups automatically.</li>
 <li>Set <strong>Paintable Layer</strong> to match the layer your terrain or ground surfaces use.</li>
 <li><strong>Optional:</strong> Assign a <strong>Parent Object</strong> to organise painted prefabs under a specific parent, or click <strong>New</strong> to create one. You can leave this unset and start painting without manually assigning a parent.</li>
 <li>Click the green <strong>START PAINTING [']</strong> button. This enables the tool, but by default the <strong>Ctrl</strong> modifier is still required for ordinary brush painting.</li>
@@ -224,7 +225,7 @@ html[lang="ja"] td, html[lang="ja"] th, html[lang="ko"] td, html[lang="ko"] th {
     </div>
 <h2 id="prefab-palette">Prefab Palette</h2>
 <p>The palette is where you manage which prefabs the painter can place. It supports multiple groups, saveable presets, and several ways to add and remove assets.</p>
-<div class="note"><strong>Organised folder import:</strong> Drop your parent folder into the <strong>Create Groups from Subfolders</strong> area above the palette groups to automatically create groups from its immediate subfolders. For example, <code>Nature/Trees</code>, <code>Nature/Rocks</code> and <code>Nature/Plants</code> become three groups. Deeper folders remain within their nearest child group. Prefabs stored directly in the parent folder go into a group named after the parent folder. Existing groups with matching names are reused and duplicate prefabs are skipped. If instead you drop a folder inside an <strong>existing group</strong>, all prefabs are added to that one group. Imports run incrementally so large folders do not need to load at once. Only the first ten groups have number-key shortcuts; later groups remain selectable in the window.</div>
+<div class="note"><strong>Organised folder import:</strong> Drop <code>Nature</code> onto an existing group’s <strong>Drag &amp; Drop Prefabs or Folders Here</strong> area. Prefabs directly inside <code>Nature</code> go into the receiving group. Prefabs under <code>Nature/Trees</code>, <code>Nature/Rocks</code> and <code>Nature/Plants</code> go into the <strong>Trees</strong>, <strong>Rocks</strong> and <strong>Plants</strong> groups. Deeper subfolders stay in their nearest top-level group. Existing groups with matching names are reused and duplicate prefabs in a group are skipped. Imports run in batches. An unused empty receiving group may be removed; groups with prefabs or configured overrides are kept.</div>
 <table>
 <thead>
 <tr>
@@ -251,7 +252,7 @@ html[lang="ja"] td, html[lang="ja"] th, html[lang="ko"] td, html[lang="ko"] th {
 </tr>
 <tr>
 <td><strong>Groups &amp; Overrides</strong></td>
-<td>Add groups with <strong>+ Group</strong> or automatically create them by dropping a parent folder into <strong>Create Groups from Subfolders</strong>. Press <span class="shortcut-tag">1</span>–<span class="shortcut-tag">9</span> / <span class="shortcut-tag">0</span> to toggle the first ten groups; additional groups can be toggled in the editor window. With no group activated, all groups are available for painting. You can configure per-group Spawn Layer, Paintable Layer, Parent Object and Terrain Splatmap overrides.</td>
+<td>Add groups with <strong>+ Group</strong>, or drop a folder onto the regular group drop area to organise its subfolders. Number keys <span class="shortcut-tag">1</span>–<span class="shortcut-tag">9</span> / <span class="shortcut-tag">0</span> toggle the first ten groups; select additional groups in the window. Use <strong>Group Overrides</strong> and open a group’s <strong>Overrides</strong> to customise its parent, layers or surface filters.</td>
 </tr>
 <tr>
 <td><strong>Marquee Selection</strong></td>
@@ -356,6 +357,13 @@ html[lang="ja"] td, html[lang="ja"] th, html[lang="ko"] td, html[lang="ko"] th {
 </tr>
 </tbody>
 </table>
+<h2 id="terrain-filters-projection">Terrain Filters &amp; Surface Projection</h2>
+<p>Use <strong>Terrain Splatmaps</strong> for texture layers on a Unity Terrain, or the optional <strong>Vertex 3D Terrain Biome Mask</strong> for biomes painted with Terrain Atlas on a mesh. If both filters apply to a placement, it must pass both.</p>
+<h3>Filter placement by Vertex 3D Terrain biome</h3>
+<ol><li>With Vertex 3D Terrain installed, paint biomes using <strong>Terrain Atlas</strong> and make sure the painted mesh is the surface sampled by a <strong>Mesh Collider</strong>. Set <strong>Paintable Layer</strong> to include that surface.</li><li>Enable <strong>Use Vertex 3D Terrain Biome Mask</strong>. The painter looks for <code>GroundLibrary_Default</code>; if your surface uses a different library, assign it in <strong>Biome Library</strong>. Open <strong>Allowed Atlas Biomes</strong> and select the biomes where placement is allowed.</li><li>Set <strong>Minimum Combined Weight</strong>. At 0.5, for example, the selected biomes must contribute at least half the weight at the sampled point. Select at least one biome and test both a solid patch and a blended edge.</li></ol>
+<p>For a different filter on one group, enable <strong>Group Overrides</strong>, open that group’s <strong>Overrides</strong>, and enable <strong>Override Vertex Biome Mask</strong>. Turn <strong>Enable Mask For Group</strong> on to supply its own biome selection and threshold, or off to exempt that group from the global biome mask. The library is shared.</p>
+<h3>Paint on walls, ceilings and inside tunnels</h3>
+<p><strong>Automatic</strong> tries the nearby surface using its local normal first and can fall back to vertical projection on open terrain. For a tunnel or ceiling near another surface, choose <strong>Local Surface</strong> to prevent that vertical fallback. Adjust <strong>Local Projection Range</strong> to suit the distance to the intended surface and test the preview before placing. <strong>Legacy Vertical</strong> uses downward projection for conventional open ground.</p>
 <h2 id="visuals-variation">Visuals &amp; Variation</h2>
 <p>Per-instance visual variation using the DPT shader pipeline. These options add variety across painted objects without creating extra materials or breaking GPU batching.</p>
 <table>

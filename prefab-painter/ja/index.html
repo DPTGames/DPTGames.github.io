@@ -200,6 +200,7 @@ html[lang="ja"] td, html[lang="ja"] th, html[lang="ko"] td, html[lang="ko"] th {
 <a href="#getting-started" style="color: #a5f3fc; margin-right: 20px; text-decoration: none;">はじめに</a>
 <a href="#prefab-palette" style="color: #a5f3fc; margin-right: 20px; text-decoration: none;">プレハブパレット</a>
 <a href="#painting-controls" style="color: #a5f3fc; margin-right: 20px; text-decoration: none;">ペイントと操作</a>
+<a href="#terrain-filters-projection" style="color: #a5f3fc; margin-right: 20px; text-decoration: none;">地形フィルターと表面への投影</a>
 <a href="#visuals-variation" style="color: #a5f3fc; margin-right: 20px; text-decoration: none;">表示とバリエーション</a>
 <a href="#transform-placement" style="color: #a5f3fc; margin-right: 20px; text-decoration: none;">変形と配置</a>
 <a href="#hierarchy-tags-layers-scripts" style="color: #a5f3fc; margin-right: 20px; text-decoration: none;">階層、タグ、レイヤー、スクリプト</a>
@@ -213,7 +214,7 @@ html[lang="ja"] td, html[lang="ja"] th, html[lang="ko"] td, html[lang="ko"] th {
 <h3>クイックスタート</h3>
 <ol>
 <li>Unityのメニューバーから <strong>Tools → DPT Games → Prefab Painter</strong> を開きます。ウィンドウはドッキングとサイズ変更に対応しています。狭い場合はコントロールが縦に並び、広い場合は複数列で表示されます。</li>
-<li>個々のプレハブを既存グループへドラッグして追加できます。フォルダー階層を自動整理するには、最上位フォルダーをパレット上部の <strong>Create Groups from Subfolders</strong> へドロップします。直下の子フォルダーごとに名前付きグループが作成され、さらに深いフォルダーの内容は最も近い上位グループへまとめられます。</li>
+<li>個別のプレハブはパレットのグループへドラッグします。フォルダーも同じグループ内の <strong>Drag &amp; Drop Prefabs or Folders Here</strong> にドロップします。フォルダー直下のプレハブはドロップ先に入り、子フォルダー内のプレハブは自動でグループ分けされます。</li>
 <li>地形や地面のレイヤーに合わせて <strong>Paintable Layer</strong> を設定します。</li>
 <li>必要な場合のみ <strong>Parent Object</strong> を割り当てるか、 <strong>New</strong> をクリックして新規作成します。親オブジェクトの手動指定は必須ではありません。</li>
 <li>緑色の <strong>START PAINTING [']</strong> ボタンをクリックします。これでツールが有効になりますが、初期設定では通常のブラシペイントに <strong>Ctrl</strong> キーを押し続ける必要があります。</li>
@@ -224,7 +225,7 @@ html[lang="ja"] td, html[lang="ja"] th, html[lang="ko"] td, html[lang="ko"] th {
     </div>
 <h2 id="prefab-palette">プレハブパレット</h2>
 <p>パレットでは配置対象のプレハブを管理します。複数グループ、保存できるプリセット、追加・削除の各種操作に対応しています。</p>
-<div class="note"><strong>フォルダーを自動グループ化：</strong> 親フォルダーを、パレットグループの上にある <strong>Create Groups from Subfolders</strong> 領域へドロップすると、直下の子フォルダーから自動的にグループが作成されます。たとえば <code>Nature/Trees</code>、 <code>Nature/Rocks</code> 、 <code>Nature/Plants</code> は3つのグループになります。さらに深い階層は対応する上位グループに含まれます。親フォルダー直下のプレハブは親フォルダー名のグループに入ります。同名のグループは再利用され、重複プレハブはスキップされます。フォルダーを <strong>既存グループ</strong>へドロップした場合は、すべてそのグループに追加されます。大量のフォルダーも段階的に読み込まれます。数字キーによる切り替えは最初の10グループのみで、追加グループはウィンドウから選択できます。</div>
+<div class="note"><strong>フォルダーを自動グループ化：</strong> <code>Nature</code> を、既存グループ内の <strong>Drag &amp; Drop Prefabs or Folders Here</strong> へドロップします。<code>Nature</code> 直下のプレハブはドロップ先のグループに追加されます。<code>Nature/Trees</code>、<code>Nature/Rocks</code>、<code>Nature/Plants</code> 以下は、それぞれ <strong>Trees</strong>、<strong>Rocks</strong>、<strong>Plants</strong> グループに入ります。さらに深い階層も最初の子フォルダーのグループに含まれます。同名のグループは再利用され、グループ内の重複はスキップされます。インポートは分割して処理されます。未使用で空のドロップ先グループは削除される場合がありますが、プレハブやオーバーライド設定があるグループは残ります。</div>
 <table>
 <thead>
 <tr>
@@ -251,7 +252,7 @@ html[lang="ja"] td, html[lang="ja"] th, html[lang="ko"] td, html[lang="ko"] th {
 </tr>
 <tr>
 <td><strong>グループと個別設定</strong></td>
-<td>グループは <strong>+ Group</strong> で追加できます。または親フォルダーを <strong>Create Groups from Subfolders</strong>にドロップして自動作成できます。最初の10グループは <span class="shortcut-tag">1</span>–<span class="shortcut-tag">9</span> / <span class="shortcut-tag">0</span> で切り替えます。それ以降のグループはエディター内で選択できます。どのグループも有効にしていない場合、全グループからペイントできます。グループごとにSpawn Layer、Paintable Layer、Parent Object、Terrain Splatmapを個別設定できます。</td>
+<td><strong>+ Group</strong> で追加するか、通常のドロップ領域にフォルダーをドロップして子フォルダーを自動整理します。最初の10グループは <span class="shortcut-tag">1</span>～<span class="shortcut-tag">9</span> / <span class="shortcut-tag">0</span> で切り替え、それ以外はウィンドウ内で選択します。親、レイヤー、表面フィルターを変えるには <strong>Group Overrides</strong> を有効にし、グループの <strong>Overrides</strong> を開きます。</td>
 </tr>
 <tr>
 <td><strong>範囲選択</strong></td>
@@ -356,6 +357,13 @@ html[lang="ja"] td, html[lang="ja"] th, html[lang="ko"] td, html[lang="ko"] th {
 </tr>
 </tbody>
 </table>
+<h2 id="terrain-filters-projection">地形フィルターと表面への投影</h2>
+<p>Unity Terrain のテクスチャレイヤーには <strong>Terrain Splatmaps</strong>、メッシュに Terrain Atlas でペイントしたバイオームには任意の <strong>Vertex 3D Terrain Biome Mask</strong> を使います。両方のフィルターが適用される配置では、両方の条件を満たす必要があります。</p>
+<h3>Vertex 3D Terrain のバイオームで配置を絞り込む</h3>
+<ol><li>Vertex 3D Terrain を導入し、<strong>Terrain Atlas</strong> でバイオームを塗ります。ペイント済みメッシュを <strong>Mesh Collider</strong> で参照し、その表面のレイヤーを <strong>Paintable Layer</strong> で指定します。</li><li><strong>Use Vertex 3D Terrain Biome Mask</strong> を有効にします。ツールは <code>GroundLibrary_Default</code> を検索します。別のライブラリを使っている場合は <strong>Biome Library</strong> で指定してください。<strong>Allowed Atlas Biomes</strong> を開いて配置を許可するバイオームを選びます。</li><li><strong>Minimum Combined Weight</strong> を設定します。たとえば 0.5 の場合、サンプル地点で選んだバイオームの合計ウェイトが半分以上必要です。少なくとも一つ選び、単一のバイオームと混ざり合う境界の両方で確認します。</li></ol>
+<p>グループ固有のフィルターを使うには、<strong>Group Overrides</strong> を有効にし、対象グループの <strong>Overrides</strong> で <strong>Override Vertex Biome Mask</strong> をオンにします。<strong>Enable Mask For Group</strong> をオンにするとそのグループ専用の選択としきい値を設定でき、オフにすると全体のバイオームマスクをそのグループに適用しません。ライブラリは共有されます。</p>
+<h3>壁、天井、トンネル内に配置する</h3>
+<p><strong>Automatic</strong> はローカル法線に沿って近くの表面を優先し、開けた地形では必要に応じて垂直投影へ切り替えます。別の表面が近いトンネル内や天井では、垂直投影へ切り替わらない <strong>Local Surface</strong> を選びます。目的の面までの距離に合わせて <strong>Local Projection Range</strong> を調整し、配置前にプレビューを確認します。<strong>Legacy Vertical</strong> は通常の開けた地面に上から投影します。</p>
 <h2 id="visuals-variation">表示とバリエーション</h2>
 <p>DPTシェーダーパイプラインによるオブジェクトごとの見た目の変化です。追加のマテリアルを作らず、GPUバッチングを維持したまま多様性を加えられます。</p>
 <table>
