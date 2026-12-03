@@ -1,11 +1,12 @@
 <!DOCTYPE html>
+
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Weapon setup, ammunition, procedural actions and player integration for the DPT Games Functional Firearms system.">
-  <title>DPT Games Functional Firearms</title>
-  <style>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<meta content="Weapon setup, ammunition, procedural actions and player integration for the DPT Games Functional Firearms system." name="description"/>
+<title>DPT Games Functional Firearms System</title>
+<style>
 *, *::before, *::after { box-sizing: border-box; }
         @page { size: A4; margin: 15mm 15mm; background-color: #0f172a; }
         body {
@@ -108,236 +109,387 @@ nav.site-nav{position:relative}
 @media print{.hero{background:#1e293b !important}.gridcards{grid-template-columns:1fr 1fr;}}
     .site-nav a:focus-visible, .quicknav a:focus-visible { outline: 2px solid #7dd3fc; outline-offset: 3px; }
     td, th { overflow-wrap: anywhere; }
-  </style>
+  
+.inspector-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 16px; }
+.inspector-grid figure { margin: 0; background: #111c2e; border: 1px solid #334155; border-radius: 9px; overflow: hidden; }
+.inspector-image { display: block; background: #383838; border-bottom: 1px solid #334155; }
+.inspector-image img { display: block; width: 100%; height: auto; }
+.inspector-grid figcaption { padding: 11px 14px; }
+.inspector-grid figcaption > a { font-weight: bold; }
+.inspector-grid figcaption > span { display: block; color: #cbd5e1; margin-top: 4px; }
+.inspector-grid a:focus-visible { outline: 2px solid #7dd3fc; outline-offset: -3px; }
+@media print { .inspector-grid { grid-template-columns: 1fr 1fr; } .inspector-grid figure { break-inside: avoid; } }
+</style>
 </head>
 <body>
-  <nav class="site-nav" aria-label="Documentation">
-    <a class="brand" href="https://dptgames.github.io/">DPT Games</a>
-    <a href="index.html" class="active" aria-current="page">Firearm System</a>
-    <a href="demo_input.html">Range Demo</a>
-    <a href="projectiles.html">Projectiles</a>
-  </nav>
-  <main>
-<p class="kicker">DPT Games / Functional Firearms / User Documentation</p>
-<h1 id="top">DPT Games Functional Firearms</h1>
-<p class="subtitle">Weapon setup, ammunition, procedural actions and player integration</p>
-
-<div class="hero">
-  <h2>Set up a firearm</h2>
-  <p><code>DPT_Firearm</code> handles input requests, firing, ammunition and reload state. Add a procedural action to animate a bolt, hinge or cylinder. The projectile prefab handles the shot after it leaves the weapon.</p>
-  <p>The included SMLE Mk III, double-barrel shotgun and Colt New Service revolver prefabs show three working setups. The rifle demonstrates magazine and charger loading, the shotgun demonstrates independent barrels and shell insertion and the revolver demonstrates a swing-out cylinder with six independently tracked chambers.</p>
-</div>
-
-<div class="gridcards">
-  <div class="card"><h3><a href="demo_input.html">Range demo</a></h3><p>Controls, weapon switching, ammo changes and target reset.</p></div>
-  <div class="card"><h3><a href="projectiles.html">Projectiles</a></h3><p>Hitscan, swept movement, surface rules, damage and impact effects.</p></div>
-</div>
-
-<nav class="quicknav" aria-label="On this page"><strong>On this page</strong>
-  <a href="#quick">Quick Start</a>
-  <a href="#configuration">Prefab Setup</a>
-  <a href="#ammunition">Ammunition</a>
-  <a href="#loading">Reloading</a>
-  <a href="#advanced">Procedural Actions</a>
-  <a href="#controls-animation">Safety &amp; Trigger</a>
-  <a href="#bayonet">Bayonet</a>
-  <a href="#aim">Aim &amp; Gizmos</a>
-  <a href="#recoil">Recoil &amp; Shake</a>
-  <a href="#effects">Audio &amp; VFX</a>
-  <a href="#integration">Player Binding &amp; HUD</a>
-  <a href="#events">Events &amp; API</a>
-  <a href="#architecture">Assemblies</a>
-  <a href="#diagnostics">Diagnostics</a>
-  <a href="#troubleshoot">Troubleshooting</a>
+<nav aria-label="Documentation" class="site-nav">
+<a class="brand" href="https://dptgames.github.io/">DPT Games</a>
+<a aria-current="page" class="active" href="index.html">Firearm System</a>
+<a href="demo_input.html">Range Demo</a>
+<a href="projectiles.html">Projectiles</a>
 </nav>
+<main>
 
-<section aria-labelledby="quick">
-<h2 id="quick">Quick Start</h2>
+<h1 id="top">DPT Games Functional Firearms System</h1>
+<p class="subtitle">Unity 6.3.27f2 or later · Universal Render Pipeline (URP)</p>
+<div class="hero">
+<h2>Set up a firearm</h2>
+<p><code>DPT_Firearm</code> manages firing, ammunition and reload state. Optional components animate the mechanism, loading visuals, aiming and recoil. Ammunition profiles choose the projectile and tune how each in-game shot behaves.</p>
+<p>Open the <a href="demo_input.html">range demo</a> to try a configured prefab or use <a href="#quick">Quick Start</a> to set up your own model.</p>
+</div>
+<div class="gridcards">
+<div class="card"><h3><a href="demo_input.html">Range demo</a></h3>
+<p>Controls, weapon switching, ammo changes and target reset.</p>
+</div>
+<div class="card"><h3><a href="projectiles.html">Projectiles</a></h3>
+<p>Shot modes, surface rules, explosive ammo, damage and impact effects.</p>
+</div>
+</div>
+<nav aria-label="On this page" class="quicknav"><strong>On this page</strong>
+<a href="#quick">Quick Start</a><a href="#inspector">Firearm Inspector</a>
+<a href="#configuration">Prefab Setup</a>
+<a href="#ammunition">Ammunition</a>
+<a href="#loading">Reloading</a>
+<a href="#advanced">Procedural Actions</a>
+<a href="#controls-animation">Safety &amp; Trigger</a>
+<a href="#bayonet">Bayonet</a>
+<a href="#aim">Aim &amp; Gizmos</a>
+<a href="#recoil">Recoil &amp; Shake</a>
+<a href="#effects">Audio &amp; VFX</a>
+<a href="#integration">Player Binding &amp; HUD</a>
+<a href="#events">Events &amp; API</a>
+<a href="#architecture">Assemblies</a>
+<a href="#diagnostics">Diagnostics</a>
+<a href="#troubleshoot">Troubleshooting</a>
+<a href="#multi">Multi-Chamber Setup</a></nav>
+<section aria-labelledby="quick"><h2 id="quick">Quick Start</h2>
+<p>Import the package with its shared DPT Core editor dependency and activate URP. The range also requires Unity Input System. In
+<code>Assets/DPTGames/Firearms/Firearms_DemoScene</code>, open <code>Firearms_DemoScene.unity</code> and enter Play Mode to try the samples.</p>
 <ol>
-  <li>For a working starting point, open the <a href="demo_input.html">range demo</a> or drag an included complete weapon prefab into your scene. For a new weapon, add <code>DPT_Firearm</code> to its root.</li>
-  <li>Assign <strong>Muzzle Point</strong> under <strong>Projectiles &amp; Impacts</strong>. Place it at the model’s muzzle and point its local <strong>+Z</strong> along the direction of fire. For a multi-chamber weapon, assign the chamber-specific muzzle references under <strong>Multi Chamber Ammunition</strong>. The firearm-level <strong>Fallback Muzzle Point</strong> is used when a chamber has no muzzle assigned. Assign a <strong>Projectile Prefab</strong> or an ammo profile with a projectile override.</li>
-  <li>Choose <strong>Reload Type</strong>, set the starting ammunition and assign the ejection point for casing effects. For a multi-chamber weapon, add <strong>Multi Chamber Ammunition</strong> and configure its slots.</li>
-  <li>To animate moving parts, add <strong>Procedural Action</strong> in the firearm Inspector. Select the action that matches the reload type and assign its pivots.</li>
-  <li>Check <strong>Setup Diagnostics</strong>. Try <strong>Fire</strong> and <strong>Reload</strong> in the Inspector during Play Mode or connect your controller through <a href="#integration">Player Binding</a>.</li>
+<li>Select a configured prefab or add <code>DPT_Firearm</code> to the root of your imported model. For a new setup, open <strong>Setup</strong> and click <strong>Auto Setup Firearm</strong>.</li>
+<li>Review <strong>Weapon Configuration</strong> for the action, ammunition feed and fire mode. Add modules through <strong>Optional Features</strong> as needed.</li>
+<li>On <strong>Ammunition</strong>, assign the projectile and check the muzzle marker under <strong>Projectiles &amp; Impacts</strong>. Its local +Z should face the shot direction. Use <strong>Chambers</strong> for independent muzzle and casing references.</li>
+<li>Set starting rounds and reserves. Check <strong>Reloading</strong> and <strong>Mechanism</strong> against the kind of feed and action you chose.</li>
+<li>Open <strong>Setup Diagnostics</strong> and click an issue to jump to the setting. In Play Mode, use the Inspector controls and expand <strong>Runtime State</strong> to check the chamber, magazine and reserve.</li>
 </ol>
-<div class="note"><strong>Which setup should I copy?</strong> Start with <code>SMLE.MKIII_01_Complete</code> for a magazine-fed bolt action, <code>Double_Barrell_Shotgun_Complete</code> for two independently loaded barrels or <code>Revolver_01_Complete</code> for a six-chamber swing-out cylinder.</div>
 </section>
-
-<section aria-labelledby="configuration">
-<h2 id="configuration">Prefab Setup &amp; Firing</h2>
-<p>Open a prefab in <strong>Prefab Mode</strong> or select its scene instance. Under <strong>Prefab Setup</strong>, <strong>Auto Setup Parts</strong> fills empty part fields from names such as <code>Muzzle_Point</code>, <code>EjectionPoint</code>, <code>BoltPivot</code> and <code>Trigger_AudioSource</code>. Add the action and chamber components first if you want the tool to find their parts. Check the result, especially the two barrels’ references. Ambiguous names are skipped. Use Unity’s Undo to revert an assignment.</p>
-<table>
-  <thead><tr><th scope="col">Setting</th><th scope="col">What it changes</th></tr></thead>
-  <tbody>
-    <tr><td><strong>Fire Mode</strong></td><td><strong>Semi Automatic</strong> fires once per press. <strong>Automatic</strong> keeps firing while held. <strong>Burst</strong> stops after <strong>Burst Size</strong> or when the trigger is released.</td></tr>
-    <tr><td><strong>Manual Action</strong></td><td>Fires one shot per press and leaves the chamber spent until the action cycles. A procedural bolt can cycle on its own if <strong>Auto Cycle After Shot</strong> is enabled.</td></tr>
-    <tr><td><strong>Rounds Per Minute</strong></td><td>Controls the interval between shots in modes that use the rate limit. Double-barrel firing uses independent chamber states.</td></tr>
-    <tr><td><strong>Automatic Reload</strong></td><td>Requests a reload when the weapon runs out and is ready. <strong>Automatic Reload Delay</strong> lets the last action finish before the reload request.</td></tr>
-    <tr><td><strong>Magazine Display</strong></td><td>List live round visuals from bottom to top. The lowest rounds disappear first. The magazine follower starts in its full pose and moves towards <strong>Magazine Follower Empty Offset</strong> as the magazine empties.</td></tr>
-  </tbody>
-</table>
-</section>
-
-<section aria-labelledby="ammunition">
-<h2 id="ammunition">Ammunition &amp; Chambers</h2>
-<h3>Magazine and reserve</h3>
-<p><strong>Starting Magazine Rounds</strong> fills the magazine up to <strong>Magazine Capacity</strong>. <strong>Start Chambered</strong> starts with a separate live round. Leave it off and enable <strong>Auto Chamber From Magazine On Start</strong> to move a round out of the starting magazine and into the chamber. With ammo profiles off, <strong>Starting Reserve Rounds</strong> supplies the spare ammo.</p>
-
-<h3>Ammo profiles</h3>
-<p>Enable <strong>Use Ammo Types</strong> to track each cartridge or shell’s profile in the magazine, chamber and reserve. Set <strong>Default Ammo Type</strong> and add <strong>Ammo Reserves</strong> entries with their starting round counts. If the default is empty, the first assigned reserve is used. <strong>Unlimited Reserve</strong> allows reloads without spending the reserve.</p>
+<section aria-labelledby="inspector"><h2 id="inspector">Firearm Inspector</h2>
+<p>Each tab collects settings for one part of the firearm. Use <strong>Show Advanced Settings</strong> below the tabs to reveal overrides and fallback fields.</p>
+<div class="inspector-grid">
+<figure><a aria-label="Open full-size Setup Inspector screenshot" class="inspector-image" href="images/inspector-setup.webp"><img alt="Unity Firearm Inspector. Auto Setup and Weapon Configuration on the SMLE Mk III." decoding="async" height="570" loading="lazy" src="images/inspector-setup.webp" width="716"/></a><figcaption><a href="#configuration">Setup</a><span>Auto Setup and Weapon Configuration on the SMLE Mk III.</span></figcaption></figure>
+<figure><a aria-label="Open full-size Ammunition Inspector screenshot" class="inspector-image" href="images/inspector-ammunition.webp"><img alt="Unity Firearm Inspector. Profiles and projectile references on the double-barrel shotgun." decoding="async" height="773" loading="lazy" src="images/inspector-ammunition.webp" width="716"/></a><figcaption><a href="#ammunition">Ammunition</a><span>Profiles and projectile references on the double-barrel shotgun.</span></figcaption></figure>
+<figure><a aria-label="Open full-size Reloading Inspector screenshot" class="inspector-image" href="images/inspector-reloading.webp"><img alt="Unity Firearm Inspector. Reload and belt feed settings on the MG08/15." decoding="async" height="725" loading="lazy" src="images/inspector-reloading.webp" width="716"/></a><figcaption><a href="#loading">Reloading</a><span>Reload and belt feed settings on the MG08/15.</span></figcaption></figure>
+<figure><a aria-label="Open full-size Mechanism Inspector screenshot" class="inspector-image" href="images/inspector-mechanism.webp"><img alt="Unity Firearm Inspector. Procedural action controls on the swing-out revolver." decoding="async" height="725" loading="lazy" src="images/inspector-mechanism.webp" width="716"/></a><figcaption><a href="#advanced">Mechanism</a><span>Procedural action controls on the swing-out revolver.</span></figcaption></figure>
+<figure><a aria-label="Open full-size Handling Inspector screenshot" class="inspector-image" href="images/inspector-handling.webp"><img alt="Unity Firearm Inspector. Aim and ADS settings on the GP-35." decoding="async" height="761" loading="lazy" src="images/inspector-handling.webp" width="716"/></a><figcaption><a href="#aim">Handling</a><span>Aim and ADS settings on the GP-35.</span></figcaption></figure>
+<figure><a aria-label="Open full-size Audio &amp; FX Inspector screenshot" class="inspector-image" href="images/inspector-audio-fx.webp"><img alt="Unity Firearm Inspector. Muzzle effects, steam and overheating on the MG08/15." decoding="async" height="735" loading="lazy" src="images/inspector-audio-fx.webp" width="716"/></a><figcaption><a href="#effects">Audio &amp; FX</a><span>Muzzle effects, steam and overheating on the MG08/15.</span></figcaption></figure>
+</div></section>
+<section aria-labelledby="configuration"><h2 id="configuration">Prefab Setup &amp; Firing</h2>
+<table class="compact"><thead><tr><th scope="col">Inspector section</th><th scope="col">Key settings</th><th scope="col">Notes</th></tr>
+</thead><tbody>
+<tr><td>Setup → Firing</td><td>Rounds Per Minute, Burst Size, Enable Charged Shots, Require Held Trigger Until Shot</td><td>Choose the ordinary Fire Mode in Weapon Configuration. Charged shots are optional and use press-and-release input.</td></tr>
+<tr><td>Ammunition</td><td>Magazine Capacity, Starting Magazine Rounds, Start Chambered, Starting Ammo Profile, Ammo Reserves</td><td>Magazine and chambered cartridges are separate. Multi-chamber starting state is configured per chamber.</td></tr>
+<tr><td>Reloading</td><td>Reload Type, Automatic Reload, Automatic Reload Delay, Reload Pose, Ammo Inspection</td><td>Inspection is independent of normal reload. Optional magazine and belt modules appear here.</td></tr>
+<tr><td>Magazine Display</td><td>Magazine Round Visuals, Magazine Follower, Follower Empty Offset</td><td>Optional visual-only magazine state, intended primarily for magazine-fed firearms.</td></tr>
+<tr><td>Procedural Action</td><td>Action Type and mechanism-specific animation parameters</td><td>Settings are edited within this Inspector even though they live on a separate component.</td></tr>
+<tr><td>Projectiles &amp; Impacts</td><td>Muzzle Point, Projectile Prefab, per-prefab simulation mode</td><td>Ammo profiles can override the projectile and pellet/spread values.</td></tr>
+<tr><td>Casing Ejection</td><td>Spent Casing Prefab, Live Round Prefab, ejection physics, lifetime and direction</td><td>Spent-case profile prefabs can override firearm-level fallbacks.</td></tr>
+<tr><td>Audio &amp; FX → Audio</td><td>Dedicated sources, master and category volume, pitch overrides, Detached Shot Audio</td><td>Separate reload and magazine sounds are mutually exclusive when the physical swap uses separate sounds.</td></tr>
+<tr><td>Mechanism → Safety &amp; Fire Selector / Trigger Animation</td><td>Safety-only, combined selector or separate controls, pose capture, trigger offsets</td><td>Configure enabled modes and individual selector poses.</td></tr>
+<tr><td>Recoil &amp; Firing Shake</td><td>Weapon and camera recoil targets, deployed multipliers and firing shake</td><td>Requires the optional <code>DPT_FirearmRecoil</code> module.</td></tr>
+<tr><td>Events / Runtime State</td><td>UnityEvents, Play Mode ammo selection and weapon state</td><td>Runtime settings and test actions are available while playing.</td></tr>
+<tr><td>Mechanism → Mechanical Action</td><td>Moving Parts, timing, events and deployment</td><td>Optional moving-part module; preview or capture individual poses.</td></tr>
+<tr><td>Handling → Aim &amp; ADS</td><td>Camera calibration and aiming</td><td>Per-weapon camera/view settings.</td></tr>
+<tr><td>Handling → Bayonet</td><td>Optional bayonet visual and motion</td><td>Configure stab and swipe presentation and contact settings.</td></tr>
+</tbody></table>
+<h3>Inspector workflow</h3>
+<p>The main Inspector is organised into Setup, Ammunition, Reloading, Mechanism, Handling and Audio &amp; FX. Use Weapon Configuration for the action, feed and ordinary firing mode. Optional Features adds or reveals the matching controls. Show Advanced Settings exposes overrides and fallback fields. Use the focused settings links and Scene view previews to configure individual references.</p>
+<h3 id="auto-setup">Auto Setup for new and imported models</h3>
+<ol>
+<li>Select a single firearm instance or open its prefab in Prefab Mode. Run <strong>Setup → Auto Setup Firearm</strong>. Auto Setup looks for named controls, sight and muzzle markers, moving parts, magazine visuals and imported clips. It fills missing references and offers starter motions for distinct parts.</li>
+<li>Confirm the proposed <strong>Model Forward</strong>. Existing muzzle markers take priority. For an unfamiliar model, Auto Detect uses landmarks and body geometry. With <strong>Estimate Missing Aim Poses</strong> enabled, a named optic or sight line guides ADS when available. The fallback uses the main body. Inspect the generated <code>Muzzle_Point_Review</code>, <code>ADS_Camera_Pose_Review</code> and <code>Hip_Camera_Pose_Review</code>. Select the intended axis and use <strong>Rebuild Review Markers</strong> to recalculate estimates. Authored markers remain editable in the Scene view.</li>
+<li>Review the suggested action, feed, fire mode, rate and ammunition capacity. In <strong>Auto Setup Options</strong>, leave <strong>Suggest Configuration</strong> enabled to use <strong>Auto Setup Category</strong>. Game presets include a 30-round fully automatic assault rifle, a six-chamber revolver and a two-chamber double-barrel. A pump preset uses Manual Cycling and individual loads. All are editable. Auto Setup preserves configured magazine values and existing chamber banks.</li>
+<li>Use <strong>Review Imported Animation</strong> for eligible rigs and <strong>Use Package Sound Defaults</strong> if empty sound slots should receive starter clips. Read <strong>What Changed and What to Review</strong> and check the result in Play Mode.</li>
+</ol>
+<p>To improve recognition for a model family, choose <strong>Create → DPT Games → Firearms → Auto Setup Aliases</strong> in the Project window. Add the alias and category. <strong>Source Folder</strong> scopes generic names to a particular import folder. A positive <strong>Ammunition Capacity</strong> supplies a model-specific default. Ambiguous models can use a manually selected category.</p>
+<h3 id="lod">Consolidate prefab LOD groups</h3>
+<p>In Edit Mode, open <strong>Setup → Prefab Setup → Consolidate LOD Groups</strong>. The tool combines the firearm's fixed renderers in one root group. Existing renderers retain their LOD indices, including deliberate sharing across levels. Fixed renderers with no assignment appear only in LOD0. Groups with mixed enabled states require separate handling. Removable parts and descendant firearms retain their own groups. Review the resulting thresholds, fade settings and the visibility of ammunition and loose parts.</p>
+<p>Unity removal overrides preserve nested prefab and FBX links where supported. If Unity rejects a removal, <strong>Unpack This Instance</strong> can be offered for the named nested instance only. Cancelling restores the original groups. If the selected scene instance would require unpacking the firearm root, open the firearm in Prefab Mode and retry. Verify transitions and use Undo or Redo to check the combined result before saving.</p>
+<h3>Trigger release and delayed animations</h3>
+<p><strong>Require Held Trigger Until Shot</strong> is disabled by default. A short semi-automatic click can finish an accepted pre-shot animation. Automatic fire stops initiating further shots when released; the pending shot can finish. A burst can complete its remaining shots. Enabling this option cancels pending shots on trigger release. Explicit cancellation, reload and weapon deactivation still interrupt the firing sequence. Test the setting with a short click on a weapon with a delayed animation.</p>
+<h3 id="charged-shots">Charged shots</h3>
+<p>Turn on <strong>Setup → Firing → Enable Charged Shots</strong>. Holding the trigger builds charge and releasing commits one firing request. The default full charge takes <strong>1 second</strong> and deals <strong>2× normal damage</strong>. Damage scales continuously with charge and combines with the loaded ammunition and mounted-part modifiers. Hitscan, swept projectile and explosive damage use the released value.</p>
 <ul>
-  <li><strong>Create Ammo Profile</strong> under <strong>Prefab Setup</strong> saves a separate asset using the weapon’s settings or its starting profile. <strong>Create and Assign</strong> makes the asset the default and adds it to the reserves. When converting to profiles it copies the old starting reserve count. For a weapon already using profiles, set <strong>Starting Rounds for Copy</strong>.</li>
-  <li>Use <strong>Next Reload Ammo Type</strong> in Play Mode or call <code>SelectAmmoType</code> or <code>CycleAmmoType</code> through your controller. The selection applies as rounds are loaded. Already loaded rounds keep their own profile.</li>
-  <li><strong>Replace Loaded Ammo On Reload</strong> allows a reload to eject mismatched live rounds and load the requested type, even when full. Keep enough of the requested ammo in reserve. On a double barrel, a chamber’s preferred profile takes precedence over the current selection.</li>
+<li><strong>Shot Charge Duration</strong> sets time to full charge. Full charge stays ready while the trigger is held.</li>
+<li><strong>Minimum Shot Charge</strong> is a fraction from 0 to 1. Releasing below it cancels the charge and spends no ammunition. Zero allows a tap at normal damage.</li>
+<li><strong>Full Charge Damage Multiplier</strong> sets the maximum damage scale. The existing cooldown and pre-shot motion apply to a committed release.</li>
 </ul>
-<p>See <a href="projectiles.html#ammo-profiles">Ammo Profile Settings</a> for projectile overrides, spread and pellet counts.</p>
-
-<h3>Multi Chamber Ammunition</h3>
-<p>Use <strong>Reload Type</strong> = <strong>Multi Chamber</strong> for independently tracked barrels or cylinder chambers. In <strong>Multi Chamber Ammunition</strong>, select <strong>Action Kind</strong> and add one <strong>Chambers</strong> entry per slot. <strong>Starting Live Rounds</strong> fills slots from the beginning of the list. <strong>Starting Index</strong> chooses the initial slot, starting at zero.</p>
-<table>
-  <thead><tr><th scope="col">Per-chamber setup</th><th scope="col">Purpose</th></tr></thead>
-  <tbody>
-    <tr><td><strong>Muzzle Point / Ejection Point</strong></td><td>Shot origin and casing direction for the slot. An empty reference uses the firearm’s assigned point.</td></tr>
-    <tr><td><strong>Live Round Visual / Spent Case Visual</strong></td><td>Objects under the weapon hierarchy for live and spent rounds. If there is no separate spent visual, the live visual can stay visible until ejection.</td></tr>
-    <tr><td><strong>Loading Start Point / Loading End Point</strong></td><td>Optional poses for procedural insertion. Put the end pose where the round should sit in the open action. A fixed marker under the moving assembly is easy to inspect.</td></tr>
-    <tr><td><strong>Starting Ammo Type / Preferred Reload Ammo Type</strong></td><td>Optional overrides for the initially loaded round and for subsequent reloads. Leave them empty to use the firearm’s starting and selected ammo.</td></tr>
-  </tbody>
-</table>
-<p><strong>Automatically Index After Shot</strong>, <strong>Index After Dry Fire</strong> and <strong>Skip Empty Chambers</strong> control how selection advances. <strong>Fire Both Barrels</strong> can discharge both live slots on one press. <strong>Projectiles Per Barrel</strong> is the fallback pellet count when no profile supplies one.</p>
+<p>Test with <strong>Hold Trigger</strong> and <strong>Release Trigger</strong> in Play Mode Controls. The supplied HUD shows the current percentage. Safety, reload, cycling and holstering cancel the charge.</p>
+<h3 id="modular-parts">Removable parts and variable scopes</h3>
+<ol>
+<li>Open <strong>Setup → Optional Features → Modular Parts</strong> and turn on <strong>Enable Modular Parts</strong>. Add a unique slot ID and a dedicated child socket outside the removable model. Put <strong>Firearm Attachment</strong> on the part's root. Set <strong>Compatible Slot</strong> for a slot-specific part. An authored starting part should be the socket's direct child and assigned to the slot's <strong>Part</strong> field.</li>
+<li>In Play Mode, use <strong>Attach</strong> and <strong>Detach</strong> in Modular Parts or call <code>TryAttach</code> and <code>TryDetach</code> on the firearm. Mounting snaps the existing scene instance to its socket. Detaching returns that instance at its world pose for the inventory or controller to handle.</li>
+<li>Set multipliers for damage, range, spread, projectile speed, shot volume and recoil as needed. Parts can supply shot clips and hide the muzzle flash. New shots use active mounted parts and retain their resolved settings in flight. For a folding part, animate its pivot through <strong>Mechanical Action</strong> and call <code>SetAlternateState</code> if its folded state uses different modifiers.</li>
+<li>On an optic part, set <strong>Zoom Steps</strong> in increasing order, for example 1, 2 and 4. Enable <strong>Control Field Of View</strong> on the Aim controller when it should apply ADS magnification to a perspective camera. In the demo, hold aim and use the mouse wheel. In a custom controller, call <code>TryStepScopeZoom</code> or read <code>ScopeZoomMultiplier</code> to apply it yourself.</li>
+</ol>
+<p>Under <strong>Handling → Aim &amp; ADS</strong>, use <strong>Capture Hip Pose</strong> and <strong>Capture ADS Pose</strong> to calibrate a custom view. <strong>Align ADS to Muzzle Line</strong> rotates the ADS marker towards the configured calibration point. Use <strong>Follow Weapon</strong> when Aim owns the camera transform and <strong>External Camera</strong> when your player controller owns it.</p>
+<h3 id="condition">Condition and jams</h3>
+<p>Add <strong>Condition &amp; Reliability</strong> from <strong>Setup → Optional Features</strong> and configure starting durability, fouling and their per-shot changes. Jam probability can include a base chance and contributions from wear, fouling and heat. Check <strong>Runtime State</strong> in Play Mode. In the range, press <kbd>B</kbd> to clear a jam. Use <code>DPT_FirearmCondition.Clean()</code> and <code>Repair()</code> for maintenance from your game.</p>
 </section>
-
-<section aria-labelledby="loading">
-<h2 id="loading">Reload Modes</h2>
-<table>
-  <thead><tr><th scope="col">Reload Type</th><th scope="col">What it does</th><th scope="col">Typical presentation</th></tr></thead>
-  <tbody>
-    <tr><td><strong>Full Magazine</strong></td><td>Fills the available magazine space in one operation, up to the available reserve ammunition.</td><td>Timed reload, Animator events or a compatible procedural bolt.</td></tr>
-    <tr><td><strong>Individual Rounds</strong></td><td>Loads one cartridge at a time.</td><td>Timed or animated insertion, optionally with a procedural bolt.</td></tr>
-    <tr><td><strong>Stripper Clips</strong></td><td>Loads a group up to <strong>Rounds Per Load</strong>. The SMLE example uses a charger.</td><td>Procedural bolt and an inactive loading hierarchy, or timed and Animator-driven loading.</td></tr>
-    <tr><td><strong>Single Chamber</strong></td><td>Loads the breech directly from reserve.</td><td>Procedural break action or a basic reload.</td></tr>
-    <tr><td><strong>Multi Chamber</strong></td><td>Loads eligible individual chambers from reserve.</td><td>Double-barrel break action, revolver action or a basic chamber reload.</td></tr>
-  </tbody>
-</table>
-<ul>
-  <li><strong>Open Action On Reload</strong> opens the action and ejects a spent case when appropriate. <strong>Chamber On Reload</strong> can fill an empty magazine-fed chamber when reloading finishes.</li>
-  <li>For clips, <strong>Allow Single Round Top Off With Clips</strong> uses full clips followed by individual cartridges for a small remainder. <strong>Eject Magazine Rounds For Full Loads</strong> can instead make room for a full clip. Mixed loading takes priority over full-load ejection.</li>
-  <li><strong>Operate Action When Fully Loaded</strong> lets Reload play an inspection cycle when the weapon has nothing to load. Use <strong>Fully Loaded Inspection Hold Duration</strong> to adjust the procedural hold.</li>
-</ul>
+<section aria-labelledby="ammunition"><h2 id="ammunition">Ammunition &amp; Ammo Profiles</h2>
+<p>Enable <strong>Ammunition → Use Ammo Types</strong> to use <code>DPT_FirearmAmmoType</code> ScriptableObject assets. Create each profile through <strong>Create → DPT Games → Firearms → Ammunition Type</strong> and assign a projectile prefab. Profiles can represent standard cartridges, alternate cartridges, buckshot or slugs.</p>
+<table class="compact"><thead><tr><th scope="col">Field</th><th scope="col">Meaning</th></tr>
+</thead><tbody>
+<tr><td><strong>Starting Ammo Profile</strong> (Default Ammo Type in advanced view)</td><td>Initial selection for the firearm, including starting loaded ammunition where no chamber override is given.</td></tr>
+<tr><td><strong>Ammo Reserves</strong></td><td>Separate reserve quantity per ammunition profile. Add each ammo type you want available for reloading. A default type should also have a reserve entry if spare rounds are required.</td></tr>
+<tr><td><strong>Starting Rounds</strong> (reserve element)</td><td>Number of spare cartridges or shotgun shells of that profile. For buckshot, one shell still counts as one round, not nine pellets.</td></tr>
+<tr><td><strong>Unlimited Reserve</strong></td><td>Allows reloads without reducing reserve quantities.</td></tr>
+<tr><td><strong>Chamber Starting/Preferred Ammo Type</strong></td><td>Optional multi-chamber overrides, e.g. a different profile in each shotgun barrel. A preferred reload type can supersede the firearm's selected type for that chamber.</td></tr>
+<tr><td><strong>Fallback Projectile Prefab</strong></td><td>Used when the currently selected ammunition profile does not supply its own projectile prefab.</td></tr>
+</tbody></table>
+<div class="panel"><strong>Example: SMLE Mk III</strong>
+<table class="compact"><tbody><tr><td>Use Ammo Types</td><td>Enabled</td></tr>
+<tr><td>Default Ammo Type</td><td>.303 standard profile</td></tr>
+<tr><td>Ammo Reserves / Element 0</td><td>.303 standard profile, e.g. 50 spare rounds</td></tr>
+<tr><td>Starting Magazine Rounds / Start Chambered</td><td>Configure to suit the intended initial state and total ammunition arrangement</td></tr>
+<tr><td>Reload Type</td><td>Stripper Clips</td></tr>
+</tbody></table>
+</div>
+<h3>Switching the ammunition used by future reloads</h3>
+<p>In Play Mode, open <strong>Runtime State</strong> and choose <strong>Select Reload Ammo</strong> or use <strong>Next Reload Ammo Type</strong>. The selection affects ammunition <em>loaded in the future</em>. It does <strong>not</strong> change rounds already in a magazine or chamber. A chamber-specific Preferred Reload Ammo Type may override it.</p>
+<p>The cycle button is disabled when there is no different eligible profile with ammunition to switch to. If only one profile has available reserve rounds, pressing a cycle control cannot produce a visible change. The direct selection field can still select an assigned profile with no reserve rounds, but a reload will require replenishment or Unlimited Reserve.</p>
+<div class="warning"><strong>Profile troubleshooting:</strong> If a standard cartridge has <strong>Projectile Count = 9</strong>, it can fire nine projectiles per round. For ordinary single-bullet .303 ammunition use 1. Use pellet counts above 1 for actual multi-projectile shells such as buckshot.</div><p>Use <a href="projectiles.html#ammo-profiles">Ammo Profile Settings</a> for ballistics and <a href="#multi">Multi-Chamber Setup</a> for barrels and cylinders.</p>
+</section>
+<section aria-labelledby="loading"><h2 id="loading">Reloading &amp; Inspection</h2>
+<table class="compact"><thead><tr><th scope="col">Reload Type</th><th scope="col">Expected behaviour</th></tr>
+</thead><tbody>
+<tr><td>Full Magazine</td><td>Magazine-based reload operation.</td></tr>
+<tr><td>Individual Rounds</td><td>Inserts cartridges one at a time with configurable timing.</td></tr>
+<tr><td>Stripper Clips</td><td>Transfers rounds from chargers; Rounds Per Load commonly equals 5 for the SMLE. Optional single-round top-off fills smaller remainders.</td></tr>
+<tr><td>Single Chamber</td><td>Reloads one directly accessible chamber, typically with an optional procedural break action.</td></tr>
+<tr><td>Multi Chamber</td><td>Reloads separate chambers such as shotgun barrels or revolver cylinders. Uses <code>DPT_FirearmMultiChamber</code>.</td></tr>
+</tbody></table>
+<p>For runtime progression or equipment-based timing changes, see <a href="#runtime-modifiers">Runtime stat modifiers</a> and its reload coverage notes.</p>
+<h3>Reload Pose and Ammo Inspection</h3>
+<p>Reloading contains two independent pose sections. <strong>Reload Pose</strong> changes the weapon's visual presentation during an ordinary reload. <strong>Ammo Inspection</strong> lets players inspect a weapon separately, without replacing its ammunition. Both are stored per weapon through <code>DPT_FirearmAim</code>. Use Add Reload Pose or Add Inspection Pose if the Aim component is missing.</p>
+<table class="compact"><thead><tr><th scope="col">Ammo Inspection Action</th><th scope="col">Presentation</th></tr>
+</thead><tbody><tr><td>Automatic</td><td>Chooses a compatible mounted magazine inspection first, then a procedural action; otherwise uses the pose alone.</td></tr>
+<tr><td>Pose Only</td><td>Moves to the inspection pose and holds it without operating a mechanism.</td></tr>
+<tr><td>Open Action</td><td>Uses the existing procedural inspection operation when supported.</td></tr>
+<tr><td>Check Magazine</td><td>Temporarily withdraws and reinserts the mounted magazine without spawning a replacement or changing ammunition counts.</td></tr>
+</tbody></table>
+<p><strong>Inspect When Fully Loaded</strong> enables inspection when Reload is requested on a full weapon. <strong>Fully Loaded Inspection Hold Duration</strong> defaults to two seconds and also applies to the dedicated inspection command. In the demo, <kbd>I</kbd> requests inspection regardless of ammunition count. The runtime entry point is <code>InspectAmmo()</code>.</p>
+<ol><li>Choose an inspection action and enable <strong>Use Inspection Pose</strong>.</li>
+<li>Set the Inspection Position Offset and Inspection Rotation Offset. Adjust the enter/return durations and smoothing.</li>
+<li>Use Preview Pose and the Scene view handle to check the pose against the camera. Stop the preview before saving the prefab or entering Play Mode.</li>
+<li>For Check Magazine, adjust Inspection Magazine Offset, Rotation and Move Duration. The existing mounted magazine is returned to its starting pose.</li>
+<li>Test inspection with <kbd>I</kbd> and Reload on a full weapon. Check that the normal reload pose remains independent.</li>
+</ol>
+<div class="note"><strong>Compatibility:</strong> Inspection poses are off by default on existing configurations until enabled. An Animator-only setup does not have a universal procedural inspection operation. Open Action delegates to the existing action controller; test its behaviour for the specific weapon and ammunition state. The demo applies the presentation pose; a custom controller must integrate that pose into its weapon presentation.</div><h3>Visual stripper-clip and individual-round loading</h3>
+<p>For an SMLE charger reload, assign <strong>Loading Visual Root</strong>, optional <strong>Loading Device</strong> and <strong>Loading Contents</strong>. The procedural Bolt Action settings control guide travel, insertion and individual round presentation. <strong>Allow Single Round Top Off With Clips</strong> permits individual rounds when a full charger would be excessive. A separate <strong>Single Round Loading Visual</strong> can be an existing scene object or a reusable prefab.</p>
+<p>Magazine loading and chamber feeding are different: charger visuals represent adding cartridges to the magazine, while <strong>Animate Cartridge Feeding</strong> moves a visible magazine round into the chamber during the closing bolt stroke. Arrange Magazine Round Visuals <strong>bottom to top</strong> for consistent visibility/follower behaviour.</p>
+<h3 id="launchers">Standalone and attached launchers</h3>
+<p>A launcher is its own <code>DPT_Firearm</code> with independent ammunition, muzzle and reload settings. The included <code>Launcher_Example</code> prefab demonstrates single-chamber impact and timed profiles. For an attachment, parent the launcher below the host and assign it under <strong>Setup → Attached Launcher</strong>. Call <code>FireLauncher()</code> and <code>ReloadLauncher()</code> on the host or Player Binding. The demo uses <kbd>L</kbd> and <kbd>K</kbd>. Test the host and launcher safety states and confirm that reload affects the launcher’s reserve.</p>
 <h3 id="animator">Animator-driven reloads</h3>
-<p>Use <strong>Animator</strong> and <strong>Use Animator Triggers</strong> under <strong>Animation &amp; Audio</strong> to send <code>Fire</code>, <code>DryFire</code>, <code>Reload</code> and <code>Cycle</code>. For an animation-event reload, enable <strong>Reload Uses Animation Events</strong> in a compatible reload mode. Put <code>DPT_FirearmReloadAnimationRelay</code> beside the Animator if the clips play on a child.</p>
+<p>Use <strong>Animator</strong> and <strong>Use Animator Triggers</strong> under <strong>Mechanism → Animator Integration</strong> to send <code>Fire</code>, <code>DryFire</code>, <code>Reload</code> and <code>Cycle</code>. For an animation-event reload, enable <strong>Reload Uses Animation Events</strong> in a compatible reload mode. Put <code>DPT_FirearmReloadAnimationRelay</code> beside the Animator if the clips play on a child.</p>
 <table>
-  <thead><tr><th scope="col">Animation event</th><th scope="col">When to call it</th></tr></thead>
-  <tbody>
-    <tr><td><code>OpenReloadAction</code></td><td>At the action-open point when your reload needs this stage.</td></tr>
-    <tr><td><code>InsertReloadRoundAnimationEvent</code></td><td>At each individual cartridge insertion.</td></tr>
-    <tr><td><code>BeginReloadChargerAnimationEvent</code>, <code>InsertReloadChargerAnimationEvent</code>, <code>EjectReloadCharger</code></td><td>At the relevant clip animation stages.</td></tr>
-    <tr><td><code>CompleteReload</code> / <code>CancelReload</code></td><td>Finish the reload or exit an interrupted animation.</td></tr>
-  </tbody>
+<thead><tr><th scope="col">Animation event</th><th scope="col">When to call it</th></tr>
+</thead>
+<tbody>
+<tr><td><code>OpenReloadAction</code></td><td>At the action-open point when your reload needs this stage.</td></tr>
+<tr><td><code>InsertReloadRoundAnimationEvent</code></td><td>At each individual cartridge insertion.</td></tr>
+<tr><td><code>BeginReloadChargerAnimationEvent</code>, <code>InsertReloadChargerAnimationEvent</code>, <code>EjectReloadCharger</code></td><td>At the relevant clip animation stages.</td></tr>
+<tr><td><code>CompleteReload</code> / <code>CancelReload</code></td><td>Finish the reload or exit an interrupted animation.</td></tr>
+</tbody>
 </table>
 <div class="tip"><strong>Choose one reload driver.</strong> Turn off <strong>Reload Uses Animation Events</strong> when the procedural action drives the reload. For Multi Chamber, set up the chamber bank and procedural action directly.</div>
 </section>
-
 <section aria-labelledby="advanced">
 <h2 id="advanced">Procedural Actions</h2>
-<p>Add <code>DPT_FirearmProceduralAction</code> through <strong>Firearm &gt; Procedural Action</strong>. Configure the mechanism in that section of the firearm Inspector. The component chooses the active mechanism from the <strong>Action Type</strong> and reload configuration.</p>
+<p>Add <strong>Procedural Action</strong> when needed and configure it under <strong>Mechanism → Procedural Action</strong>. Choose the mechanism that matches the action and feed in <strong>Setup → Weapon Configuration</strong>.</p>
 <table>
-  <thead><tr><th scope="col">Action Type</th><th scope="col">Compatible setup</th></tr></thead>
-  <tbody>
-    <tr><td><strong>Bolt Action</strong></td><td><strong>Full Magazine</strong>, <strong>Individual Rounds</strong> or <strong>Stripper Clips</strong>.</td></tr>
-    <tr><td><strong>Break Action</strong></td><td><strong>Single Chamber</strong>, or <strong>Multi Chamber</strong> with <strong>Action Kind</strong> set to <strong>Double Barrel</strong>.</td></tr>
-    <tr><td><strong>Revolver</strong></td><td><strong>Multi Chamber</strong> with <strong>Action Kind</strong> set to <strong>Revolver</strong>.</td></tr>
-  </tbody>
+<thead><tr><th scope="col">Action Type</th><th scope="col">Compatible setup</th></tr>
+</thead>
+<tbody>
+<tr><td><strong>Bolt Action</strong></td><td><strong>Full Magazine</strong>, <strong>Individual Rounds</strong> or <strong>Stripper Clips</strong>.</td></tr>
+<tr><td><strong>Break Action</strong></td><td><strong>Single Chamber</strong>, or <strong>Multi Chamber</strong> with <strong>Action Kind</strong> set to <strong>Double Barrel</strong>.</td></tr>
+<tr><td><strong>Revolver</strong></td><td><strong>Multi Chamber</strong> with <strong>Action Kind</strong> set to <strong>Revolver</strong>.</td></tr>
+</tbody>
 </table>
-
 <h3 id="bolt">Bolt Action</h3>
 <ol>
-  <li>Assign the moving <strong>Bolt Transform</strong> in its closed pose. Enable <strong>Manual Action</strong> for the SMLE-style firing cycle. Set <strong>Auto Cycle After Shot</strong> if the animation should start without another input.</li>
-  <li>In <strong>Bolt Movement</strong>, tune <strong>Initial Slide</strong>, <strong>Open Angle</strong>, <strong>Extraction Slide</strong> and <strong>Closing Slide</strong>. These are offsets from the rest pose. <strong>Invert Bolt Travel Z</strong> and <strong>Invert Bolt Rotation Z</strong> correct imported axes independently.</li>
-  <li>Set the stage durations and <strong>Spent Case Ejection Point</strong>. This value is the fraction of the rearward extraction stage when the case is ejected.</li>
-  <li>Use <strong>Animate Cartridge Extraction</strong> or <strong>Animate Cartridge Feeding</strong> with assigned cartridge visuals. Put the chambered round and its casing in the weapon and list any magazine round visuals.</li>
+<li>Assign the moving <strong>Bolt Transform</strong> in its closed pose. Enable <strong>Manual Action</strong> for the SMLE-style firing cycle. Set <strong>Auto Cycle After Shot</strong> if the animation should start without another input.</li>
+<li>In <strong>Bolt Movement</strong>, tune <strong>Initial Slide</strong>, <strong>Open Angle</strong>, <strong>Extraction Slide</strong> and <strong>Closing Slide</strong>. These are offsets from the rest pose. <strong>Invert Bolt Travel Z</strong> and <strong>Invert Bolt Rotation Z</strong> correct imported axes independently.</li>
+<li>Set the stage durations and <strong>Spent Case Ejection Point</strong>. This value is the fraction of the rearward extraction stage when the case is ejected.</li>
+<li>Use <strong>Animate Cartridge Extraction</strong> or <strong>Animate Cartridge Feeding</strong> with assigned cartridge visuals. Put the chambered round and its casing in the weapon and list any magazine round visuals.</li>
 </ol>
 <h4>Charger and individual loading</h4>
 <p>Assign an existing inactive <strong>Loading Visual Root</strong> under <strong>Loading Visuals</strong>. Let the procedural bolt animate it using <strong>Animate Reload</strong>. Configure the guide and insertion travel, stage durations and delay between loads in <strong>Reload Animation</strong>.</p>
 <table>
-  <thead><tr><th scope="col">Loading Visual Mode</th><th scope="col">Hierarchy</th></tr></thead>
-  <tbody>
-    <tr><td><strong>Whole Object</strong></td><td>Moves the full loading hierarchy together.</td></tr>
-    <tr><td><strong>Contents Only</strong></td><td>Assign <strong>Loading Device</strong> and <strong>Loading Contents</strong> below the root. Put one visible round per child under <strong>Loading Contents</strong>.</td></tr>
-    <tr><td><strong>Individual Rounds</strong></td><td>Uses a single cartridge visual. For a clip top-off, use <strong>Single Round Loading Visual</strong> or the live round prefab. An ammo profile can supply its own loading visual.</td></tr>
-  </tbody>
+<thead><tr><th scope="col">Loading Visual Mode</th><th scope="col">Hierarchy</th></tr>
+</thead>
+<tbody>
+<tr><td><strong>Whole Object</strong></td><td>Moves the full loading hierarchy together.</td></tr>
+<tr><td><strong>Contents Only</strong></td><td>Assign <strong>Loading Device</strong> and <strong>Loading Contents</strong> below the root. Put one visible round per child under <strong>Loading Contents</strong>.</td></tr>
+<tr><td><strong>Individual Rounds</strong></td><td>Uses a single cartridge visual. For a clip top-off, use <strong>Single Round Loading Visual</strong> or the live round prefab. An ammo profile can supply its own loading visual.</td></tr>
+</tbody>
 </table>
 <p>Use <strong>Disable Loading Physics</strong> if the animated objects contain physics components. <strong>Reload Closing Speed Multiplier</strong> changes closing after reloading. <strong>Reload Closing Sound Override</strong> can give that stage its own clips and source.</p>
-
 <h3 id="break-action">Break Action</h3>
 <p>Assign <strong>Hinge Pivot</strong> and set its local <strong>Hinge Axis</strong>, opening angle and durations. Parent the moving barrels and chamber markers to the hinged assembly. For <strong>Single Chamber</strong>, assign <strong>Loading Cartridge Visual</strong> and its start and end poses if you want visible insertion.</p>
 <p>For a double barrel, configure the individual chamber references under <strong>Multi Chamber Ammunition</strong>. <strong>Opening Lever</strong> adds the lever movement before the barrels open. <strong>Extractor Pivot</strong> can move during extraction. <strong>Ejection Fraction</strong>, <strong>Post Ejection Load Delay</strong>, <strong>Per Cartridge Duration</strong> and <strong>Between Cartridges Delay</strong> control the shell sequence. <strong>Eject Existing Case Objects</strong> releases the visible case or round and recreates the hidden chamber visual for later loads.</p>
 <div class="tip">Check the end marker for each shell with the action open. Align it with the seated shell’s pose and keep it under the same moving assembly.</div>
-
 <h3 id="revolver">Revolver</h3>
 <p>Choose <strong>Swing Out</strong>, <strong>Top Break</strong> or <strong>Loading Gate</strong> under <strong>Revolver Action</strong>. Assign <strong>Action Pivot</strong> for opening and <strong>Cylinder Pivot</strong> for indexing. Tune the local opening and indexing axes independently. <strong>Reverse Indexing</strong> flips the animation direction.</p>
 <p>Use <strong>Extractor Rod</strong> for visible extraction. Set per-slot loading markers where the chambers need different paths. <strong>Use Speedloader</strong> applies to swing-out or top-break reloads when no live rounds remain in the cylinder. Loading Gate reloads index the cylinder and insert rounds one at a time. Set <strong>Post Ejection Load Delay</strong> to add a pause after cases eject during reload.</p>
 <p>For a <strong>Swing Out</strong> action, turn on <strong>Enable Cylinder Spin</strong> to allow a manual spin while the cylinder is open. Set <strong>Cylinder Spin Duration</strong> and <strong>Cylinder Spin Turns</strong> under <strong>Cylinder Rotation</strong>. The <a href="demo_input.html#controls">range demo</a> binds cylinder spin to <kbd>C</kbd>.</p>
-
 <div class="note">The mechanism captures its closed pose at startup. <strong>Capture Current Closed Pose</strong> is available in Play Mode for testing. Close and align the action before capturing.</div>
+<h3>Double-barrel release lever</h3>
+<p>Set <strong>Opening Lever → Release Lever</strong> to the shotgun's release-lever pivot and tune <strong>Release Lever Axis</strong>, <strong>Release Lever Angle</strong>, <strong>Engage Duration</strong>, <strong>Return Delay</strong> and <strong>Return Duration</strong>. The lever unlocks before the barrels open, then returns while the hinge moves. Its sound can be supplied independently of the hinge-opening clip.</p>
+<h3>Sequential double-barrel reload</h3>
+<p>Under <strong>Reload Animation</strong>, <strong>Per Cartridge Duration</strong> controls a shell's travel from its <strong>Loading Start Point</strong> to its <strong>Loading End Point</strong>. The first shell completes its insertion before the next starts. <strong>Between Cartridges Delay</strong> is the pause between shells. <strong>Post Ejection Load Delay</strong> pauses after spent shells eject and before new shells appear.</p>
+<p>Each chamber's Loading End Point should be a stable destination marker. If a destination is placed on the moving shell itself, the controller captures its world pose before motion to prevent the target moving during insertion.</p>
+<h3 id="mechanical">Moving Parts &amp; Deployment</h3>
+<p>Under <strong>Mechanism → Mechanical Action → Moving Parts</strong>, add a part for a visual transform that needs procedural movement. Each entry stores its own target, event or trigger, position, rotation and scale offsets, timing and sound cues. Use meaningful names to distinguish entries.</p>
+<table class="compact"><thead><tr><th scope="col">Control</th><th scope="col">Purpose</th></tr>
+</thead><tbody><tr><td>Movement Behaviour</td><td>Complete Cycle runs a forward/return animation. Separate Triggers lets distinct events drive the two directions.</td></tr>
+<tr><td>Timing Mode</td><td>Automatic RPM expresses timing as percentages of the firing interval. Manual uses fixed seconds.</td></tr>
+<tr><td>Shot Timing</td><td>Before, After or Split determines when the visual animation occurs relative to the simulated shot.</td></tr>
+<tr><td>Part Audio</td><td>Independent forward and return clips, cue percentages, volume and source routing.</td></tr>
+<tr><td>Preview Pose</td><td>Live preview of the saved offsets. Position, rotation and scale handles update the offsets.</td></tr>
+<tr><td>Edit &amp; Capture</td><td>Adjust a temporary pose in the Scene view. Capture Pose commits the offsets and restores the rest transform; Cancel Capture discards the edit.</td></tr>
+</tbody></table>
+<p>Scale is expressed relative to the resting scale. A captured rotation represents an orientation, not a count of complete revolutions. Enter multi-turn animation values manually. Only one pose preview is active at a time.</p>
+<p>Optional deployment settings provide a deployed weapon pose, camera pose markers, surface detection and mounted look limits. The demo toggles deployment with <kbd>P</kbd>. Verify the visual support and camera positions in Play Mode.</p>
+<h3>Imported animation on firearm events</h3>
+<p>During Auto Setup, choose <strong>Use Event Clips</strong> when a compatible Animator or legacy Animation has recognisable clips. Review <strong>Mechanism → Animator Integration</strong> and the resulting <strong>Imported Animation</strong> component. For manual setup, assign the source and the fire, dry fire, reload or cycle clips on that component and click <strong>Refresh Clip Bindings</strong>.</p>
+<p>Supported transform and skinned-mesh blend-shape clips play once on the matching event and restore the driven channels afterwards. The source player pauses in Play Mode while the module is active. Use <strong>Animator Triggers</strong> for an existing event-driven controller and use separate targets when combining clips and procedural motion. Verify idle, playback and reload cancellation on the firearm instance.</p>
+<p>New shot-driven starter motions scale with faster firing rates and use short fixed durations at slower rates. An existing motion keeps its authored timing. Review a generated slide or bolt in Play Mode along with any pre-shot moving parts.</p>
+<h3 id="magazine">Detachable Magazines &amp; Belt Visuals</h3>
+<p>Under <strong>Reloading → Detachable Magazine</strong>, add the magazine module for a visual full-magazine replacement rather than the default count-only reload. Assign the mounted magazine and optional replacement prefab and mount marker. If the replacement prefab is empty, the previous magazine is cloned. The existing reload duration is a minimum overall time.</p>
+<p>Magazine Ejection and Magazine Insertion contain visual travel, timing, spawn, alignment and physics settings. The replacement waits for clearance from the discarded magazine. Optional alignment separates the approach from the final insertion. Fresh Auto Setup estimates a bottom approach from the magazine's size and the corrected model direction. Check <strong>Insertion Start Offset</strong> or the assigned <strong>Insertion Spawn Point</strong> on existing setups. Review top-fed and drum visuals individually. A discarded magazine has a configurable lifetime; zero keeps it indefinitely. Test clearance and the magazine's visual hierarchy in the demo.</p>
+<p>Use <strong>Reloading → Belt Feed</strong> for the optional animated belt presentation. The module supports loaded/empty belt paths, lock-cartridge reference alignment, spent-belt physics and optional disintegrating visual links. When both modules manage the same drum, avoid conflicting drum visibility settings. Belt Feed expects Full Magazine reload mode. Cartridge Transfer is a separate optional visual module under Mechanism.</p>
+<div class="tip">These modules are optional. Start with a working prefab and adjust its visual references in small steps. Test reload completion, cancellation and switching before duplicating the configuration.</div></section>
+<section aria-labelledby="multi"><h2 id="multi">Multi-Chamber Setup</h2>
+<ol>
+<li>Set <strong>Reload Type = Multi Chamber</strong> on <code>DPT_Firearm</code>.</li>
+<li>Add <code>DPT_FirearmMultiChamber</code>. Set <strong>Action Kind</strong> to Double Barrel or Revolver and configure chamber count and starting ammunition.</li>
+<li>For every chamber, assign a <strong>Muzzle Point</strong>, optional <strong>Ejection Point</strong>, <strong>Live Round Visual</strong>, optional <strong>Spent Case Visual</strong> and optional <strong>Loading Start Point</strong>/<strong>Loading End Point</strong>.</li>
+<li>Assign optional per-chamber <strong>Starting Ammo Type</strong> and <strong>Preferred Reload Ammo Type</strong> when using ammunition profiles.</li>
+<li>Set the unified <strong>Procedural Action</strong> to Break Action for a double barrel or Revolver for a revolver.</li>
+<li>For a double barrel, configure firing order and optionally <strong>Fire Both Barrels</strong>. If profiles are disabled, use the shared projectiles-per-barrel control. With profiles enabled, projectile count comes from the loaded profile.</li>
+</ol>
+<h3>Double-barrel casing ejection</h3>
+<p>With <strong>Eject Existing Case Objects</strong> enabled, the shotgun can detach the actual left/right scene shells for physical ejection. The ejection path configures Rigidbody gravity and non-kinematic behaviour, while replacement chamber visuals are kept for later reload cycles. It does not have to instantiate the ammo profile's generic spent-casing prefab for those chamber visuals.</p>
+<p>Physical casing impact sounds require <code>DPT_FirearmCasingImpactAudio</code>, an enabled casing-local <code>AudioSource</code> and collision physics. If the Impact Source references another object, replace that reference with the casing's own AudioSource. Set an appropriate minimum impact speed and layer mask.</p>
+<div class="note"><strong>Shotgun setup:</strong> Use separate left and right chamber scene objects and muzzle markers. Assign a real shell object under each chamber's Live Round Visual. The two reload animations operate sequentially, not simultaneously. The SMLE's nested bullet/case setup described below is a <em>different</em> path and does not require changing the shotgun chamber logic.</div></section>
+<section aria-labelledby="chamber"><h2 id="chamber">Chambered Round &amp; Spent Casing Visuals</h2>
+<p>For a magazine-fed rifle like the SMLE, a single complete cartridge may contain the bullet and casing as children. The firearm supports assigning a casing child inside the complete cartridge, rather than requiring a second duplicate casing mesh.</p>
+<pre><code>303_Round_Chambered
+├── SM_Bullet_01
+└── SM_BulletCase_01</code></pre>
+<table class="compact"><thead><tr><th scope="col">Inspector field</th><th scope="col">SMLE reference</th></tr>
+</thead><tbody>
+<tr><td><strong>Chambered Round Visual</strong></td><td>The parent <code>303_Round_Chambered</code></td></tr>
+<tr><td><strong>Chambered Casing Visual</strong></td><td>Child <code>SM_BulletCase_01</code> on that same complete round</td></tr>
+</tbody></table>
+<table class="compact"><thead><tr><th scope="col">Chamber state</th><th scope="col">Bullet mesh</th><th scope="col">Casing mesh</th></tr>
+</thead><tbody>
+<tr><td>Live round</td><td>Visible</td><td>Visible</td></tr>
+<tr><td>Fired, before extraction</td><td>Hidden</td><td>Visible</td></tr>
+<tr><td>Spent case extracting</td><td>Hidden</td><td>Visible until extracted</td></tr>
+<tr><td>Empty chamber</td><td>Hidden</td><td>Hidden</td></tr>
+<tr><td>Fresh round chambered / full inspection</td><td>Visible</td><td>Visible</td></tr>
+</tbody></table>
+<p>The controller detects that the casing visual is nested under the complete round, hides only the bullet renderers after firing and keeps the parent active for spent-case extraction. Existing setups with separate cartridge and spent-casing GameObjects remain supported. Do <strong>not</strong> assign the exact same GameObject to both visual fields.</p>
+<p>For a supported automatic cycle driven by a shot moving part, enable <strong>Synchronise Chamber Visuals</strong> on the after-shot slide or bolt under <strong>Mechanism → Mechanical Action → Moving Parts</strong>. Set the casing ejection and chamber reveal percentages to the visual travel. Review cartridge transfer and chamber ownership before combining visual controllers.</p>
 </section>
-
-<section aria-labelledby="controls-animation">
-<h2 id="controls-animation">Safety &amp; Trigger Animation</h2>
-<p>Place the <strong>Safety Switch Transform</strong> at its Safety Off pose, then set the local position and rotation offsets for Safety On. <strong>Engage Safety</strong> and <strong>Disengage Safety</strong> preview the movement in Play Mode. Safety still blocks firing with the transform unassigned. Use <strong>Safety Engage Sounds</strong>, <strong>Safety Disengage Sounds</strong> and <strong>Safety Blocked Trigger Sounds</strong> for the three actions.</p>
-<p>Assign <strong>Trigger Transform</strong> and set its local pull position, rotation and release time. Enable <strong>Animate Trigger On Dry Fire</strong> if the trigger should move on an empty chamber. For two triggers, assign <strong>Trigger 1 Transform</strong> and <strong>Trigger 2 Transform</strong> to the corresponding barrels. If Trigger 2 is empty, both barrels use Trigger 1.</p>
+<section aria-labelledby="controls-animation"><h2 id="controls-animation">Safety &amp; Trigger Animation</h2>
+<h3>Safety and fire selector</h3>
+<ol>
+<li>Under <strong>Mechanism → Safety &amp; Fire Selector</strong>, assign a lever/pivot to <strong>Safety Switch Transform</strong>. Position it in the safety-<em>off</em> pose in Edit Mode.</li>
+<li>Set <strong>Safety Engaged Position</strong> and/or <strong>Safety Engaged Rotation</strong> as local offsets from that resting pose.</li>
+<li>Configure <strong>Safety Engage Duration</strong> and <strong>Safety Disengage Duration</strong>. Both are non-negative numeric fields with no upper limit; zero gives an immediate pose change.</li>
+<li>Optionally enable <strong>Smooth Safety Motion</strong> and assign <strong>Safety Engage Sounds</strong> / <strong>Safety Disengage Sounds</strong>.</li>
+<li>Use <code>SetSafety(bool)</code>, <code>ToggleSafety()</code> or Play Mode Inspector changes. The lever follows the state and reverses smoothly if toggled mid-transition.</li>
+</ol>
+<p>Safety blocks firing even if no animated lever is assigned. A safety initially engaged is posed correctly on enable. The SMLE switch Transform must be assigned to its actual hinge or an appropriate new pivot; it is not automatically selected by name.</p>
+<p>Under <strong>Mechanism → Safety &amp; Fire Selector</strong>, choose Safety Only, Combined Selector or Separate Controls. Enable the available fire modes and configure the corresponding selector poses. Use the pose preview/capture controls to set the final local transform. The demo uses <kbd>G</kbd> for safety and <kbd>M</kbd> for cycling available firing modes.</p>
+<h3>Trigger animation</h3>
+<p>Assign <strong>Trigger Transform</strong>, pull position/rotation offsets and independent pull/release durations. A double-barrel weapon can have <strong>Trigger 1 Transform</strong> and <strong>Trigger 2 Transform</strong>; leaving Trigger 2 empty uses Trigger 1 for both barrels. Offsets use each pivot's local axes.</p>
 </section>
-
-<section aria-labelledby="bayonet">
-<h2 id="bayonet">Bayonet</h2>
-<p>Enable <strong>Enable Bayonet</strong> and set <strong>Bayonet Equipped</strong> for its initial state. Assign the <strong>Bayonet Visual</strong> and a <strong>Bayonet Collider</strong> around the blade. Use <strong>Bayonet Tip</strong> to help define thrust direction and, if needed, a <strong>Bayonet Motion Transform</strong> that moves with the blade.</p>
-<p>Tune stab and swipe motion, return time, cooldown, damage and <strong>Bayonet Hit Layers</strong>. The blade sweep looks for an <code>IDPT_FirearmDamageable</code> receiver on the hit object or its parents. <code>ToggleBayonet()</code> changes the equipped state. <code>AttackBayonet()</code> requests a stab and <code>AttackBayonetSwipe()</code> requests a swipe. The <code>TryBayonetAttack()</code> and <code>TryBayonetSwipe()</code> variants report whether the attack started.</p>
+<section aria-labelledby="bayonet"><h2 id="bayonet">Bayonet</h2>
+<p>The optional game bayonet presentation supports equip/remove, a procedural stab and a directional swipe. Configure it under <strong>Handling → Bayonet</strong>, with audio and effects under <strong>Audio &amp; FX → Bayonet Audio &amp; FX</strong>. The demo layers the attack pose over the current weapon aim pose so normal aiming and camera motion can remain independent.</p>
+<p>Tap <kbd>F</kbd> for a stab. Hold <kbd>F</kbd>, move the mouse and release to request a directional swipe. The accumulated movement determines the gesture; a small movement produces a stab. Swipe Roll Angle calibrates the model orientation. Disable <strong>Freeze Look During Bayonet Gesture</strong> on Demo Input to keep mouse look active while the key is held (the current script default is enabled). <kbd>V</kbd> toggles the attached visual.</p>
+<p>The persistent demo controller manages bayonet input for the current weapon. The separate Bayonet Demo Input component is not required for that controller. Avoid duplicate independent input handlers in a custom setup.</p>
 </section>
-
 <section aria-labelledby="aim">
 <h2 id="aim">Aim, ADS Calibration &amp; Scene Gizmos</h2>
 <table>
-  <thead><tr><th scope="col">Camera Mode</th><th scope="col">Use it when</th></tr></thead>
-  <tbody>
-    <tr><td><strong>External Camera</strong></td><td>Your FPS controller moves the camera. Aim can still supply crosshair convergence, sensitivity and optional field-of-view blending.</td></tr>
-    <tr><td><strong>Follow Weapon</strong></td><td>The Aim component should position the camera between the weapon’s hip and ADS poses. Keep the aim root outside the camera hierarchy.</td></tr>
-  </tbody>
+<thead><tr><th scope="col">Camera Mode</th><th scope="col">Use it when</th></tr>
+</thead>
+<tbody>
+<tr><td><strong>External Camera</strong></td><td>Your FPS controller moves the camera. Aim can still supply crosshair convergence, sensitivity and optional field-of-view blending.</td></tr>
+<tr><td><strong>Follow Weapon</strong></td><td>The Aim component should position the camera between the weapon’s hip and ADS poses. Keep the aim root outside the camera hierarchy.</td></tr>
+</tbody>
 </table>
 <ol>
-  <li>Open <strong>Aim Calibration</strong> on the firearm and add the <strong>Aim</strong> component if needed.</li>
-  <li>In Edit Mode, choose <strong>Scene View</strong> or <strong>Assigned View Camera</strong> from <strong>Capture From</strong>. Frame the weapon and click <strong>Capture Hip Pose</strong> or <strong>Capture ADS Pose</strong>. The captured transform stays editable under the weapon.</li>
-  <li>Set <strong>Calibration Distance (m)</strong> and click <strong>Align ADS to Muzzle Line</strong> to rotate the ADS pose towards the muzzle line at that distance.</li>
-  <li>Enable <strong>Converge Shots To Crosshair</strong> if you want shots to start at the muzzle and aim towards the camera’s target. Use <strong>Aiming Range</strong>, <strong>Aim Layers</strong> and <strong>Ignored Hierarchy</strong> to control what the camera can pick.</li>
+<li>Open <strong>Handling → Aim &amp; ADS</strong> on the firearm and add the <strong>Aim</strong> component if needed.</li>
+<li>In Edit Mode, choose <strong>Scene View</strong> or <strong>Assigned View Camera</strong> from <strong>Capture From</strong>. Frame the weapon and click <strong>Capture Hip Pose</strong> or <strong>Capture ADS Pose</strong>. The captured transform stays editable under the weapon.</li>
+<li>Set <strong>Calibration Distance (m)</strong> and click <strong>Align ADS to Muzzle Line</strong> to rotate the ADS pose towards the muzzle line at that distance.</li>
+<li>Enable <strong>Converge Shots To Crosshair</strong> if you want shots to start at the muzzle and aim towards the camera’s target. Use <strong>Aiming Range</strong>, <strong>Aim Layers</strong> and <strong>Ignored Hierarchy</strong> to control what the camera can pick.</li>
 </ol>
-<p>Turn on <strong>Gizmos</strong> in the Scene view and select the firearm or Aim object. <strong>Scene Gizmos</strong> controls part markers, hip and ADS poses, the calibration target, spread, range, trajectory and damage falloff. Spread and range are on by default. Frame the muzzle to see the guides. Use <strong>Preview Distance</strong> to shorten them and <strong>Label Size</strong> to scale the text. The previews ignore scene obstructions.</p>
+<p>Turn on <strong>Gizmos</strong> in the Scene view and select the firearm or Aim object. <strong>Setup → Show Advanced Settings → Scene Gizmos</strong> controls part markers, hip and ADS poses, the calibration target, spread, range, trajectory and damage falloff. Spread and range are on by default. Frame the muzzle to see the guides. Use <strong>Preview Distance</strong> to shorten them and <strong>Label Size</strong> to scale the text. The previews ignore scene obstructions.</p>
 </section>
-
-<section aria-labelledby="recoil">
-<h2 id="recoil">Recoil &amp; Firing Shake</h2>
-<p>In <strong>Recoil &amp; Firing Shake</strong>, add <code>DPT_FirearmRecoil</code> if you want procedural kick, camera shake or both. For kick, assign <strong>Recoil Target</strong>, then set the local position and rotation kick, maximum offsets and recovery speed. Use a pivot that your camera or weapon controller will leave free for the recoil offset.</p>
-<p>Enable <strong>Firing Screen Shake</strong> on the recoil module and set its magnitude, duration and radius. Add <code>DPT_FirearmCameraShakeReceiver</code> to the camera that should receive nearby shake. For a separate shake on projectile contact, see <a href="projectiles.html#shake">Impact Shake</a>.</p>
+<section aria-labelledby="recoil"><h2 id="recoil">Recoil &amp; Firing Shake</h2>
+<p>Open <strong>Handling → Recoil &amp; Firing Shake</strong> for <code>DPT_FirearmRecoil</code>. Add it via <strong>Setup → Optional Features</strong> if needed.</p>
+<ul>
+<li><strong>Primary Recoil Settings</strong> drive the weapon pivot. <strong>Camera Recoil Settings</strong> have a separate target, kick offsets and recovery. Use dedicated pivots to avoid competing with your movement or aim script.</li>
+<li><strong>Firing Screen Shake Settings</strong> configure the firing shake magnitude, duration and radius. Put <code>DPT_FirearmCameraShakeReceiver</code> on each camera or rig that should receive it. <a href="projectiles.html#shake">Projectile impact shake</a> is configured on the projectile.</li>
+<li><strong>Deployed Recoil</strong> applies separate multipliers for primary recoil, camera recoil and firing shake while the mechanical action is deployed. Test both states on the MG08/15.</li>
+</ul>
 </section>
-
-<section aria-labelledby="effects">
-<h2 id="effects">Audio, Casing Ejection &amp; Effects</h2>
-<table>
-  <thead><tr><th scope="col">Inspector section</th><th scope="col">Setup</th></tr></thead>
-  <tbody>
-    <tr><td><strong>Animation &amp; Audio</strong></td><td>Assign the shared <strong>Audio Source</strong> or use dedicated <strong>Shot</strong>, <strong>Reload</strong>, <strong>Action</strong>, <strong>Trigger</strong> and <strong>Empty</strong> sources. Trigger clips fall back to the action source, then the shared source. Other dedicated sources fall back to the shared source.</td></tr>
-    <tr><td><strong>Shot Sounds / Trigger Pull Sounds / Empty Sounds</strong></td><td>Shot sounds play for a live shot. Trigger pull clips play once for an accepted press that fires or dry fires. Empty clips add the dry-fire sound. Safety-blocked feedback has its own clip and event.</td></tr>
-    <tr><td><strong>Action Audio</strong></td><td>Set distinct <strong>Action Opening Sounds</strong> and <strong>Action Closing Sounds</strong>. Either can fall back to <strong>Action Sounds</strong>. A procedural action can provide clips for its own stages.</td></tr>
-    <tr><td><strong>Casing Ejection</strong></td><td>Set the ejection point, spent case and live round prefabs. Give the ejected prefabs a Rigidbody and collider for physics. Use speed, local direction, tumble and lifetime to tune the effect.</td></tr>
-    <tr><td><strong>Visual Effects</strong></td><td>Assign chambered round and casing visuals. The included <code>VFX_Muzzle_Flash</code> adds a short flash and smoke puff. Use the independent muzzle flash light fields to set the light pulse.</td></tr>
-  </tbody>
-</table>
-<p>For casing sounds on contact, add <code>DPT_FirearmCasingImpactAudio</code> to the ejected casing prefab. Give it impact clips and tune the collision layers, minimum speed, volume and sound limit. For dust, sparks and decals, see <a href="projectiles.html#effects">Projectile Effects</a>.</p>
+<section aria-labelledby="effects"><h2 id="effects">Audio, Effects &amp; Overheating</h2>
+<p>A firearm-root AudioSource is optional. Under <strong>Audio &amp; FX → Audio</strong>, the system supports a shared fallback source and dedicated sources on other GameObjects. A dedicated source is used when assigned; otherwise the shared source is used if available.</p>
+<table class="compact"><thead><tr><th scope="col">Field</th><th scope="col">Audio</th></tr>
+</thead><tbody>
+<tr><td><strong>Audio Source</strong></td><td>Optional shared fallback</td></tr>
+<tr><td><strong>Shot Audio Source</strong></td><td>Gunshots and applicable ammunition-profile sound overrides</td></tr>
+<tr><td><strong>Reload Audio Source</strong></td><td>Reload-start clips</td></tr>
+<tr><td><strong>Action Audio Source</strong></td><td>Bolt, break-action, revolver and safety-switch mechanical sounds</td></tr>
+<tr><td><strong>Empty Audio Source</strong></td><td>Dry-fire clicks</td></tr>
+<tr><td><strong>Trigger Audio Source</strong></td><td>Trigger pull sounds; falls back to the action/shared source.</td></tr>
+<tr><td><strong>Bayonet Audio Source</strong></td><td>Optional dedicated source for bayonet sounds.</td></tr>
+</tbody></table>
+<h3>Independent action phase clips</h3>
+<p>Under <strong>Audio &amp; FX → Audio → Action Audio</strong>, assign <strong>Action Opening Sounds</strong> and <strong>Action Closing Sounds</strong> separately. Each phase starts its sound when that movement begins, so an extended reload, inspection hold or variable shell insertion time does not require a single audio file spanning the entire action.</p>
+<p><strong>Action Sounds</strong> remains the compatibility fallback where an individual phase has no override. The bolt-action mechanism intentionally avoids adding an unwanted generic closing sound to existing rifles when no closing clip has been configured.</p>
+<table class="compact"><thead><tr><th scope="col">Mechanism</th><th scope="col">Further sound options</th></tr>
+</thead><tbody>
+<tr><td>Bolt Action</td><td>Optional <strong>Reload Bolt Close Sounds</strong> and its source override take priority for the relevant reload closure.</td></tr>
+<tr><td>Single Break Action</td><td>Mechanism-specific Opening Sounds, Closing Sounds, Ejection Sounds and Action Audio Source.</td></tr>
+<tr><td>Double-Barrel Break Action</td><td>Mechanism-specific Opening Sounds, Closing Sounds and separate Release Lever Sounds.</td></tr>
+<tr><td>Revolver</td><td>Shared opening/closing clips for the configured cylinder or loading mechanism.</td></tr>
+</tbody></table>
+<p>All these clips also apply to a fully loaded inspection: opening sound → fully open hold → closing sound. Safety engage/disengage clicks are configured under <strong>Mechanism → Safety &amp; Fire Selector</strong>. Empty clip arrays are allowed; they simply do not supply that override.</p>
+<div class="tip"><strong>Audio authoring:</strong> Use short opening and closing clips rather than one combined reload recording. For physically ejected cases, <code>DPT_FirearmCasingImpactAudio</code> owns its local collision audio and is separate from weapon Action Audio.</div>
+<h3>Volume and pitch</h3>
+<p><strong>Sound Volume</strong> is the master multiplier. Category volumes are independent and multiply the selected source's own volume. Zero suppresses playback for that category. Pitch Settings provide a shared base pitch and variance and optional per-category overrides.</p>
+<p>Moving parts can have independent forward/return volumes in addition to Moving Parts Volume. A magazine-release click authored as a moving part is not governed by Magazine Ejection Volume, even when it uses the same Reload Audio Source.</p>
+<h3>Reload recordings versus separate magazine sounds</h3>
+<p>For physical magazine replacement, choose <strong>Use Separate Magazine Sounds</strong> in Reload Audio to play the ejection and insertion clips at their own visual events. This suppresses the full reload recording for that swap. Magazine Ejection Volume and Magazine Insertion Volume govern these clips. When using a full recording instead, optional <strong>Match Reload Audio Duration</strong> adjusts playback to the estimated swap duration. A recording that already contains mechanical sounds cannot be muted by the individual magazine controls.</p>
+<h3>Detached Shot Audio</h3>
+<p>Enabled by default under Audio &amp; FX → Audio. Shot audio plays through an independent scene object at the original sound position so it can finish even when the weapon is deactivated or destroyed. Concurrent shots retain their individual pitch. Available emitters are reused and idle emitters are destroyed after two seconds. Scene unloading removes scene-local emitters. No extra prefab component is needed.</p>
+<p>The emitter copies source volume, mixer routing, spatial parameters and supported custom curves. AudioMixer effects are retained; separate audio-filter components on the original GameObject are not copied. Other audio such as reload and mechanical sounds remains bound to its configured sources. Disable Detached Shot Audio to restore ordinary source playback.</p>
+<h3 id="overheating">Overheating and visual feedback</h3>
+<p>Add <strong>Overheating</strong> through <strong>Setup → Optional Features</strong> and configure it under <strong>Audio &amp; FX → Overheating</strong>. Set heat per shot, cooling delay and cooling rate. Keep the recovery threshold below the overheat threshold. <strong>Lock Firing When Overheated</strong> enables the optional firing restriction.</p>
+<p>For steam or smoke, assign a looping <strong>Heat Particles</strong> system with Play On Awake disabled. Set its starting heat and maximum rate. Connect <strong>On Heat Changed</strong> under <strong>Heat Events</strong> to drive a visual or a warning with a normalized value from 0 to 1. Test heating and recovery on the MG08/15 example.</p>
 </section>
-
 <section aria-labelledby="integration">
 <h2 id="integration">Connect a Player Controller</h2>
 <ol>
-  <li>Add <code>UI/Firearm_Player_Binding.prefab</code> to your player or scene and assign the player camera to <strong>View Camera</strong>. Its aim setup uses <strong>External Camera</strong>. Let your FPS controller handle camera position and rotation. Turn off <strong>Control Field Of View</strong> if it also handles zoom.</li>
-  <li>Add <code>UI/Firearm_HUD.prefab</code> and assign its <strong>Firearm HUD</strong> component to the binding’s <strong>Hud</strong> field. Assign <strong>Initial Firearm</strong> for a fixed weapon or call <code>EquipFirearm</code> with your active scene weapon when the player equips it.</li>
-  <li>Call <code>TriggerDown</code> on press and <code>TriggerUp</code> on release. Pass the ADS button state to <code>SetAiming</code>. Call <code>Unequip</code> when the player holsters the weapon.</li>
+<li>Add <code>UI/Firearm_Player_Binding.prefab</code> to your player or scene and assign the player camera to <strong>View Camera</strong>. Its aim setup uses <strong>External Camera</strong>. Let your FPS controller handle camera position and rotation. Turn off <strong>Control Field Of View</strong> if it also handles zoom.</li>
+<li>Add <code>UI/Firearm_HUD.prefab</code> and assign its <strong>Firearm HUD</strong> component to the binding’s <strong>Hud</strong> field. Assign <strong>Initial Firearm</strong> for a fixed weapon or call <code>EquipFirearm</code> with your active scene weapon when the player equips it.</li>
+<li>Call <code>TriggerDown</code> on press and <code>TriggerUp</code> on release. Pass the ADS button state to <code>SetAiming</code>. Call <code>Unequip</code> when the player holsters the weapon.</li>
 </ol>
 <pre><code>using DPT.Firearms.Runtime;
 using DPT.Firearms.UI;
@@ -357,67 +509,156 @@ public sealed class ExampleWeaponInput : MonoBehaviour
     public void NextAmmoType() =&gt; binding.CycleAmmoType();
     public void Holster() =&gt; binding.Unequip();
 }</code></pre>
-
 <h3 id="hud">HUD feedback</h3>
 <p>The HUD shows weapon name, safety, ready ammunition, reserve, chamber and action state. The <strong>Selected</strong> line shows the next reload’s ammo type. For magazine-fed weapons, <code>10 / 10 +1</code> means ten in the magazine and one in the chamber. A multi-chamber weapon shows the live total and the individual chamber states.</p>
 <p><strong>Safety Flash Duration</strong> and <strong>Safety Flash Color</strong> tune the blocked-trigger warning. <strong>Enable Hit Feedback</strong> controls the hit marker and optional confirmation clip. Assign a <strong>Hit Marker</strong> graphic or a <strong>Hit Feedback Sound</strong> if you want to customise it. A projectile confirmation requires a positive hit delivered to a damage receiver.</p>
 <div class="note">If the HUD has missing fonts in a fresh project, import <strong>TMP Essential Resources</strong> from <strong>Window &gt; TextMeshPro</strong> where available. You can assign your own TMP font assets to the HUD labels.</div>
-</section>
 
-<section aria-labelledby="events">
-<h2 id="events">Events &amp; Scripting API</h2>
-<p>Use the binding for input and presentation or call the firearm directly from your controller. <code>RequestCycleAnimation()</code> routes the request to the active action and falls back to the available gameplay or Animator path.</p>
-<table>
-  <thead><tr><th scope="col">API or event</th><th scope="col">Use it for</th></tr></thead>
-  <tbody>
-    <tr><td><code>TriggerDown()</code> / <code>TriggerUp()</code> / <code>Fire()</code></td><td>Trigger press and release or a single shot attempt. <code>Fire()</code> returns whether a shot fired.</td></tr>
-    <tr><td><code>Reload()</code> / <code>RequestCycleAnimation()</code> / <code>ToggleSafety()</code></td><td>Request the next action from your player controller.</td></tr>
-    <tr><td><code>SelectAmmoType</code> / <code>CycleAmmoType()</code> / <code>AddReserveAmmo</code></td><td>Select the next reload type or add ammo through a pickup or inventory.</td></tr>
-    <tr><td><code>ShotFired</code> / <code>HitOccurred</code> / <code>DamageableHitOccurred</code></td><td>Receive the shot origin, the initial hitscan contact or the point of a positive damageable hit, respectively. For every projectile contact, use <code>DPT_FirearmProjectile.Impacted</code>.</td></tr>
-    <tr><td><code>TriggerBlockedBySafety</code> / <code>AmmoSelectionChanged</code> / <code>ChamberAmmoChanged</code></td><td>Update player feedback for the blocked trigger, reload selection or chamber ammo. <code>DPT_FirearmMultiChamber</code> also exposes its own chamber and index events.</td></tr>
-    <tr><td><code>ReloadRoundsInserted</code> / <code>ReloadChargerInserted</code> / <code>BayonetHitOccurred</code></td><td>Respond to load progress, a completed charger insertion or a bayonet contact.</td></tr>
-  </tbody>
-</table>
-<p>The <strong>Events</strong> section also exposes UnityEvents for firing, dry fire, reload stages, casing or live-round ejection, chambering and bayonet actions. See <a href="projectiles.html#damage">Damage Integration</a> for the damage interface and event relay.</p>
+<p>The supplied HUD uses UI Toolkit. It also shows charged-shot progress when enabled. To keep your own camera in control, retain <strong>External Camera</strong> and turn off <strong>Control Field Of View</strong> if your controller owns zoom. Call <code>TryStepScopeZoom</code> on the binding to forward your zoom input to the active optic.</p>
 </section>
+<section aria-labelledby="events"><h2 id="events">Events &amp; Scripting API</h2>
+<p>The firearm is intended to be driven by game input, animation events or a custom inventory/controller. These are representative public calls available in the current runtime.</p>
+<pre><code>using DPT.Firearms.Runtime;
+using UnityEngine;
 
-<section aria-labelledby="architecture">
-<h2 id="architecture">Assemblies &amp; Namespaces</h2>
-<table>
-  <thead><tr><th scope="col">Assembly</th><th scope="col">Namespace</th><th scope="col">Purpose</th></tr></thead>
-  <tbody>
-    <tr><td><code>DPT.Firearms.Runtime</code></td><td><code>DPT.Firearms.Runtime</code></td><td>Weapon, aim, actions, projectiles, ammo, damage and effects hooks.</td></tr>
-    <tr><td><code>DPT.Firearms.UI</code></td><td><code>DPT.Firearms.UI</code></td><td>Player binding and uGUI/TMP HUD.</td></tr>
-    <tr><td><code>DPT.Firearms.Demo.Runtime</code></td><td><code>DPT.Firearms.Demo.Runtime</code> and <code>DPT.Firearms.Demo</code></td><td>Range input, targets and bayonet example.</td></tr>
-    <tr><td><code>DPT.Firearms.Editor</code></td><td><code>DPT.Firearms.Editor</code></td><td>Inspectors, diagnostics, calibration and gizmos. Uses the shared <code>DPT.Core.Editor</code> utilities.</td></tr>
-  </tbody>
-</table>
-<p>The supplied materials and sample effects use URP. The UI assembly references uGUI and TextMeshPro. See <a href="demo_input.html#input">Input Compatibility</a> for the demo.</p>
-</section>
+public sealed class ExampleFirearmInput : MonoBehaviour
+{
+    [SerializeField] private DPT_Firearm firearm;
 
-<section aria-labelledby="diagnostics">
-<h2 id="diagnostics">Setup Diagnostics</h2>
-<p>Select one firearm and open <strong>Setup Diagnostics</strong>. The Inspector checks required references and warns about mismatched reload and action settings, missing chamber data, reserve profiles and presentation references. Click an issue to open the relevant section and field.</p>
-</section>
+    public void TriggerDown() =&gt; firearm.TriggerDown();
+    public void TriggerUp() =&gt; firearm.TriggerUp();
+    public void Reload() =&gt; firearm.Reload();
+    public void EngageSafety() =&gt; firearm.SetSafety(true);
+    public void DisengageSafety() =&gt; firearm.SetSafety(false);
+    public void ToggleSafety() =&gt; firearm.ToggleSafety();
+}</code></pre>
+<table class="compact"><thead><tr><th scope="col">Member</th><th scope="col">Purpose</th></tr>
+</thead><tbody>
+<tr><td><code>Fire()</code>, <code>TriggerDown()</code>, <code>TriggerUp()</code></td><td>Fire requests a baseline single shot. TriggerDown and TriggerUp drive the configured trigger input, including charging.</td></tr>
+<tr><td><code>UsesChargedShots</code>, <code>IsChargingShot</code>, <code>ShotChargeProgress</code></td><td>Read the enabled and active charge states and the current normalized charge for custom UI or effects.</td></tr>
+<tr><td><code>GetAttachedPart(string)</code>, <code>TryAttach(string, DPT_FirearmAttachment)</code>, <code>TryDetach(string, out DPT_FirearmAttachment, Transform)</code></td><td>Query or change a runtime modular part slot. The detach destination is optional.</td></tr>
+<tr><td><code>FireLauncher()</code>, <code>ReloadLauncher()</code></td><td>Route requests to the assigned child launcher.</td></tr>
+<tr><td><code>DPT_FirearmAim.TryStepScopeZoom(int)</code>, <code>ScopeZoomMultiplier</code></td><td>Change or read the active optic step for an aim presentation.</td></tr>
+<tr><td><code>AccuracySpreadMultiplier</code>, <code>ReloadTimeMultiplier</code></td><td>Read or set per-instance runtime spread and supported reload timing scales. Both default to 1. See <a href="#runtime-modifiers">Runtime Stat Modifiers</a> for coverage and limits.</td></tr>
+<tr><td><code>Reload()</code>, <code>CompleteReload()</code>, <code>CancelReload()</code></td><td>Begin, complete or cancel the reload operation.</td></tr>
+<tr><td><code>BeginCycle()</code>, <code>EjectChamber()</code>, <code>ChamberNextRound()</code>, <code>EndCycle()</code></td><td>Magazine-based manual action lifecycle, with procedural action support.</td></tr>
+<tr><td><code>SetSafety(bool)</code>, <code>ToggleSafety()</code></td><td>Safety logic and optional switch animation.</td></tr>
+<tr><td><code>SelectAmmoType(DPT_FirearmAmmoType)</code>, <code>CycleAmmoType()</code></td><td>Select the ammunition profile used for subsequent reloads. Already-loaded rounds are unchanged.</td></tr>
+<tr><td><code>AddReserveAmmo(DPT_FirearmAmmoType, int)</code></td><td>Add profile-specific reserve ammunition at runtime.</td></tr>
+<tr><td><code>SetBayonetEquipped(bool)</code>, <code>ToggleBayonet()</code>, <code>AttackBayonet()</code></td><td>Optional bayonet state and attack functions.</td></tr>
+<tr><td><code>DPT_FirearmDemoInput.EquipWeapon(int)</code> / <code>CycleWeapon(int)</code></td><td>Demo-only weapon selection.</td></tr>
+<tr><td><code>onFire</code>, <code>onDryFire</code>, <code>onReloadStart</code>, <code>onReloadComplete</code></td><td>Common Inspector UnityEvents.</td></tr>
+<tr><td><code>onReloadActionOpened</code>, <code>onReloadRoundsInserted</code>, <code>onReloadChargerInserted</code>, <code>onReloadChargerEjected</code></td><td>Reload lifecycle and charger events.</td></tr>
+<tr><td><code>onCycle</code>, <code>onEject</code>, <code>onChamber</code>, <code>onSpentCaseEjected</code>, <code>onLiveRoundEjected</code></td><td>Action and chamber transitions.</td></tr>
+<tr><td><code>onBayonetEquipped</code>, <code>onBayonetRemoved</code>, <code>onBayonetAttack</code>, <code>onBayonetSwipe</code>, <code>onBayonetHit</code></td><td>Optional bayonet hooks.</td></tr>
+<tr><td><code>InspectAmmo()</code>, <code>IsInspectingAmmo</code></td><td>Request independent ammunition inspection and query its state.</td></tr>
+<tr><td><code>CancelFiring()</code></td><td>Explicitly interrupt the firing sequence; distinct from ordinary trigger release.</td></tr>
+<tr><td><code>SetFireMode(FireMode)</code>, <code>CycleFireSelector()</code></td><td>Change or cycle supported fire modes.</td></tr>
+<tr><td><code>TryBayonetSwipe(Vector2)</code>, <code>TryBayonetSwipe(Vector2, Quaternion)</code></td><td>Request a directional visual swipe; the second overload supplies view orientation.</td></tr>
+</tbody></table>
+<h3 id="runtime-modifiers">Runtime stat modifiers</h3>
+<p>Use these public <code>DPT_Firearm</code> properties to implement equipment bonuses, character skills, perks, difficulty scaling or temporary gameplay effects. They are per-instance runtime values, independent of mounted modular parts. Both default to <code>1f</code>; existing prefabs retain their authored settings unless a controller changes a multiplier. No additional component or attachment slot is required.</p>
+<table class="compact"><thead><tr><th scope="col">Property</th><th scope="col">Behaviour</th><th scope="col">Examples</th></tr>
+</thead><tbody>
+<tr><td><code>AccuracySpreadMultiplier</code></td><td>Scales the combined ammunition or fallback spread, movement spread and heat spread alongside the active attachment spread multiplier. Lower values give a narrower spread. Negative values clamp to zero.</td><td><code>0.75f</code> = 25% less spread; <code>1f</code> = unchanged; <code>1.5f</code> = 50% more spread. Zero removes angular spread.</td></tr>
+<tr><td><code>ReloadTimeMultiplier</code></td><td>Scales supported reload durations, not the firing rate. Lower values shorten those durations. Finite values clamp to a minimum of <code>0.01f</code>.</td><td><code>0.8f</code> = 20% shorter supported durations; <code>1f</code> = unchanged; <code>1.25f</code> = 25% longer.</td></tr>
+</tbody></table>
+<p>Non-finite values (NaN or infinity) reset either multiplier to <code>1f</code>. For accuracy, the modified spread half-angle is limited to 0–89 degrees when scaling or additional spread is applied. The multiplier does not change projectile damage, velocity or recoil.</p>
+<pre><code>using DPT.Firearms.Runtime;
+using UnityEngine;
 
-<section aria-labelledby="troubleshoot">
-<h2 id="troubleshoot">Troubleshooting</h2>
-<table>
-  <thead><tr><th scope="col">Symptom</th><th scope="col">Check</th></tr></thead>
-  <tbody>
-    <tr><td>The weapon clicks or refuses to fire.</td><td>Check the safety, live chamber state, projectile prefab and whether the action is open, cycling or still reloading.</td></tr>
-    <tr><td>Changing ammo has no immediate effect.</td><td>Chamber a round of the selected profile or reload with replacement enabled. Check any per-chamber preferred reload profile and the available reserve.</td></tr>
-    <tr><td>A shell loads in the wrong place.</td><td>Check the loading end pose and the chamber visual under the moving barrel or cylinder assembly. Verify the slot assignments on the loaded prefab or scene instance.</td></tr>
-    <tr><td>The bolt opens or rotates the wrong way.</td><td>Confirm the closed rest pose and check the model’s local axes. Use the separate travel and rotation inversion settings on the bolt action.</td></tr>
-    <tr><td>ADS moves the camera unexpectedly.</td><td>Check Camera Mode, the aim root and pose markers. If another script drives the camera, use External Camera and disable any overlapping field-of-view control.</td></tr>
-    <tr><td>Range and spread guides are hard to see.</td><td>Enable Scene view Gizmos, select the firearm and frame the muzzle. Check the individual toggles and shorten Preview Distance.</td></tr>
-  </tbody>
-</table>
+public sealed class ExampleWeaponStats : MonoBehaviour
+{
+    [SerializeField] private DPT_Firearm firearm;
+
+    public void ApplyUpgrades(int accuracyLevel, int reloadLevel)
+    {
+        firearm.AccuracySpreadMultiplier =
+            Mathf.Pow(0.87f, Mathf.Max(0, accuracyLevel));
+        firearm.ReloadTimeMultiplier =
+            Mathf.Pow(0.9f, Mathf.Max(0, reloadLevel));
+    }
+
+    public void ResetModifiers()
+    {
+        firearm.AccuracySpreadMultiplier = 1f;
+        firearm.ReloadTimeMultiplier = 1f;
+    }
+}</code></pre>
+<p>Calculate the final multiplier from the original baseline whenever equipment or skill levels change. Assign the result directly rather than repeatedly multiplying the current property, which would compound upgrades unintentionally. Apply saved progression values to each firearm instance when it is created or equipped. Prefer changing reload modifiers between reload operations.</p>
+<h4>Reload timing coverage</h4>
+<p>The runtime multiplier scales the core <code>ReloadDuration</code>, <code>IndividualRoundDuration</code> and <code>LoadingInsertDuration</code> values and the interval for ejecting surplus magazine rounds. The Detachable Magazine module also scales its ejection travel duration, minimum ejection delay and insertion speed, and uses the adjusted timings in its duration estimate. A smaller duration multiplier increases insertion speed proportionally.</p>
+<div class="warning"><strong>Current implementation scope:</strong> Independent procedural bolt, single/double-barrel and revolver animation phases, mechanical cover motions, belt insertion and aim/reload poses are not comprehensively scaled by this implementation. Imported clips and custom Animator-driven reloads can also have independent timing. Physical clearance checks remain active and can extend the magazine swap. Do not assume that the complete visible reload takes exactly the configured multiplier of its original duration. Verify the relevant mechanism before offering a reload-speed upgrade to players.</div>
+<p>Test a baseline of <code>1f</code>, then a reduced multiplier on the same weapon with equivalent ammunition states. Check reload completion, visual alignment, audio synchronisation and ammunition counts. Restore both properties to <code>1f</code> to remove the gameplay modifiers.</p>
 </section>
-  </main>
-  <footer class="footer">
-    <p>DPT Games &middot; Functional Firearms &middot; <a href="mailto:support.dptgames@gmail.com">Contact support</a> &middot; <a href="#top">Back to top</a></p>
-  </footer>
+<section aria-labelledby="architecture"><h2 id="architecture">Components &amp; Assemblies</h2>
+<table class="compact"><thead><tr><th scope="col">Component / asset</th><th scope="col">Responsibility</th></tr>
+</thead><tbody>
+<tr><td><code>DPT_Firearm</code></td><td>Main firearm component. Firing modes and charged shots, ammunition accounting, reload lifecycle, safety, modular part slots, effects and events.</td></tr>
+<tr><td><code>DPT_FirearmProceduralAction</code></td><td>Unified mechanism module for supported action types. Its settings are presented in the main firearm Inspector.</td></tr>
+<tr><td><code>DPT_FirearmMultiChamber</code></td><td>Independent chamber states for double-barrel shotguns and revolvers, including barrel-specific muzzle and cartridge references.</td></tr>
+<tr><td><code>DPT_FirearmAmmoType</code></td><td>ScriptableObject profile for projectile choice and ammunition-specific properties such as pellet count, spread and ballistic overrides.</td></tr>
+<tr><td><code>DPT_FirearmProjectile</code></td><td>Hitscan or swept projectile simulation and contact handling. Configured on its projectile prefab; selected simulation modes can be edited through the firearm Inspector.</td></tr>
+<tr><td><a href="projectiles.html#surfaces">Surface Interaction</a></td><td>Ordered rules on the projectile component for game contact behaviour and effects.</td></tr>
+<tr><td><code>DPT_FirearmRecoil</code></td><td>Optional procedural weapon/camera recoil and firing shake broadcasting. Settings are shown under Recoil &amp; Firing Shake on <code>DPT_Firearm</code>.</td></tr>
+<tr><td><code>DPT_FirearmCameraShakeReceiver</code></td><td>Receives firing shake on a camera or rig. Projectile-impact shake remains separate.</td></tr>
+<tr><td><code>DPT_FirearmCasingImpactAudio</code></td><td>Collision sounds on ejected physical cases. Assign an enabled AudioSource belonging to the casing itself.</td></tr>
+<tr><td><code>DPT_FirearmDemoInput</code></td><td>Optional camera, aiming, input and demo weapon switching. Not required for integration into a game.</td></tr>
+<tr><td><code>DPT_FirearmMechanicalAction</code></td><td>Configurable transform animation, movement triggers and optional deployment presentation.</td></tr>
+<tr><td><code>DPT_FirearmMagazineSwap</code></td><td>Physical magazine replacement and non-destructive magazine inspection.</td></tr>
+<tr><td><code>DPT_FirearmBeltFeed</code></td><td>Animated ammunition belt and spent belt visuals.</td></tr>
+<tr><td><code>DPT_FirearmCartridgeTransfer</code></td><td>Optional cartridge feeding and ejection-port presentation for compatible automatic mechanisms.</td></tr>
+<tr><td><code>DPT_FirearmAim</code></td><td>Per-weapon aim calibration, reload and inspection pose data and camera binding.</td></tr>
+<tr><td><code>DPT_FirearmAttachment</code></td><td>Removable model part with optional shot modifiers, alternate state and optic zoom steps.</td></tr>
+<tr><td><code>DPT_FirearmImportedAnimation</code></td><td>Plays supported imported visual clips on fire, dry fire, reload and cycle events.</td></tr>
+<tr><td><code>DPT_FirearmExplosion</code> / <code>DPT_FirearmHeat</code></td><td>Ammunition-specific blast settings and optional per-firearm overheating and cooling.</td></tr>
+<tr><td><code>DPT_FirearmPlayerBinding</code> / <code>DPT_FirearmHud</code></td><td>Optional custom-controller binding and UI Toolkit feedback for ammo, safety, hits and charging.</td></tr>
+<tr><td><code>DPT_FirearmShotAudio</code></td><td>Runtime-created independent shot audio emitter; automatically reused and retired. Do not add it manually to weapon prefabs.</td></tr>
+</tbody></table>
+<p><strong>Assemblies:</strong> <code>DPT.Firearms.Runtime</code>, <code>DPT.Firearms.Editor</code>, <code>DPT.Firearms.UI</code> and <code>DPT.Firearms.Demo.Runtime</code>. Runtime code is independent of editor and demo assemblies. The custom firearm editor uses <code>DPT.Core.Editor</code> UI helpers.</p>
+<div class="flowline"><code>Player/Demo Input</code> → <code>DPT_Firearm</code> → <code>Ammo Profile</code> → <code>Projectile Prefab</code> → <code>Impact/Surface Response</code><br/><code>DPT_Firearm</code> → <code>Procedural Action</code> + <code>Multi Chamber</code> + <code>Recoil</code> → scene visuals and effects</div></section>
+<section aria-labelledby="diagnostics"><h2 id="diagnostics">Setup Diagnostics</h2>
+<p><strong>Setup Diagnostics</strong> identifies missing or inconsistent references, including unassigned projectiles, missing muzzle transforms, incompatible action/reload types, invalid chamber visuals and empty ammo-profile reserve configurations. Most diagnostic messages are clickable: selecting one expands the relevant firearm section and displays an editable location; asset-specific issues can select the affected asset.</p>
+<p>When the separate <strong>Multi Chamber Ammunition</strong>, <strong>Procedural Action</strong> or <strong>Recoil &amp; Firing Shake</strong> component is selected, use its <strong>Open Firearm → …</strong> button. The selected section appears in a <strong>Focused Settings</strong> area near the top of the Firearm Inspector. Use <strong>Back to Full Inspector</strong> to return to the normal layout.</p>
+<div class="note"><strong>Diagnostics are editor-time checks, not simulated gameplay tests.</strong> After resolving setup warnings, test firing, cycling, reload, scene switching and effects in Play Mode.</div></section>
+<section aria-labelledby="troubleshoot"><h2 id="troubleshoot">Troubleshooting</h2>
+<table><thead><tr><th scope="col">Symptom</th><th scope="col">What to check</th></tr>
+</thead><tbody>
+<tr><td>Can't find Hitscan / Swept Projectile</td><td>Open <strong>Projectiles &amp; Impacts</strong> on DPT Firearm. The setting belongs to the referenced <code>DPT_FirearmProjectile</code> prefab; with profiles enabled, distinct projectile prefabs are listed inline.</td></tr>
+<tr><td>Ammo profiles fire but won't reload</td><td>The Default Ammo Type determines initial selection, not spare inventory. Add the same profile to Ammo Reserves with a positive round count, or enable Unlimited Reserve.</td></tr>
+<tr><td>Next Reload Ammo Type appears to do nothing</td><td>At least two distinct profiles with eligible reserve ammunition are needed to cycle. Use Select Reload Ammo for direct selection. Previously loaded cartridges keep their original type.</td></tr>
+<tr><td>Reload on a full firearm does nothing</td><td>Enable Inspect When Fully Loaded in Ammo Inspection. Choose a compatible action, configure the optional inspection pose and test with I.</td></tr>
+<tr><td>Shotgun reload starts immediately after firing</td><td>Raise Reloading → Automatic Reload Delay. It is different from the action's Post Ejection Load Delay.</td></tr>
+<tr><td>Shotgun shells appear too soon or snap into the chamber</td><td>Set Post Ejection Load Delay and Per Cartridge Duration. Assign stable Loading Start/End Points. Verify both chamber visuals and the sequential insertion setup.</td></tr>
+<tr><td>Shotgun ejects the wrong generic shell prefab</td><td>Ammo Profile → Spent Casing Prefab can take precedence over the firearm fallback. Use Eject Existing Case Objects when you want to physically release the actual left/right chamber shells.</td></tr>
+<tr><td>SMLE displays only a bullet without its casing</td><td>Assign the complete round parent to Chambered Round Visual and its casing child to Chambered Casing Visual. Do not create a second spent-case mesh merely to work around nested visibility.</td></tr>
+<tr><td>Shotgun ejected-casing audio is silent or warns about a disabled source</td><td>Check the shell's <code>DPT_FirearmCasingImpactAudio</code> Impact Source points to its own enabled AudioSource. The ejected Rigidbody must become dynamic and have gravity and a Collider.</td></tr>
+<tr><td>Firearm seems to demand a local AudioSource</td><td>Current <code>DPT_Firearm</code> has no local AudioSource requirement. Assign dedicated sound sources as needed. If the Inspector still forces one, confirm the latest runtime script is installed and another component is not requiring it.</td></tr>
+<tr><td>Opening and closing sound are combined or out of sync</td><td>Use Action Opening Sounds and Action Closing Sounds. Mechanism-specific overrides, especially shotgun Release Lever Sounds and Bolt Reload Closing Sounds, take priority where configured.</td></tr>
+<tr><td>EndLayoutGroup while editing AudioClip arrays</td><td>Install the matching current editor scripts with the fixed-height AudioClip list layout. If errors continue, enable full Editor stack traces and identify the first preceding exception.</td></tr>
+<tr><td>Action component only says Open Firearm</td><td>Intended: configuration is centralised in DPT Firearm. Click the button to open the relevant Focused Settings section.</td></tr>
+<tr><td>Two weapons react to demo input</td><td>Keep just one persistent <code>DPT_FirearmDemoInput</code> controller. Remove duplicates on weapon prefabs and assign Weapon Slots.</td></tr>
+<tr><td>Switching weapon disables the camera or controls</td><td>Move the camera and persistent demo controller outside every weapon hierarchy. Switching disables unequipped weapon GameObjects.</td></tr>
+<tr><td>Recoil or camera shake missing</td><td>Assign a recoil target and enable the appropriate recoil/shake options. Check the receiving camera's shake receiver; firing shake and projectile impact shake are separate systems.</td></tr>
+<tr><td>Penetration or ricochet not happening</td><td>Verify the projectile includes <code>DPT_FirearmSurfaceImpact</code>, matching physics layers and valid thresholds. Penetration requires an exit surface within the configured thickness.</td></tr>
+<tr><td>Class or editor types cannot be found</td><td>Check assembly references and <code>using DPT.Firearms.Runtime;</code>. Editor UI depends on DPT Core Editor helpers, but firearm runtime should not depend on editor assemblies.</td></tr>
+<tr><td>Inspection is hard to see</td><td>Enable Use Inspection Pose and preview the position and rotation. Reload Pose is independent.</td></tr>
+<tr><td>A short click animates but does not fire</td><td>Check Require Held Trigger Until Shot under Setup → Firing; disable for ordinary click-to-fire behaviour. Test the pre-shot timing and safety state.</td></tr>
+<tr><td>A charged shot does not fire</td><td>Use Hold Trigger and Release Trigger or forward both input events. Check Minimum Shot Charge, chamber state, safety and whether the previous shot's cooldown has ended.</td></tr>
+<tr><td>An import aims in the wrong direction</td><td>Check the authored muzzle. For generated poses, choose Model Forward, click Rebuild Review Markers and confirm the scene preview.</td></tr>
+<tr><td>An imported rig loops while idle</td><td>Review the source controller's entry state or assign event clips on Imported Animation when the rig is compatible. Check for targets driven twice.</td></tr>
+<tr><td>Scope zoom does not affect the camera</td><td>Check the optic is mounted and active and has Zoom Steps. Enable Control Field Of View when Aim owns the camera's ADS FOV.</td></tr>
+<tr><td>Magazine sound remains audible at zero volume</td><td>Check Moving Parts forward/return sound volumes, the full reload recording and audio events. A shared Reload Audio Source does not imply the same category volume.</td></tr>
+<tr><td>Shot audio cuts off when switching</td><td>Enable Detached Shot Audio. Check the source and mixer are still audible and the scene has not unloaded.</td></tr>
+<tr><td>Bayonet gesture moves the view unexpectedly</td><td>Configure Freeze Look During Bayonet Gesture on the persistent demo controller. Ensure only one input path is handling the current weapon.</td></tr>
+<tr><td>Magazine replacement is cancelled</td><td>Check discarded magazine clearance and insertion alignment. Verify the required scene references and use the diagnostic message to identify the configuration issue.</td></tr>
+<tr><td>Preview leaves an unexpected pose</td><td>Stop the active preview or cancel capture before entering Play Mode or changing the target. Confirm the rest pose and saved offsets.</td></tr>
+</tbody></table>
+</section>
+</main>
+<footer class="footer">
+<p>DPT Games · Functional Firearms · <a href="mailto:support.dptgames@gmail.com">Contact support</a> · <a href="#top">Back to top</a></p>
+</footer>
 </body>
 </html>
 
