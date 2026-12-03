@@ -71,10 +71,10 @@
     <hr class="divider">
 
     <h2>The DPT_ZoneVariation Component</h2>
-    <p>Add <code>DPT_ZoneVariation</code> to any instance of a VCCore-shaded prop to give it independent color variation. It exposes four zone color fields (<strong>Zone 0&ndash;3</strong>) plus a single object-wide <strong>Emissive</strong> intensity slider.</p>
+    <p>Add <code>DPT_ZoneVariation</code> to a VCCore-shaded object to give the instance its own palette choices for <strong>Zones 0–3</strong>. Assign a readable 64-colour palette to the material’s <code>_ZonesPalette</code> slot.</p>
 
     <ul>
-        <li><strong>Zone 0&ndash;3 Colors:</strong> Each is matched to the nearest entry in the object's master palette texture and packed as a 6-bit index (see the packing reference below). Zone 0 is also the shader's fallback color for any zone ID it doesn't recognize.</li>
+        <li><strong>Choose a zone and swatch:</strong> Click a zone card, then click a colour in the palette grid to assign its exact index. Use <strong>RGB fallback (legacy)</strong> if you prefer entering a colour and matching it to the nearest swatch. Zone 0 remains the shader’s fallback for unrecognised zone IDs.</li>
         <li><strong>Emissive:</strong> A single 0&ndash;1 intensity applied uniformly across all four zones on that instance.</li>
         <li><strong>Update Every Frame:</strong> Off by default. Only enable this if you're changing zone colors at runtime (e.g. a damage-state color shift) &mdash; for static props it just adds CPU overhead checking values that never change, so leave it unchecked.</li>
     </ul>
@@ -91,7 +91,8 @@
     <hr class="divider">
 
     <h2>How Palette Matching Works</h2>
-    <p><code>DPT_PaletteMatcher.FindNearestIndex</code> takes a target color and a palette texture, and returns the index of the closest matching color in that palette. Distance is measured using Rec.601 luma-weighted channel differences (0.299 / 0.587 / 0.114 for R/G/B) rather than flat Euclidean distance, so the match favors perceptual closeness &mdash; the same weighting the rest of the VCCore pipeline uses for luminance.</p>
+    <p>Direct swatch selection stores the palette index and skips nearest-colour matching. The matching method below applies to the legacy RGB fields.</p>
+<p><code>DPT_PaletteMatcher.FindNearestIndex</code> takes a target color and a palette texture, and returns the index of the closest matching color in that palette. Distance is measured using Rec.601 luma-weighted channel differences (0.299 / 0.587 / 0.114 for R/G/B) rather than flat Euclidean distance, so the match favors perceptual closeness &mdash; the same weighting the rest of the VCCore pipeline uses for luminance.</p>
 
     <p>Palette pixel data is cached per-texture after the first lookup, so repeated matches against the same palette (e.g. matching all four zone colors on one instance) don't re-read the texture each time. If a palette texture isn't marked <strong>Read/Write Enabled</strong> in its import settings, the matcher falls back to a GPU blit + readback to get pixel data instead of failing outright.</p>
 

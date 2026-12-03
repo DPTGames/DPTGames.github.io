@@ -230,6 +230,7 @@
         <div class="feature-box">
             <h4>Realistic Lighting</h4>
             <p>The preview reflects your project's actual lighting setup in real time, so Metallic and Smoothness settings look accurate.</p>
+<p>Press <code>L</code> to lock the key light to the preview camera while you orbit. Use <strong>Light Elevation</strong> to tilt it up or down; negative values help you inspect the underside.</p>
         </div>
         <div class="feature-box">
             <h4>Hide the Preview</h4>
@@ -439,6 +440,9 @@
         <strong>One-time setup may be needed:</strong> If your material doesn't have the <code>_DETAIL</code> keyword enabled yet, choosing a Feature ID will show a warning with an <strong>Enable Procedural Details</strong> button that turns it on for you automatically.
     </div>
 
+    <h3 id="custom-feature-id">Add a custom Feature ID</h3>
+<p>In <strong>Mode Settings</strong>, use <strong>Vertex Bake &amp; Pack</strong> and open <strong>Feature Normal Arrays</strong>. Choose <strong>Add Next Feature</strong>, enter a name, assign a texture imported as a <strong>Normal map</strong>, then click <strong>Add Feature Normal and Name</strong>. Pick the new entry from your swatch’s <strong>Feature ID</strong> menu. The tool adds the normal to both detail arrays.</p>
+
     <hr class="divider">
 
     <h2>Zones (Tagging Areas for Later Use)</h2>
@@ -488,9 +492,14 @@
     <h2>Saving Your Work</h2>
     <p>Once you're happy with your changes, use the buttons at the bottom of the window to save. Which ones you see depends on what you're working on:</p>
     <ul>
-        <li><strong>Apply to Scene Object:</strong> Only shows up if you're editing something already placed in your scene. Saves your new version to disk, keeps a backup copy of the original, and automatically swaps the new version into your scene so you can keep adjusting it.</li>
-        <li><strong>Create New Version:</strong> Saves a separate, standalone copy to your chosen folder, without touching the model you started with.</li>
+        <li><strong>Apply to Scene:</strong> Only shows up if you're editing something already placed in your scene. Saves your new version to disk, keeps a backup copy of the original, and automatically swaps the new version into your scene so you can keep adjusting it.</li>
+        <li><strong>Create Prefab:</strong> Saves a separate, standalone copy to your chosen folder, without touching the model you started with.</li>
     </ul>
+
+<h3 id="replace-original-prefab">Update an existing prefab in place</h3>
+<p>Assign the root <code>.prefab</code> asset from the Project window as the target. It must be an editable prefab or prefab variant inside <code>Assets/</code>. A scene instance, an object opened in Prefab Mode, a child object or an imported model such as an FBX is not eligible.</p>
+<p>Under <strong>Output Settings</strong>, choose <strong>Replace Original Prefab</strong> and confirm. The tool backs up the prefab and generates separate meshes, materials and textures as needed, then validates the prefab identifiers. If validation fails, it attempts to restore the original; check the Console for the result and backup location.</p>
+<p>Use <strong>Create Prefab</strong> instead if you want a separate asset. If a scene instance does not show the new appearance after replacement, check its material or mesh overrides before removing any overrides you intend to keep.</p>
 
     <p>A separate setting controls what happens to the material file itself each time you save:</p>
     <ul>

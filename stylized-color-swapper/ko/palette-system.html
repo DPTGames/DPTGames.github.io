@@ -56,9 +56,9 @@
     </div>
 <hr class="divider"/>
 <h2>DPT_ZoneVariation 컴포넌트</h2>
-<p>VCCore 셰이더를 사용하는 프롭 인스턴스에 <code>DPT_ZoneVariation</code>을 추가하면 독립적인 컬러 변형을 적용할 수 있습니다. 4개의 Zone Color 필드(<strong>Zone 0–3</strong>)와 오브젝트 전체에 적용되는 하나의 <strong>Emissive</strong> 강도 슬라이더를 제공합니다.</p>
+<p>VCCore를 사용하는 오브젝트에 <code>DPT_ZoneVariation</code>을 추가하면 인스턴스별로 <strong>Zone 0~3</strong>의 색상을 선택할 수 있습니다. 머티리얼의 <code>_ZonesPalette</code> 슬롯에 읽을 수 있는 64색 팔레트를 지정하세요.</p>
 <ul>
-<li><strong>Zone 0–3 Colors:</strong> 각 색상은 오브젝트의 Master Palette Texture에서 가장 가까운 항목과 매칭되고 6-bit Index로 패킹됩니다. 아래 Packing Reference를 참고하세요. Zone 0은 셰이더가 인식하지 못하는 Zone ID에 대한 Fallback Color로도 사용됩니다.</li>
+<li><strong>영역과 색상 선택:</strong> Zone 카드를 클릭하고 팔레트에서 색상 견본을 클릭하면 정확한 인덱스가 지정됩니다. 색을 직접 입력하고 가장 가까운 견본에 맞추려면 <strong>RGB fallback (legacy)</strong>를 사용합니다. 셰이더가 인식하지 못하는 Zone ID에는 계속 Zone 0의 색상이 사용됩니다.</li>
 <li><strong>Emissive:</strong> 해당 인스턴스의 4개 Zone 전체에 동일하게 적용되는 0–1 강도 값입니다.</li>
 <li><strong>Update Every Frame:</strong> 기본값은 Off입니다. Runtime 중 Zone Color가 실제로 변경되는 경우, 예를 들어 Damage State에 따라 색상이 바뀌는 경우에만 켜세요. 정적 프롭에서는 바뀌지 않는 값을 계속 확인하는 CPU Overhead만 추가되므로 꺼두는 것이 좋습니다.</li>
 </ul>
@@ -70,6 +70,7 @@
 <p>Editor에서 Play Mode가 아닌 상태로 컴포넌트를 제거하거나 삭제하면 인스턴스의 Packed Value를 0으로 되돌려, 컴포넌트가 사라진 뒤에도 이전 Variation이 Renderer에 남아 표시되는 것을 방지합니다.</p>
 <hr class="divider"/>
 <h2>Palette Matching 작동 방식</h2>
+<p>견본을 직접 선택하면 팔레트 인덱스가 저장되고 유사 색상을 찾는 과정은 생략됩니다. 아래의 매칭 방식은 기존 RGB 입력 필드에 적용됩니다.</p>
 <p><code>DPT_PaletteMatcher.FindNearestIndex</code>는 Target Color와 Palette Texture를 받아 Palette에서 가장 가까운 색상의 Index를 반환합니다. 거리 계산에는 단순 Euclidean Distance가 아니라 Rec.601 Luma Weight의 Channel Difference(R/G/B = 0.299 / 0.587 / 0.114)를 사용하므로 지각적으로 더 가까운 색상이 우선됩니다. 이는 VCCore 파이프라인의 Luminance 계산과 동일한 Weighting입니다.</p>
 <p>Palette Pixel Data는 첫 Lookup 이후 Texture별로 Cache됩니다. 따라서 동일한 Palette에 반복적으로 매칭할 때, 예를 들어 하나의 인스턴스에서 4개의 Zone Color를 매칭할 때마다 Texture를 다시 읽지 않습니다. Palette Texture의 Import Settings에서 <strong>Read/Write Enabled</strong>가 활성화되지 않은 경우에도 실패하지 않고 GPU Blit + Readback 방식으로 Pixel Data를 가져옵니다.</p>
 <div class="note">

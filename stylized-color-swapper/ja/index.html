@@ -206,6 +206,7 @@
 <div class="feature-box">
 <h4>実際のライティング</h4>
 <p>プレビューはプロジェクトの実際のライティング設定をリアルタイムで反映するため、MetallicやSmoothnessの見え方も正確に確認できます。</p>
+<p><code>L</code> キーでキーライトをプレビューカメラに固定できます。カメラを回してもライトの相対位置が保たれます。<strong>Light Elevation</strong> で上下の角度を調整し、下面を確認するときは負の値を使います。</p>
 </div>
 <div class="feature-box">
 <h4>プレビューを非表示</h4>
@@ -402,7 +403,10 @@
 <div class="note">
 <strong>初回のみ設定が必要な場合があります:</strong> Materialで <code>_DETAIL</code> キーワードがまだ有効でない場合、Feature IDを選択すると警告と <strong>Enable Procedural Details</strong> ボタンが表示され、自動的に有効化できます。
     </div>
-<hr class="divider"/>
+<h3 id="custom-feature-id">カスタム Feature ID を追加する</h3>
+<p><strong>Mode Settings</strong> で <strong>Vertex Bake &amp; Pack</strong> を選び、<strong>Feature Normal Arrays</strong> を開きます。<strong>Add Next Feature</strong> を選択して名前を入力し、<strong>Normal map</strong> としてインポートしたテクスチャを指定します。<strong>Add Feature Normal and Name</strong> をクリックすると、両方のディテール配列に法線マップが追加されます。スウォッチの <strong>Feature ID</strong> メニューから追加した項目を選べます。</p>
+
+    <hr class="divider"/>
 <h2>Zones（後から利用する領域タグ）</h2>
 <p>Vertex Bake &amp; Packモードでは、各パーツへ0〜7のZone IDを設定できます。ツール内で現在の見た目が変わるわけではなく、ゲーム側のコードやShaderで領域ごとに異なる処理を行うためのタグです。たとえば特定Zoneだけへランダムなカラーバリエーションを適用できます。</p>
 <ul>
@@ -440,9 +444,14 @@
 <h2>作業内容の保存</h2>
 <p>変更内容に満足したら、ウィンドウ下部のボタンから保存します。表示されるボタンは作業対象によって異なります。</p>
 <ul>
-<li><strong>Apply to Scene Object:</strong> Sceneへすでに配置されているオブジェクトを編集している場合のみ表示されます。新しいバージョンをディスクへ保存し、元データのバックアップを残したうえで、Scene内のオブジェクトを新バージョンへ自動的に置き換えます。</li>
-<li><strong>Create New Version:</strong> 元のモデルには触れず、指定フォルダへ独立した新しいコピーを保存します。</li>
+<li><strong>Apply to Scene:</strong> Sceneへすでに配置されているオブジェクトを編集している場合のみ表示されます。新しいバージョンをディスクへ保存し、元データのバックアップを残したうえで、Scene内のオブジェクトを新バージョンへ自動的に置き換えます。</li>
+<li><strong>Create Prefab:</strong> 元のモデルには触れず、指定フォルダへ独立した新しいコピーを保存します。</li>
 </ul>
+
+<h3 id="replace-original-prefab">既存のプレハブをその場で更新する</h3>
+<p>Project ウィンドウからルートの <code>.prefab</code> アセットをターゲットに指定します。<code>Assets/</code> 内にある編集可能なプレハブまたはプレハブバリアントが対象です。シーンインスタンス、Prefab Mode で開いたオブジェクト、子オブジェクト、FBX などのインポートモデルは対象外です。</p>
+<p><strong>Output Settings</strong> で <strong>Replace Original Prefab</strong> を選択して確定します。ツールは元のプレハブをバックアップし、必要に応じてメッシュ、マテリアル、テクスチャを別アセットとして生成したうえで、プレハブの識別子を検証します。検証に失敗すると復元を試みます。結果とバックアップの場所は Console で確認してください。</p>
+<p>別アセットとして保存するには <strong>Create Prefab</strong> を使います。置き換え後もシーンインスタンスの見た目が変わらない場合は、マテリアルやメッシュのオーバーライドを確認してください。必要なオーバーライドまで解除しないように注意します。</p>
 <p>保存時のMaterialファイルの扱いは、別の設定で指定できます。</p>
 <ul>
 <li><strong>Make a New Copy Each Time:</strong> 保存するたびに新しいMaterialファイルを作成します。</li>

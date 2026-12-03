@@ -71,10 +71,10 @@
     <hr class="divider">
 
     <h2>DPT_ZoneVariation コンポーネント</h2>
-    <p>VCCoreシェーダーを使用する任意のプロップインスタンスへ<code>DPT_ZoneVariation</code>を追加すると、そのインスタンス独自のカラーバリエーションを設定できます。4つのZone Colorフィールド（<strong>Zone 0&ndash;3</strong>）と、オブジェクト全体に適用される1つの<strong>Emissive</strong>強度スライダーを使用できます。</p>
+    <p>VCCore を使うオブジェクトに <code>DPT_ZoneVariation</code> を追加すると、インスタンスごとに <strong>Zone 0～3</strong> の色を設定できます。読み取り可能な64色パレットをマテリアルの <code>_ZonesPalette</code> スロットに割り当てます。</p>
 
     <ul>
-        <li><strong>Zone 0&ndash;3 Colors:</strong> 各カラーはオブジェクトのMaster Palette Texture内で最も近い色へ照合され、6-bit Indexとしてパックされます（下記のPacking Referenceを参照）。Zone 0は、シェーダーが認識できないZone IDに対するFallback Colorとしても使用されます。</li>
+        <li><strong>ゾーンと色を選択:</strong> ゾーンカードをクリックしてから、パレットの色見本をクリックすると、その色のインデックスが直接割り当てられます。色を入力して最も近い色見本に合わせるには <strong>RGB fallback (legacy)</strong> を使います。シェーダーが認識しない Zone ID の代替色は引き続き Zone 0 です。</li>
         <li><strong>Emissive:</strong> 0&ndash;1の単一の強度値を、そのインスタンスの4つすべてのZoneへ一様に適用します。</li>
         <li><strong>Update Every Frame:</strong> デフォルトではオフです。Runtime中にZone Colorを変更する場合（例: ダメージ状態による色変化）だけ有効にしてください。静的なプロップでは、変化しない値を毎Frame確認するCPU Overheadが増えるだけなので、通常はオフのままにします。</li>
     </ul>
@@ -91,7 +91,8 @@
     <hr class="divider">
 
     <h2>Palette Matchingの仕組み</h2>
-    <p><code>DPT_PaletteMatcher.FindNearestIndex</code>はTarget ColorとPalette Textureを受け取り、そのPalette内で最も近い色のIndexを返します。距離の計算には単純なEuclidean Distanceではなく、Rec.601のLuma Weight（R/G/B = 0.299 / 0.587 / 0.114）によるChannel Differenceを使用します。そのため、人間の知覚上より近い色が優先されます。このWeightingはVCCoreパイプライン内のLuminance計算でも使用されています。</p>
+    <p>色見本を直接選ぶとパレットのインデックスが保存され、近似色の検索は行われません。以下の照合方法は従来の RGB フィールドに適用されます。</p>
+<p><code>DPT_PaletteMatcher.FindNearestIndex</code>はTarget ColorとPalette Textureを受け取り、そのPalette内で最も近い色のIndexを返します。距離の計算には単純なEuclidean Distanceではなく、Rec.601のLuma Weight（R/G/B = 0.299 / 0.587 / 0.114）によるChannel Differenceを使用します。そのため、人間の知覚上より近い色が優先されます。このWeightingはVCCoreパイプライン内のLuminance計算でも使用されています。</p>
 
     <p>PaletteのPixel Dataは最初のLookup後、Texture単位でCacheされます。そのため、同じPaletteに対して繰り返し照合する場合（例: 1つのインスタンスで4つのZone Colorを照合する場合）でも、毎回Textureを読み直すことはありません。Palette TextureのImport Settingsで<strong>Read/Write Enabled</strong>が無効になっている場合は、エラーにする代わりにGPU Blit + ReadbackへFallbackしてPixel Dataを取得します。</p>
 
