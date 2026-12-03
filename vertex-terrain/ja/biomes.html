@@ -107,6 +107,7 @@ code,kbd{font-family:Consolas,"Courier New",monospace;font-size:.92em;background
 
 <h2 id="merge">二つの地表を一つの新しいバイオームにする</h2>
 <p>Merge は、<strong>ちょうど二つの選択したバイオーム</strong>から新しい生成地表を作ります。石に土が混ざった素材などを、毎回二種類ずつ塗る代わりに再利用したいときに便利です。元のプリセットは残ります。</p>
+<p>下の表は、二つの表面を別々の領域に配置する <strong>Patchwork</strong> の設定です。下地の模様を残す場合はオーバーレイを使います。</p>
 <div class="table-wrap"><table><thead><tr><th>項目</th><th>意味</th><th>判断の目安</th></tr></thead><tbody>
 <tr><td>Mix Ratio：0.1～0.9</td><td>二つの入力の比率です。</td><td>中央に近いほど均等、端に近づくほど片方を強くします。どちらが増えるかはプレビューで確認します。</td></tr>
 <tr><td>Softness：0～1</td><td>元の素材の領域同士が、どれだけ徐々につながるかです。</td><td>低い値は明確な領域、高い値はやわらかい境界になります。</td></tr>
@@ -115,6 +116,11 @@ code,kbd{font-family:Consolas,"Courier New",monospace;font-size:.92em;background
 </tbody></table></div>
 <p>実際の Scale で合成後の地表を確認します。プレビューで良く見えても、細かく繰り返すと騒がしく見えることがあります。地形上で二つの地表の接する場所を正確に決めたい場合は、通常のバイオームペイントを使います。</p>
 
+<h3 id="biome-overlay-merge">バイオームを重ねる</h3>
+<p><strong>Terrain Atlas</strong> でバイオームを二つだけ選択し、<strong>Merge Biomes</strong> を開きます。<strong>Merge Mode</strong> で、A を下地にするなら <strong>Overlay B over A</strong>、B を下地にするなら <strong>Overlay A over B</strong> を選びます。</p>
+<p><strong>Mix Ratio</strong> は A と B の配分を調整します。パッチが占める面積の割合ではありません。B を A に重ねる場合は B の配分を、A を B に重ねる場合は A の配分を増やすと、上の層が強くなります。<strong>Variation Scale</strong> は不透明度のむらの大きさ、<strong>Overlay Variation</strong> はその強さを調整します。元のバイオームは変更されず、新しいバイオームが作られます。</p>
+<p>例えば A に石、B に苔を選び、<strong>Overlay B over A</strong> にします。石の模様が透けて見えるよう、まずは B の配分を低めに設定します。</p>
+<p><strong>Merge into New Biome</strong> をクリックすると、元の二つのバイオームを変更せずに結果を保存できます。</p>
 <h2 id="direct-mode">Direct Vertex Color のバイオーム</h2>
 <p>Direct Vertex Color は、専用のプリセット一覧を持つ色ベースの方式です。バイオームのベースカラーと、この方式で利用できる項目で見た目を作ります。色はメッシュに保存されるので、頂点密度によって塗った境界の細かさが変わります。</p>
 <p>Terrain Atlas の法線テクスチャ、パック PBR、視差が、そのまま同じテクスチャ表現として引き継がれるとは限りません。色ベースの結果を求めるときに選び、シーンの照明で確認してください。</p>

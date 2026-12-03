@@ -100,6 +100,7 @@ code,kbd{font-family:Consolas,"Courier New",monospace;font-size:.92em;background
 <p>When changing a setting for several variants, use multi-selection. Check which fields are mixed before editing them so you do not accidentally erase useful differences.</p>
 <h2 id="merge">Merge two surfaces into a new biome</h2>
 <p>Merge creates a new generated surface from <strong>exactly two selected biomes</strong>. It is useful when you want a reusable composite, such as stone with soil patches, rather than painting the two biomes separately everywhere. The source presets remain available.</p>
+<p>The table below describes <strong>Patchwork</strong>, which mixes the surfaces into separate regions. Use an overlay instead when you want to keep the base surface’s pattern.</p>
 <div class="table-wrap"><table><thead><tr><th>Control</th><th>Meaning</th><th>How to judge it</th></tr></thead><tbody>
 <tr><td>Mix Ratio: 0.1–0.9</td><td>The balance between the two inputs.</td><td>Near the middle gives a more balanced mix; moving toward an end favours one source. Check the preview to confirm which source is increasing.</td></tr>
 <tr><td>Softness: 0–1</td><td>How gradually the source patches meet.</td><td>Low values make distinct patches; high values soften their edges.</td></tr>
@@ -107,6 +108,11 @@ code,kbd{font-family:Consolas,"Courier New",monospace;font-size:.92em;background
 <tr><td>Irregularity</td><td>How uneven the patch shapes are.</td><td>Use restrained values for rounded patches and higher values for more broken or jagged boundaries.</td></tr>
 </tbody></table></div>
 <p>Inspect the merged surface at its actual tiling scale. A pleasing preview may look busy when tiled tightly across a terrain. Use ordinary biome painting instead if you need to control exactly where the two source surfaces meet on the landform.</p>
+<h3 id="biome-overlay-merge">Layer one biome over another</h3>
+<p>In <strong>Terrain Atlas</strong>, select exactly two biomes and open <strong>Merge Biomes</strong>. In <strong>Merge Mode</strong>, choose <strong>Overlay B over A</strong> to keep A as the base, or <strong>Overlay A over B</strong> to keep B as the base.</p>
+<p><strong>Mix Ratio</strong> sets the A/B balance, not the percentage of terrain covered by patches. Increase B’s share for a stronger B-over-A layer, or increase A’s share for a stronger A-over-B layer. <strong>Variation Scale</strong> controls the size of the opacity variations; <strong>Overlay Variation</strong> controls how much the coating varies. The merge creates a new biome without modifying the originals.</p>
+<p>For example, use stone as A and moss as B, choose <strong>Overlay B over A</strong>, then start with a modest B share so the stone pattern still shows through.</p>
+<p>Select <strong>Merge into New Biome</strong> to save the result without changing either source biome.</p>
 <h2 id="direct-mode">Biomes in Direct Vertex Color</h2>
 <p>Direct Vertex Color is a colour-based workflow with its own preset list. Use the biome’s base colour and the available direct-pipeline controls to build the look. The colours are stored with the mesh, so vertex density determines how detailed a painted transition can be.</p>
 <p>A texture normal, packed PBR image or parallax illusion from Terrain Atlas should not be expected to carry over as the same textured appearance. Choose this pipeline because you want its colour-based result, then inspect it under your scene lighting.</p>

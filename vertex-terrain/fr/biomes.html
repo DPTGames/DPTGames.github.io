@@ -100,6 +100,7 @@ code,kbd{font-family:Consolas,"Courier New",monospace;font-size:.92em;background
 <p>Pour modifier un paramètre sur plusieurs variantes, utilisez la sélection multiple. Vérifiez les champs à valeurs mixtes avant de les modifier pour ne pas effacer accidentellement des différences utiles.</p>
 <h2 id="merge">Fusionner deux surfaces en un nouveau biome</h2>
 <p>Merge crée une nouvelle surface générée à partir <strong>d'exactement deux biomes sélectionnés</strong>. Cela permet d'obtenir un mélange réutilisable, comme de la pierre avec des plaques de terre, sans devoir toujours peindre les deux biomes séparément. Les préréglages sources restent disponibles.</p>
+<p>Le tableau ci-dessous décrit <strong>Patchwork</strong>, qui répartit les deux surfaces en zones distinctes. Pour conserver le motif de la surface de base, utilisez plutôt une superposition.</p>
 <div class="table-wrap"><table><thead><tr><th>Paramètre</th><th>Signification</th><th>Comment évaluer le résultat</th></tr></thead><tbody>
 <tr><td>Mix Ratio: 0.1–0.9</td><td>Équilibre entre les deux sources.</td><td>Une valeur centrale produit un mélange plus équilibré ; se rapprocher d'une extrémité favorise une source. Consultez l'aperçu pour vérifier laquelle est accentuée.</td></tr>
 <tr><td>Softness: 0–1</td><td>Progressivité de la transition entre les zones des deux sources.</td><td>Les valeurs faibles donnent des zones bien distinctes ; les valeurs élevées adoucissent les contours.</td></tr>
@@ -107,6 +108,11 @@ code,kbd{font-family:Consolas,"Courier New",monospace;font-size:.92em;background
 <tr><td>Irregularity</td><td>Degré d'irrégularité des zones.</td><td>Utilisez des valeurs modérées pour des zones arrondies et des valeurs élevées pour des limites plus brisées ou dentelées.</td></tr>
 </tbody></table></div>
 <p>Observez la surface fusionnée à son échelle réelle de répétition. Un aperçu agréable peut devenir visuellement chargé lorsque la texture se répète de façon serrée sur le terrain. Préférez la peinture classique des biomes si vous devez contrôler précisément l'endroit où les deux surfaces se rencontrent.</p>
+<h3 id="biome-overlay-merge">Superposer deux biomes</h3>
+<p>Dans <strong>Terrain Atlas</strong>, sélectionnez exactement deux biomes et ouvrez <strong>Merge Biomes</strong>. Dans <strong>Merge Mode</strong>, choisissez <strong>Overlay B over A</strong> pour garder A comme base, ou <strong>Overlay A over B</strong> pour garder B comme base.</p>
+<p><strong>Mix Ratio</strong> règle l’équilibre A/B, et non la proportion du terrain couverte par des zones distinctes. Augmentez la part de B pour renforcer la couche B sur A, ou celle de A pour renforcer la couche A sur B. <strong>Variation Scale</strong> règle la taille des variations d’opacité ; <strong>Overlay Variation</strong> règle leur intensité. La fusion crée un nouveau biome sans modifier les originaux.</p>
+<p>Par exemple, prenez de la pierre pour A et de la mousse pour B. Choisissez <strong>Overlay B over A</strong>, puis commencez avec une faible part de B pour laisser apparaître le motif de la pierre.</p>
+<p>Cliquez sur <strong>Merge into New Biome</strong> pour enregistrer le résultat sans modifier les deux biomes d’origine.</p>
 <h2 id="direct-mode">Les biomes en mode Direct Vertex Color</h2>
 <p>Direct Vertex Color est un mode de travail fondé sur la couleur avec sa propre liste de préréglages. Utilisez la couleur de base du biome et les commandes propres à ce mode pour créer l'apparence voulue. Les couleurs sont stockées dans le maillage : la densité des sommets détermine donc la précision des transitions peintes.</p>
 <p>Ne vous attendez pas à retrouver exactement l'apparence texturée d'une normal map, d'une image PBR empaquetée ou d'un relief Parallax de Terrain Atlas. Choisissez ce mode pour son rendu fondé sur les couleurs, puis examinez-le sous l'éclairage de la scène.</p>
