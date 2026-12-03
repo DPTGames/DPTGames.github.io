@@ -253,6 +253,7 @@ public sealed class ExampleDamageReceiver : MonoBehaviour, IDPT_FirearmDamageabl
 
 <h3 id="detailed-hits">Read the contact collider and ammo profile</h3>
 <p>Implement <code>IDPT_FirearmDetailedDamageable</code> to receive <code>DPT_FirearmHitInfo</code> on direct projectile and hitscan contacts. It includes the collider, normal, ammunition profile, impact speed, penetration and ricochet counts and a shot ID with pellet index. The interface inherits <code>IDPT_FirearmDamageable</code>. Implement the original callback for other sources such as the blast radius. The existing relay also exposes <code>DetailedHit</code> and <code>LastHitInfo</code>.</p>
+<p><strong>Inspector and C# callbacks:</strong> The damage relay exposes <strong>On Detailed Hit</strong> for direct gameplay contacts, as well as <code>DetailedHit</code> in C#. The same detailed contact also invokes <strong>On Damage</strong> and <strong>On Hit</strong>. Put health updates on one callback path to avoid counting the same contact twice. Use <code>HasDetailedHitInfo</code> to tell whether <code>LastHitInfo</code> contains the detailed contact data.</p>
 <p>Use <code>IDPT_FirearmHitResponseProvider</code> to supply a contact policy before direct damage is applied. The default response preserves the projectile's settings. A response can reject damage or impose a penetration cap. Requests to penetrate or ricochet still require a matching surface rule and satisfy its limits. Leave the collider in place during the callback.</p>
 </section>
 <section aria-labelledby="shake">

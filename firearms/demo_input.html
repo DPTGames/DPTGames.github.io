@@ -188,7 +188,7 @@ nav.site-nav{position:relative}
 <h2 id="setup">Set Up Another Demo Weapon</h2>
 <ol>
 <li>Place the weapon in the scene. Add or reuse one <code>DPT_FirearmDemoInput</code> on a controller object that stays active while weapons switch.</li>
-<li>Assign <strong>View Camera</strong>. Keep the camera outside the weapon hierarchies. It can be a separate scene object. The demo looks for the Main Camera when the reference is empty.</li>
+<li>Assign <strong>View Camera</strong>. Keep the camera outside the weapon hierarchies. It can be a separate scene object. If the reference is empty, the demo looks for the Main Camera and then an enabled scene camera. Assign the intended camera explicitly in scenes with several cameras.</li>
 <li>For one weapon, assign <strong>Firearm</strong>. For switching, add scene weapon instances to <strong>Weapon Slots</strong> and give them display names. Keep their hierarchies separate so the controller can activate them independently.</li>
 <li>Set the zero-based <strong>Starting Weapon Index</strong>. Enable <strong>Mouse Wheel Weapon Switch</strong> if you want scrolling. <strong>Align Weapon Positions On Switch</strong> carries the previous aim-root position across a switch.</li>
 <li>Link the <strong>Hud</strong> and optional <strong>Player Binding</strong> if you are rebuilding the scene. Keep the HUD outside the weapon hierarchies so it remains visible when switching.</li>
@@ -223,7 +223,7 @@ nav.site-nav{position:relative}
 </section>
 <section aria-labelledby="input">
 <h2 id="input">Input Compatibility</h2>
-<p>The demo assembly requires the <strong>Unity Input System</strong> package to compile. The demo uses the Input System when that backend is enabled. With only the legacy Input Manager enabled, it reads legacy keyboard and mouse input, including the <code>Mouse X</code> and <code>Mouse Y</code> axes for look input.</p>
+<p>The demo assembly requires the <strong>Unity Input System</strong> package to compile. In <strong>Project Settings → Player → Active Input Handling</strong>, select the Input System or <strong>Both</strong> to use the Input System backend. With only the legacy Input Manager enabled, the demo reads legacy keyboard and mouse input, including <code>Mouse X</code> and <code>Mouse Y</code>. The Input System package is still an assembly dependency even if you use the legacy backend.</p>
 <div class="tip">For gameplay integration, route your own input to <code>DPT_FirearmPlayerBinding</code> or <code>DPT_Firearm</code>. Keep the demo input components on sample scenes.</div>
 </section>
 <section aria-labelledby="limits">
@@ -236,6 +236,7 @@ nav.site-nav{position:relative}
 <tr><td>The shotgun reloads the same shells.</td><td>Check the selected profile, reserve count and each chamber’s preferred reload type. To swap a full load, enable replacement.</td></tr>
 <tr><td>The weapon or camera faces backwards.</td><td>Check View Forward Mode and its reference. Inspect the muzzle and captured hip or ADS poses in the Scene view.</td></tr>
 <tr><td>Only one weapon can be selected.</td><td>Check that each slot references an independent scene weapon and that the controller is outside the switched hierarchies.</td></tr>
+<tr><td>The HUD is blank or vanishes when switching.</td><td>Keep the HUD active outside the switched weapon hierarchies. Check the controller’s HUD reference and the <a href="index.html#hud-layout">UI Toolkit layout and panel checklist</a>.</td></tr>
 </tbody>
 </table>
 </section>

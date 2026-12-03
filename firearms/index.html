@@ -163,7 +163,7 @@ nav.site-nav{position:relative}
 <a href="#troubleshoot">Troubleshooting</a>
 <a href="#multi">Multi-Chamber Setup</a></nav>
 <section aria-labelledby="quick"><h2 id="quick">Quick Start</h2>
-<p>Import the package with its shared DPT Core editor dependency and activate URP. The range also requires Unity Input System. In
+<p>Import the package with its shared DPT Core editor dependency and activate URP. Install the Unity Input System package when importing the range demo. If the range does not respond to input, see <a href="demo_input.html#input">Input Compatibility</a>. In
 <code>Assets/DPTGames/Firearms/Firearms_DemoScene</code>, open <code>Firearms_DemoScene.unity</code> and enter Play Mode to try the samples.</p>
 <ol>
 <li>Select a configured prefab or add <code>DPT_Firearm</code> to the root of your imported model. For a new setup, open <strong>Setup</strong> and click <strong>Auto Setup Firearm</strong>.</li>
@@ -511,8 +511,13 @@ public sealed class ExampleWeaponInput : MonoBehaviour
 }</code></pre>
 <h3 id="hud">HUD feedback</h3>
 <p>The HUD shows weapon name, safety, ready ammunition, reserve, chamber and action state. The <strong>Selected</strong> line shows the next reload’s ammo type. For magazine-fed weapons, <code>10 / 10 +1</code> means ten in the magazine and one in the chamber. A multi-chamber weapon shows the live total and the individual chamber states.</p>
-<p><strong>Safety Flash Duration</strong> and <strong>Safety Flash Color</strong> tune the blocked-trigger warning. <strong>Enable Hit Feedback</strong> controls the hit marker and optional confirmation clip. Assign a <strong>Hit Marker</strong> graphic or a <strong>Hit Feedback Sound</strong> if you want to customise it. A projectile confirmation requires a positive hit delivered to a damage receiver.</p>
-<div class="note">If the HUD has missing fonts in a fresh project, import <strong>TMP Essential Resources</strong> from <strong>Window &gt; TextMeshPro</strong> where available. You can assign your own TMP font assets to the HUD labels.</div>
+<p><strong>Safety Flash Duration</strong> and <strong>Safety Flash Color</strong> tune the blocked-trigger warning. <strong>Enable Hit Feedback</strong> controls the hit marker and optional confirmation clip. Assign a <strong>Hit Feedback Sound</strong> for audio confirmation. To customise the graphic, edit or replace the <code>hit-marker</code> element in the HUD’s UI Toolkit layout. A projectile confirmation requires a positive hit delivered to a damage receiver.</p>
+<h4 id="hud-layout">Set up or troubleshoot the UI Toolkit HUD</h4>
+<ol>
+<li>Keep the <strong>Firearm HUD</strong> on an active object outside any weapon hierarchy that is disabled on switching. Link it to the player binding or the range controller and confirm that an active scene weapon is bound in Play Mode.</li>
+<li>Check that the <strong>UI Document</strong> is enabled and attached to a runtime panel. Assign <strong>Panel Settings</strong> explicitly for a custom HUD. The built-in fallback loads <code>DPT_FirearmHudTheme.tss</code> from a <code>Resources</code> folder when no panel settings are assigned.</li>
+<li>Assign the custom UXML to <strong>Layout</strong>, or leave it unset to load <code>DPT_FirearmHud.uxml</code> from <code>Resources</code>. When changing the layout, retain its expected element names, including <code>hud-panel</code>, <code>weapon-label</code>, <code>supply-value</code> and <code>reserve-value</code>. Configure fonts and visual styles in UI Toolkit rather than importing TextMeshPro essentials.</li>
+</ol>
 
 <p>The supplied HUD uses UI Toolkit. It also shows charged-shot progress when enabled. To keep your own camera in control, retain <strong>External Camera</strong> and turn off <strong>Control Field Of View</strong> if your controller owns zoom. Call <code>TryStepScopeZoom</code> on the binding to forward your zoom input to the active optic.</p>
 </section>
@@ -640,7 +645,7 @@ public sealed class ExampleWeaponStats : MonoBehaviour
 <tr><td>Two weapons react to demo input</td><td>Keep just one persistent <code>DPT_FirearmDemoInput</code> controller. Remove duplicates on weapon prefabs and assign Weapon Slots.</td></tr>
 <tr><td>Switching weapon disables the camera or controls</td><td>Move the camera and persistent demo controller outside every weapon hierarchy. Switching disables unequipped weapon GameObjects.</td></tr>
 <tr><td>Recoil or camera shake missing</td><td>Assign a recoil target and enable the appropriate recoil/shake options. Check the receiving camera's shake receiver; firing shake and projectile impact shake are separate systems.</td></tr>
-<tr><td>Penetration or ricochet not happening</td><td>Verify the projectile includes <code>DPT_FirearmSurfaceImpact</code>, matching physics layers and valid thresholds. Penetration requires an exit surface within the configured thickness.</td></tr>
+<tr><td>A configured surface response does not appear in Play Mode</td><td>Check the projectile prefab referenced by the firearm or ammo profile. Its <code>DPT_FirearmProjectile</code> component owns <a href="projectiles.html#surfaces">Surface Interaction</a>; there is no separate surface-impact component to add.</td></tr>
 <tr><td>Class or editor types cannot be found</td><td>Check assembly references and <code>using DPT.Firearms.Runtime;</code>. Editor UI depends on DPT Core Editor helpers, but firearm runtime should not depend on editor assemblies.</td></tr>
 <tr><td>Inspection is hard to see</td><td>Enable Use Inspection Pose and preview the position and rotation. Reload Pose is independent.</td></tr>
 <tr><td>A short click animates but does not fire</td><td>Check Require Held Trigger Until Shot under Setup → Firing; disable for ordinary click-to-fire behaviour. Test the pre-shot timing and safety state.</td></tr>
