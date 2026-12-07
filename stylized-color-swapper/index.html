@@ -59,7 +59,7 @@
 </nav>
 
     <h1>Stylized Color Swapper & Material Optimizer</h1>
-    <div class="subtitle">Technical Guide</div>
+    <div class="subtitle">Technical Guide · Updated 6 December 2026</div>
     
     <p>The Color Swapper is a tool that lives inside Unity's editor and lets you change the colors and look of your 3D models without leaving Unity or opening an image-editing program. You pick a model, paint new colors onto it in a 3D preview window, and save the result as a ready-to-use version, all in a few clicks, with no separate image files to manage.</p>
 
@@ -80,7 +80,7 @@
     <hr class="divider">
 
     <h2>How It Works, Step by Step</h2>
-    <p>The tool never changes your original files by accident, it always works on a copy, and nothing is saved until you click a save button. Here's the general process:</p>
+    <p>By default, the tool builds a new version from your source model and keeps your original asset intact. Some output choices deliberately reuse or edit an existing material, or replace an existing prefab, so review the selected Output Settings and backup prompt before saving. Here's the general process:</p>
     <ol>
         <li><strong>Pick a model:</strong> Drag the object or model you want to recolor into the tool's window.</li>
         <li><strong>Scan it:</strong> The tool looks at the model's current colors and sorts its surface into a list of color groups (called "swatches") that you can edit one at a time, or several at once.</li>
@@ -115,7 +115,7 @@
         </tbody>
     </table>
 
-    <p>Two extra options fine-tune how scanning works: <strong>Combine Similar Colors</strong> (<code>Alt+C</code>) merges colors that are nearly identical into a single group, so you're not stuck editing near-duplicates separately. <strong>Split Disconnected Islands</strong> (<code>Alt+I</code>) keeps physically separate pieces that happen to share the same color (like two arms) as independently editable groups, instead of lumping them together. When you save, any groups that end up with identical colors are automatically merged back together to keep the result efficient.</p>
+    <p><strong>Combine Similar Colors</strong> (<code>Alt+C</code>) groups colors that fall within the chosen tolerance, reducing near-duplicate swatches. <strong>Split Disconnected Islands</strong> (<code>Alt+I</code>) keeps disconnected regions separate so they can be edited independently. In optimized Texture Coloring mode, disconnected UV islands can remain separate swatches even when they start with the same color; use <strong>Group Similar</strong> when you deliberately want to edit matching swatches together. In unoptimized Texture Coloring mode, Group Similar is forced on where needed to keep geometry that shares source texture pixels in sync. Output texel sharing is a separate optimization: flat swatches only share output texels when their relevant color and material values match.</p>
 
     <h3>Extra Accuracy Settings</h3>
     <p>A few more settings control how carefully the tool reads and rebuilds your model:</p>
@@ -137,7 +137,7 @@
         <tbody>
             <tr>
                 <td><strong>Texture Coloring</strong></td>
-                <td>The traditional approach, recolors your model and creates a brand-new image file, just like the original had. Best for older projects or mobile games that need to keep things lightweight.</td>
+                <td>Recolors the model's base-color texture and saves a new texture with the generated model. In optimized mode, the tool can repack UVs and build a compact palette atlas; use Preserve Detail when parts of the source texture contain variation that must remain visible.</td>
             </tr>
             <tr>
                 <td><strong>Vertex Bake &amp; Pack (Recommended)</strong></td>
@@ -146,7 +146,36 @@
         </tbody>
     </table>
 
+
     <hr class="divider">
+
+    <h2 id="texture-optimization">Texture Coloring: Palette Optimization &amp; UV Layout</h2>
+    <p>These controls are available in <strong>Texture Coloring</strong> mode. They determine how the source texture is represented in the saved output and how much of the original UV layout is retained.</p>
+    <table>
+        <thead><tr><th style="width: 27%;">Setting</th><th>What It Does</th></tr></thead>
+        <tbody>
+            <tr><td><strong>Optimize Palette Size</strong></td><td>Builds a compact output texture and repacks the model's UVs to use it. Disconnected UV islands can remain independently editable even when their original pixels overlap. The optimized atlas can share a texel between flat swatches only when their relevant output color and material values match.</td></tr>
+            <tr><td><strong>Preserve Detail</strong></td><td>Keeps UV islands with detected texture variation as detailed regions. Flat swatches with matching color and material values can still share texels. When disabled, texture-varying islands are flattened except where split-face boundaries still need detail.</td></tr>
+            <tr><td><strong>Split Disconnected Islands</strong></td><td>Separates disconnected regions that would otherwise be grouped together. In optimized Texture Coloring mode this helps keep separate UV islands independently paintable.</td></tr>
+            <tr><td><strong>Split All Faces</strong></td><td>Creates a separate swatch for each polygon. Use it when you need face-level editing, but expect the swatch count to increase substantially. In Texture Coloring mode it forces Optimize Palette Size on so the new face layouts can be represented separately.</td></tr>
+        </tbody>
+    </table>
+
+    <h3>Base Color Texture Preview</h3>
+    <p>The collapsible <strong>Base Color Texture Preview</strong> appears below Base Color &amp; PBR Inputs in Texture Coloring mode. It is a diagnostic view of the texture and UV layout, not a replacement for the 3D viewport.</p>
+    <ul>
+        <li><strong>Source Texture:</strong> Shows the original base-color image with the model's original UV0 layout.</li>
+        <li><strong>Optimized Atlas:</strong> Available when Optimize Palette Size is enabled. Shows the live optimized base-color atlas and repacked UVs after the preview has finished updating. Use the Color or Combined view channel to inspect this base-color output.</li>
+        <li><strong>Show UV Overlay:</strong> Draws the UV outlines over the displayed texture.</li>
+        <li><strong>Highlight Selected UVs:</strong> Draws the selected swatches' UVs with a stronger highlight. It can be enabled at the same time as Show UV Overlay.</li>
+        <li><strong>Preview Height:</strong> Adjusts the preview area from 160 to 640 pixels.</li>
+    </ul>
+    <div class="note">
+        <strong>Collapsed UVs:</strong> Flat swatches can be packed into a single texel. Their UV triangles then have zero or sub-pixel area, so the optimized atlas view marks them rather than drawing a normal-sized triangle.
+    </div>
+    <div class="warning">
+        <strong>Overlapping source UVs:</strong> Mirrored or overlapping islands sample the same source texels, so the Source Texture view can show coincident outlines and edits in an unoptimized layout can affect more than one surface. Compare the Source Texture and Optimized Atlas views, and use Highlight Selected UVs to inspect which UV region is associated with the current selection.
+    </div>
 
     <h2>Ways to Select Parts of Your Model</h2>
     <p>The tool gives you three selection scopes, plus a quick shortcut. Switch between them using the toolbar buttons or by pressing <code>I</code>:</p>
@@ -458,20 +487,68 @@
 
     <hr class="divider">
 
-    <h2>Managing Your Color Palettes</h2>
-    <p>Two side-by-side color grids help you keep your color choices consistent across different models.</p>
 
+    <h2 id="color-palette-library">Color Palette Library &amp; Quick Palettes</h2>
+    <p>The <strong>Color Palette Library</strong> is integrated into the Color Swapper window above the 3D viewport. It stores named palette assets in your project, so you can maintain reusable color schemes without being limited to the small quick-access palette.</p>
+
+    <div class="feature-grid">
+        <div class="feature-box">
+            <h4>Saved Color Palette Library</h4>
+            <ul>
+                <li>Create or select a palette asset in your project.</li>
+                <li>Add named colors from the active brush, edit names and colors, reorder entries or remove entries.</li>
+                <li>Store metallic, roughness and Feature ID values per entry, with individual channel toggles for entries that only contain some material data.</li>
+                <li>Load a page of saved colors into the existing quick slots when you want fast keyboard access.</li>
+            </ul>
+        </div>
+        <div class="feature-box">
+            <h4>10-Color Quick Palette</h4>
+            <ul>
+                <li>The original 10 quick slots remain available beside the viewport.</li>
+                <li><code>Shift+1</code> through <code>Shift+0</code> apply the corresponding slot to the brush.</li>
+                <li>Use the <strong>S</strong> and <strong>L</strong> controls to save and load the quick palette locally.</li>
+                <li>Use <strong>Capture Quick Palette</strong> to copy its current colors into a saved library asset.</li>
+            </ul>
+        </div>
+    </div>
+
+    <h3>Color Harmony Generator</h3>
+    <p>Choose a base color or take the current brush color, then generate suggestions using <strong>Complementary</strong>, <strong>Analogous</strong>, <strong>Split Complementary</strong>, <strong>Triadic</strong>, <strong>Tetradic</strong>, <strong>Monochromatic</strong>, or <strong>Shades and Tints</strong>. Hue Spread is adjustable for the harmony types that use a variable spread. Add individual suggestions or the whole generated set to the selected saved palette.</p>
+
+    <h3>Import colors from the current model</h3>
+    <p><strong>Import All Model Swatches</strong> adds the current model's scanned swatches to the selected library palette. It can capture the current color, metallic and roughness values, and Feature IDs when the model is in Vertex Bake &amp; Pack mode and the swatch has a supported Feature ID. Locked renderers are included in the import. Model gradients are not baked into palette entries.</p>
+
+    <h3>Extract colors from textures</h3>
+    <p>Texture Palette Extraction accepts a Base Color texture and optional Metallic and Roughness/Smoothness textures. It groups similar base colors into representative entries instead of importing every individual pixel. Use <strong>Color Merge Tolerance</strong>, <strong>Maximum Extracted Colors</strong> and <strong>Minimum Coverage</strong> to control the result. <strong>Suppress Blended Edges</strong> rejects pixels near color boundaries so antialiased or blurred transitions do not create a large number of extra swatches.</p>
     <ul>
-        <li><strong>Custom Palette (Left):</strong> 18 color slots that you fill in yourself. These are saved on your computer and stick around across every project. Click any slot to load that color into your brush.</li>
-        <li><strong>Imported Palette (Right):</strong> Automatically fills in with whatever colors were found when you scanned the current model.</li>
-        <li><strong>Copy Button:</strong> Copies the colors from the Imported Palette straight into your Custom Palette, so you can reuse them on other models later.</li>
+        <li>Sampling resolution can be set to 256, 512 or 1024 pixels on the longest texture dimension.</li>
+        <li>Metallic and roughness maps can use a selected R, G, B or A channel. A packed map can be assigned to both inputs with different channel selections.</li>
+        <li>If the roughness input actually stores smoothness, enable <strong>Texture Contains Smoothness</strong> so the value is inverted when it is stored as roughness.</li>
+        <li>All supplied maps must use matching UV layouts. PBR textures should normally have sRGB disabled in their import settings.</li>
+        <li>Feature IDs cannot be inferred from ordinary color or PBR textures. Missing material channels and Feature IDs are left unset so applying the imported palette does not overwrite them.</li>
     </ul>
-    
-    <p>You can also use the <strong>Export Palette (PNG)</strong> and <strong>Import Palette (PNG)</strong> buttons to save or load your Custom Palette as a small image file, useful for backing it up or sharing a consistent color scheme with teammates.</p>
+    <p>Extraction is previewed before it is added to the library. Review the representative colors and material values, then choose <strong>Add Extracted Colors</strong> to save them.</p>
+
+    <h3>Apply a saved palette to the model</h3>
+    <p><strong>Match Model to Palette</strong> compares each paintable model swatch against the saved palette and applies the closest color within the selected tolerance. You can match against the current swatch colors or the original scanned colors. Unmatched swatches are left unchanged.</p>
+    <ul>
+        <li><strong>Apply Palette Material Settings:</strong> When enabled, applies metallic and roughness values that exist on the matched palette entry. In Vertex Bake &amp; Pack mode it can also apply a stored Feature ID.</li>
+        <li>When multiple palette entries share the same RGB color but contain different material settings, the tool can choose between those entries using the model swatch's existing material values.</li>
+        <li>Metallic, roughness and Feature ID output require the corresponding packed vertex PBR data. Feature IDs also require procedural details to be enabled on the target material.</li>
+        <li>Existing gradients and texture detail are retained. The operation reports changed, matched and unmatched swatches and can be undone as one bulk operation.</li>
+    </ul>
+
+    <h3>Pick colors from outside Unity (Windows)</h3>
+    <p>The library's <strong>Pick Desktop Color</strong> control can sample a visible pixel from another application. Start the picker, move the cursor over the color you want and press <code>F8</code> to capture it. Press <code>Esc</code> to cancel. This desktop picker is Windows-only; on other platforms use Unity's color field.</p>
+
+    <div class="note">
+        <strong>Do not confuse the two palette systems:</strong> The Color Palette Library is an authoring library for reusable model colors and material settings. The Zone Palette Generator creates a separate, fixed 64-entry runtime texture for VCCore zone variation. They have different purposes and are not automatically converted into one another.
+    </div>
 
     <hr class="divider">
 
     <h2>Handling Models With Multiple Materials</h2>
+
     <p>If your model uses more than one material, each one that has its own image gets its own section in the settings panel, labeled by name. In each section you can independently set that material's Base Color, along with its Metallic/Smoothness/AO input, either as one combined Packed MRAO map or as separate Metal, Smooth, and AO texture slots, depending on that material's PBR Mode. Leave anything blank to keep whatever the tool automatically detected.</p>
 
     <hr class="divider">
@@ -528,7 +605,7 @@
 
     <h2>Troubleshooting & Common Questions</h2>
     <div class="troubleshooting-q">I turned on "Split Disconnected Islands" but it still won't let me paint individual pieces separately.</div>
-    <div class="troubleshooting-a">Make sure "Group Similar" (<code>Ctrl+G</code>) is turned off with both on, similarly colored pieces get grouped back together even after being split.</div>
+    <div class="troubleshooting-a">In optimized Texture Coloring mode, disconnected UV islands can remain separate swatches. Turn off Group Similar if you want to paint them independently. In unoptimized Texture Coloring mode, Group Similar may be forced on because separate surfaces can share the same source texture pixels; use Optimize Palette Size when you need the UVs repacked for independent editing.</div>
 
     <div class="troubleshooting-q">How do I paint wind sway onto plants or cloth?</div>
     <div class="troubleshooting-a">Switch the Change Channel to Wind, turn on Gradient Paint (<code>G</code>), then click at the base of the plant or stem and drag toward the tip. Turn on "Simulate Wind" in the toolbar to watch it sway live in the preview.</div>
@@ -536,8 +613,8 @@
     <div class="troubleshooting-q">What's the difference between Face, Island, and Shell selection?</div>
     <div class="troubleshooting-a"><strong>Face</strong> picks one small triangle at a time for precise edits. <strong>Island</strong> picks a whole patch that shares one continuous area on the model's image. <strong>Shell</strong> picks an entire separate part (like a hair clump or armor plate) in one click. Cycle between them with the <code>I</code> key.</div>
 
-    <div class="troubleshooting-q">Selecting a piece isn't highlighting it correctly, even though I can still change its color.</div>
-    <div class="troubleshooting-a">This is usually caused by mirrored parts of the model sharing the same image space. Try creating a new version of the model and using that as your target instead.</div>
+    <div class="troubleshooting-q">Why do selected UVs overlap or appear difficult to distinguish?</div>
+    <div class="troubleshooting-a">Mirrored or overlapping UV islands can occupy the same source texture pixels. In the Base Color Texture Preview, compare Source Texture and Optimized Atlas, enable Show UV Overlay and Highlight Selected UVs, and check the repacked layout. Flat swatches may collapse to a single texel in the optimized atlas and are shown as markers. If a selection mask is still missing or inconsistent, include the model, material and source textures in a support report.</div>
 
     <div class="troubleshooting-q">Why won't my low-poly rocks or logs round off when I turn on Smooth Normals?</div>
     <div class="troubleshooting-a">Blocky, low-detail shapes have sharp angles between their surfaces (often 60&deg;-90&deg; or more). Raise the Smooth Normals angle slider higher, toward <code>120&deg;-180&deg;</code>, to let those larger angles round off too. A setting of <code>0&deg;</code> keeps everything completely flat.</div>
@@ -558,12 +635,12 @@
     <div class="troubleshooting-a">This means your project is missing a material the tool needs (like <code>VCCore</code>). Make sure everything from the package was imported properly, and that your project's rendering settings match what the tool requires.</div>
 
     <div class="troubleshooting-q">The tool feels slow or laggy while I'm painting a detailed model.</div>
-    <div class="troubleshooting-a">The tool checks your exact click position against every single surface for precision, which takes a little longer on very detailed models. If you're working with a model that has 50,000+ triangles, try increasing the Combine Similar Colors tolerance to reduce the number of separate swatches.</div>
+    <div class="troubleshooting-a">Processing time depends on triangle count, the number of swatches, texture detail and the options being used. Combine similar colors where independent editing is not needed, avoid Split All Faces unless you need per-polygon control, and use Preserve Detail only when the source texture contains detail that must remain. Texture import sampling can also be reduced to 256 or 512 for large source images. Let the live preview finish updating before switching to the optimized atlas view.</div>
 
     <hr class="divider">
     <h2 id="support">Support & Getting Help</h2>
 
-    <p>For any technical help, bug reports, or general questions, please get in touch through the Contact Formit's the most reliable way to get help with anything you run into.</p>
+    <p>For technical help, bug reports or general questions, please get in touch through the Contact Form. This is the most reliable way to get help with anything you run into.</p>
 
     <p>You can also use the same form to ask about custom freelance work, for example, if you need outside 3D models specially prepared for this tool, or need help with things like wind effects or level-of-detail setup for your game.</p>
 

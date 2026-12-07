@@ -59,13 +59,18 @@
     <a href="ko/palette-system.html" lang="ko" style="color: #38bdf8; margin-left: 10px;">한국어</a>
 </nav>
 
-    <h1>Zone Variation & Palette System</h1>
-    <div class="subtitle">Per-Instance Color Variation for the VCCore Shader</div>
+    <h1>Zone Variation & Zone Palette Generator</h1>
+    <div class="subtitle">Per-Instance Color Variation for the VCCore Shader · Updated 6 December 2026</div>
 
-    <p>This system gives individually-placed props their own color variation without breaking GPU instancing — no MaterialPropertyBlocks, no per-object materials. Instead, each instance's color choices are matched against a shared master palette texture and packed into a single per-instance value the VCCore shader reads at render time. It's made up of three pieces: the <code>DPT_ZoneVariation</code> component you place on instances, the <code>DPT_PaletteMatcher</code> utility that does the color-to-index lookup, and the <code>DPT_PaletteGenerator</code> editor tool that builds the master palette texture itself.</p>
+    <p>This system gives individually placed props their own color variation while retaining the VCCore shader's instancing path. Each instance stores palette indices for its zone choices and an emission value in a packed per-instance value that the shader reads at render time. The main pieces are the <code>DPT_ZoneVariation</code> component, the <code>DPT_PaletteMatcher</code> utility and the <strong>Zone Palette Generator</strong> editor tool that creates and edits the shared 64-color texture.</p>
 
     <div class="note">
         <strong>Why palette indices instead of raw color?</strong> Packing raw RGB per instance costs more bits than packing a small index into a shared palette. Indexing into a palette also keeps every instance's variation reading from the exact same finite set of colors, which is what lets this ride along on Unity's GPU Resident Drawer instancing path — MaterialPropertyBlocks break that batching, so this system deliberately avoids them.
+    </div>
+
+
+    <div class="note">
+        <strong>Separate from the Color Palette Library:</strong> The Color Palette Library in the main Color Swapper is an expandable authoring library for named model colors and material settings. The Zone Palette Generator edits a fixed 64-entry, 64 × 1 runtime texture used by VCCore. They are separate systems with different data formats and purposes; the Color Palette Library is not automatically converted into a zone palette.
     </div>
 
     <hr class="divider">
@@ -102,21 +107,42 @@
 
     <hr class="divider">
 
-    <h2>Generating a Master Palette</h2>
-    <p>Open the generator via <strong>Tools &rarr; DPTTools &rarr; Tools &rarr; Generate Palette</strong>. It builds a 64-color master palette as a full-gamut lattice across R/G/B &mdash; not a gradient path through color space &mdash; so the resulting palette actually spans the color cube rather than one line through it.</p>
 
+    <h2>Zone Palette Generator</h2>
+    <p>Open the editor tool from <strong>Tools &rarr; DPT Games &rarr; Zone Palette Generator</strong>. It works with a fixed <strong>64-color palette</strong> stored as a <code>64 × 1</code> texture for the VCCore material's <code>_ZonesPalette</code> slot.</p>
+
+    <h3>Weighted generation</h3>
+    <p>The generator can build a full-gamut RGB lattice across the color cube. The six total palette-index bits are distributed across red, green and blue according to the channel weights.</p>
     <ul>
-        <li><strong>Red / Green / Blue Weight sliders:</strong> Control how many of the 6 total index bits get allocated to each channel. A higher weight means more distinct shade levels for that channel at the expense of the others.</li>
-        <li><strong>Reset to VCCore Luma Weights:</strong> Sets weights to 0.299 / 0.587 / 0.114, matching the perceptual weighting used everywhere else in the palette/matching pipeline.</li>
-        <li><strong>Reset to Uniform:</strong> Sets all three weights equal, giving each channel the same number of shade levels regardless of perceptual importance.</li>
-        <li><strong>Bake to PNG:</strong> Writes the current 64-color strip to disk in your project's Assets folder under the given file name.</li>
+        <li><strong>Red / Green / Blue Weight:</strong> Controls how the six index bits are allocated. A higher weight gives that channel more distinct levels at the expense of the others.</li>
+        <li><strong>VCCore Default (Luma):</strong> Uses weights of 0.299 / 0.587 / 0.114.</li>
+        <li><strong>Uniform Distribution:</strong> Gives all three channels equal weight.</li>
+        <li><strong>Weighted Generation Distribution:</strong> Shows the resulting number of shade levels per channel.</li>
+        <li><strong>Generate Weighted Colors:</strong> Replaces all 64 working colors after a confirmation prompt. Changing the sliders alone does not overwrite the current manual palette.</li>
     </ul>
 
-    <p>The preview strip and the "Resulting levels per channel" readout update live as you adjust the weight sliders, so you can see exactly how many shades each channel is getting before baking.</p>
+    <h3>Load an existing zone palette</h3>
+    <p>Assign an existing texture to <strong>Existing Zone Palette</strong>, then click <strong>Load Existing Zone Palette</strong>. The texture must be exactly <code>64 × 1</code> pixels. Loading replaces the current 64 working colors after confirmation. The generator reads the texture's pixel values and carries forward its sRGB setting.</p>
+
+    <h3>Manually edit the 64 indexed colors</h3>
+    <p>The <strong>Manual Zone Colors</strong> grid displays all 64 slots with their index numbers. Click a slot to select it, then use the Selected Slot color field to edit its color. The grid order is fixed: editing a color changes the value at that index but does not move or renumber any other slot.</p>
+    <ul>
+        <li><strong>Copy / Paste:</strong> Copy the selected slot's color and paste it into another selected slot.</li>
+        <li><strong>Reset Slot:</strong> Restores the selected slot to the value produced by the current weighted-generation settings.</li>
+        <li><strong>Undo:</strong> Slot edits and palette loads are recorded in Unity's Undo history.</li>
+    </ul>
+    <div class="warning">
+        <strong>Preserve palette indices:</strong> Existing DPT_ZoneVariation components store palette indices. If you change the color in slot 12, every instance using index 12 will show the new color. This is expected. Avoid sorting or reordering the 64 slots when you need to preserve existing assignments.
+    </div>
+
+    <h3>Preview and export</h3>
+    <p>The preview strip updates as you edit the working colors. Enter a file name and click <strong>Bake to PNG</strong> to export the palette into the project's Assets folder. The generated texture is configured as a 64 × 1 image with uncompressed data, point filtering, clamp wrapping, no mipmaps and Read/Write enabled. The import sRGB setting follows the working palette.</p>
+    <p>If you overwrite an existing palette texture, materials using that texture will see the changed colors. The tool confirms before replacing an existing file and clears the palette matcher cache for the saved texture.</p>
 
     <hr class="divider">
 
     <h2>RSUV Packing Reference</h2>
+
     <p>Each instance's four zone indices and emissive intensity are packed into a single 32-bit value written to the GPU Resident Drawer's per-instance user value (RSUV) &mdash; this is what makes the whole system instancing-compatible with no MaterialPropertyBlocks.</p>
 
     <table>
@@ -178,12 +204,17 @@
     <div class="troubleshooting-a">Check the Console for a "no renderer using the custom VCCore shader" warning. This means none of the renderers under that object have a material with a <code>_ZonesPalette</code> property &mdash; assign a VCCore material to fix it.</div>
 
     <div class="troubleshooting-q">I regenerated my palette and now all my zone colors look wrong.</div>
-    <div class="troubleshooting-a">Palette indices are only meaningful relative to the exact palette texture they were matched against. Regenerating the palette changes which color sits at each index, so every existing DPT_ZoneVariation instance re-resolves against the new layout. Re-select your zone colors (or re-trigger <code>ApplyVariation</code>) after swapping palettes, and call <code>DPT_PaletteMatcher.ClearCache()</code> if you replaced the texture asset in place rather than creating a new one.</div>
+    <div class="troubleshooting-a">A direct palette assignment keeps its numeric index, but that index now points to the new color in the regenerated texture. If you need to preserve existing appearances, edit individual slots instead of regenerating all 64 colors. Legacy RGB fields use nearest-color matching and may resolve to different indices. If you replaced a palette texture in place, refresh the component or call <code>DPT_PaletteMatcher.ClearCache()</code> so cached pixel data is discarded.</div>
+
+    <div class="troubleshooting-q">I edited one slot and several props changed color. Is that expected?</div>
+    <div class="troubleshooting-a">Yes. All instances using the same _ZonesPalette texture and palette index will read the edited color. The palette is shared data; editing a slot changes that color wherever the index is used.</div>
+
+    <div class="troubleshooting-q">Can I use my Color Palette Library as the 64-color zone palette?</div>
+    <div class="troubleshooting-a">They are separate systems. The Color Palette Library stores reusable model swatches and optional material settings. The Zone Palette Generator edits a fixed 64-entry runtime texture whose indices are consumed by VCCore. There is no automatic conversion between them.</div>
 
     <div class="troubleshooting-q">Should I turn on "Update Every Frame"?</div>
     <div class="troubleshooting-a">Only if the zone colors genuinely change during gameplay (damage states, faction recoloring, etc.). For static set-dressing props, leave it off &mdash; the component already re-applies automatically whenever you edit it in the Editor.</div>
-</div>
-    <hr class="divider">
+<hr class="divider">
 <h2 id="support">Support, Contact & Custom Integration</h2>
 
 <p>For all technical assistance, bug reports, asset configuration help, and general support, please reach out via email using the Contact Form. This is the primary and most reliable way to get help with any problems you encounter with the packages.</p>
