@@ -124,7 +124,7 @@ nav.site-nav{position:relative}
 <p class="subtitle">Shot modes, ammo profile overrides, surface reactions and damage</p>
 <div class="hero">
 <h2>Set up the shot</h2>
-<p>The weapon chooses the projectile from the round it fires. The projectile prefab controls range, flight, damage and impact effects. Use a shared prefab for consistent behaviour or override it in an ammo profile.</p>
+<p>The loaded ammunition determines which projectile is fired. The projectile prefab controls range, flight, damage and impact effects. You can use the same projectile prefab for several ammo types or assign a different one in each ammo profile.</p>
 </div>
 <nav aria-label="On this page" class="quicknav"><strong>On this page</strong>
 <a href="#setup">Quick Setup</a>
@@ -148,21 +148,21 @@ nav.site-nav{position:relative}
 <li>Assign the prefab to <strong>Projectile Prefab</strong> on the firearm. To use a different projectile for a specific round, assign its <strong>Projectile Prefab</strong> in the ammo profile.</li>
 <li>Test in the range. For a target that should receive damage, add a compatible <a href="#damage">damage receiver</a> on the hit object or a parent.</li>
 </ol>
-<div class="note">Open <strong>Ammunition → Projectiles &amp; Impacts</strong> to inspect the fallback projectile and projectiles assigned through ammo profiles. Simulation mode is stored on the shared projectile prefab. Duplicate the prefab if different profiles need independent settings. Use <strong>Compare Projectiles</strong> on the same tab to review them side by side.</div>
+<div class="note">Open <strong>Ammunition → Projectiles &amp; Impacts</strong> to see the default projectile and any overrides assigned through ammo profiles. The shot type is set on the projectile prefab, not the ammunition profile. Duplicate the prefab if different profiles need independent settings. Use <strong>Compare Projectiles</strong> on the same tab to review them side by side.</div>
 </section>
 <section aria-labelledby="modes">
 <h2 id="modes">Hitscan &amp; Swept Projectile</h2>
 <table>
-<thead><tr><th scope="col">Mode</th><th scope="col">What you see</th><th scope="col">How the hit resolves</th></tr>
+<thead><tr><th scope="col">Mode</th><th scope="col">What you see</th><th scope="col">How hits are detected</th></tr>
 </thead>
 <tbody>
 <tr><td><strong>Hitscan</strong></td><td>An immediate hit with optional effects and an embedded remnant on a stopping surface.</td><td>The firearm checks for the first hit along the shot ray. It creates a projectile instance on contact to handle damage, effects and any follow-up surface reactions.</td></tr>
 <tr><td><strong>Swept Projectile</strong></td><td>A visible round in flight, with optional gravity and drag.</td><td>Each physics step sweeps the distance travelled by the round. Hits are processed along that path.</td></tr>
 </tbody>
 </table>
-<p>The muzzle sets the shot origin. Spread comes from the loaded ammo profile or the firearm’s fallback value. If crosshair convergence is active, the base shot direction points from the muzzle towards the camera’s aim target before spread is applied.</p>
+<p>Shots start at the muzzle. Spread uses the loaded ammo profile’s value, or the firearm’s default if no profile is used. If crosshair convergence is active, the base shot direction points from the muzzle towards the camera’s aim target before spread is applied.</p>
 
-<p>For per-weapon accuracy changes, use <a href="index.html#runtime-modifiers"><code>AccuracySpreadMultiplier</code></a>. A charged shot applies its release damage multiplier to either shot mode. <a href="#explosive-ammo">Timed fuses</a> use swept flight.</p>
+<p>For per-weapon accuracy changes, use <a href="index.html#runtime-modifiers"><code>AccuracySpreadMultiplier</code></a>. Charged shots scale damage on release in both shot modes. <a href="#explosive-ammo">Timed fuses</a> use swept flight.</p>
 </section>
 <section aria-labelledby="inspector">
 <h2 id="inspector">Projectile Settings</h2>
@@ -170,16 +170,16 @@ nav.site-nav{position:relative}
 <thead><tr><th scope="col">Field</th><th scope="col">What it controls</th></tr>
 </thead>
 <tbody>
-<tr><td><strong>Damage</strong></td><td>Base damage per projectile. The loaded profile’s multiplier and contact speed can change the delivered amount.</td></tr>
+<tr><td><strong>Damage</strong></td><td>Base damage per projectile. The loaded profile’s multiplier and speed at impact can change the delivered amount.</td></tr>
 <tr><td><strong>Muzzle Velocity</strong></td><td>Initial speed for swept flight and the initial speed used in surface rules. An ammo profile can multiply it.</td></tr>
-<tr><td><strong>Maximum Range</strong></td><td>Travel limit in Unity metres. Penetration and ricochet use the travel already spent.</td></tr>
+<tr><td><strong>Maximum Range</strong></td><td>Maximum travel distance in Unity metres. Distance travelled before a penetration or ricochet counts towards this limit.</td></tr>
 <tr><td><strong>Collision Layers</strong></td><td>Layers that can be hit. Trigger colliders are ignored.</td></tr>
-<tr><td><strong>Use Gravity / Gravity Multiplier / Linear Drag</strong></td><td>Curve and slow a swept projectile in flight. Hitscan resolves along straight ray segments.</td></tr>
-<tr><td><strong>Fallback Lifetime</strong></td><td>Upper lifetime for a swept round that is still in flight.</td></tr>
+<tr><td><strong>Use Gravity / Gravity Multiplier / Linear Drag</strong></td><td>Gravity curves the path and drag slows the projectile. Hitscan resolves along straight ray segments.</td></tr>
+<tr><td><strong>Fallback Lifetime</strong></td><td>Maximum time a swept projectile can remain in flight.</td></tr>
 <tr><td><strong>Physics Impact Impulse</strong></td><td>Optional force applied to a non-kinematic Rigidbody at contact. The impulse is scaled by speed retention.</td></tr>
 </tbody>
 </table>
-<p>The script manages flight and makes its Rigidbody kinematic. For a preview in the Scene view, enable the firearm’s <a href="index.html#aim">range, trajectory or damage gizmos</a>. The guides show the unobstructed shot.</p>
+<p>The script controls projectile movement and sets its Rigidbody to kinematic. For a preview in the Scene view, enable the firearm’s <a href="index.html#aim">range, trajectory or damage gizmos</a>. The guides do not account for objects in the way.</p>
 </section>
 <section aria-labelledby="ammo-profiles">
 <h2 id="ammo-profiles">Ammo Profile Settings</h2>
@@ -194,41 +194,41 @@ nav.site-nav{position:relative}
 <tr><td><strong>Damage Multiplier / Velocity Multiplier</strong></td><td>Scale the projectile’s damage per hit and initial speed.</td></tr>
 <tr><td><strong>Live Round Prefab / Spent Casing Prefab / Loading Visual Prefab</strong></td><td>Optional visuals for ejection or individual insertion.</td></tr>
 <tr><td><strong>Shot Sounds</strong></td><td>Optional clips that take precedence over the weapon’s shot clips.</td></tr>
-<tr><td><strong>Max Visual Impact Pellets / Max Audible Impact Pellets</strong></td><td>How many pellets can spawn projectile contact visuals or play contact audio. A value of zero allows all pellets for that category.</td></tr>
+<tr><td><strong>Max Visual Impact Pellets / Max Audible Impact Pellets</strong></td><td>How many pellets can spawn projectile impact effects or play impact sounds. A value of zero allows all pellets for that category.</td></tr>
 </tbody>
 </table>
-<p>Ammo reserves count shells or cartridges. One shell spends one round from reserve when loaded, even if it fires several pellets.</p>
+<p>Ammo reserves count shells or cartridges. Loading one shell uses one round from the reserve, regardless of how many pellets it fires.</p>
 </section>
 <section aria-labelledby="explosive-ammo"><h2 id="explosive-ammo">Explosive Ammunition</h2>
-<p>Create a <strong>DPT Games → Firearms → Explosion</strong> asset and assign it under <strong>Explosive Ammo → Explosion</strong> on an ammunition profile. <strong>On Impact</strong> detonates on contact with either projectile simulation mode. <strong>Timed Fuse</strong> uses swept travel and the timer continues if the round comes to rest. Set blast radius, damage, affected layers and optional cover layers on the Explosion asset. Effects, sound and screen shake are optional. Load the profile in Play Mode and check falloff, cover and one damage call per receiver.</p>
-<p><code>Detonated</code> and <code>onDetonate</code> provide the blast position for game feedback. A cover mask is optional. Each affected damage receiver is processed once per blast.</p>
+<p>Create a <strong>DPT Games → Firearms → Explosion</strong> asset and assign it under <strong>Explosive Ammo → Explosion</strong> on an ammunition profile. <strong>On Impact</strong> detonates on contact with either projectile simulation mode. <strong>Timed Fuse</strong> uses swept projectiles. Its timer keeps running even if the projectile stops moving. Set blast radius, damage, affected layers and optional cover layers on the Explosion asset. Effects, sound and screen shake are optional. Load the profile in Play Mode. Check the damage falloff and cover behaviour. Make sure each receiver takes damage only once per explosion.</p>
+<p><code>Detonated</code> and <code>onDetonate</code> provide the blast position for gameplay effects. A cover mask is optional. Each affected damage receiver is processed only once per explosion.</p>
 </section>
 <section aria-labelledby="surfaces">
 <h2 id="surfaces">Surface Rules</h2>
-<p>Open <strong>Surface Interaction</strong> on the projectile prefab’s <code>DPT_FirearmProjectile</code> component. <strong>Layer Rules</strong> are checked in order. Put specific layers before general rules. A rule can apply to <strong>Any</strong>, <strong>Horizontal Only</strong> or <strong>Vertical Only</strong> surfaces, using <strong>Horizontal Dot Threshold</strong> to test the hit normal. A contact with no matching rule uses the default Stop reaction.</p>
+<p>Open <strong>Surface Interaction</strong> on the projectile prefab’s <code>DPT_FirearmProjectile</code> component. <strong>Layer Rules</strong> are checked from top to bottom. Put rules for specific layers before more general ones. A rule can apply to <strong>Any</strong>, <strong>Horizontal Only</strong> or <strong>Vertical Only</strong> surfaces, using <strong>Horizontal Dot Threshold</strong> to test the hit normal. A hit that does not match a rule uses the default Stop reaction.</p>
 <table>
 <thead><tr><th scope="col">Reaction</th><th scope="col">Behaviour</th></tr>
 </thead>
 <tbody>
-<tr><td><strong>Stop</strong></td><td>Stop at the contact point and show the final impact if configured.</td></tr>
+<tr><td><strong>Stop</strong></td><td>Stop at the hit point and show the final impact if configured.</td></tr>
 <tr><td><strong>Penetrate</strong></td><td>Continue when the projectile meets the minimum speed and can find an exit within the maximum thickness. Apply the configured velocity retention after the pass.</td></tr>
 <tr><td><strong>Ricochet</strong></td><td>Reflect from the surface when speed and angle meet the rule. The angle is measured from the surface normal, so higher values require a shallower contact.</td></tr>
-<tr><td><strong>Automatic</strong></td><td>Try ricochet first when eligible, then penetration. Stop if neither can run.</td></tr>
+<tr><td><strong>Automatic</strong></td><td>Try ricochet first when the conditions are met, then penetration. Stop if neither can run.</td></tr>
 </tbody>
 </table>
-<p><strong>Max Penetrations</strong>, <strong>Max Ricochets</strong> and <strong>Maximum Contacts Per Step</strong> cap the work for one projectile. If a penetration test fails, check the collider’s shape and exit thickness.</p>
+<p><strong>Max Penetrations</strong>, <strong>Max Ricochets</strong> and <strong>Maximum Contacts Per Step</strong> limit how much collision processing each projectile can perform. If a penetration test fails, check the collider’s shape and exit thickness.</p>
 </section>
 <section aria-labelledby="lifecycle">
 <h2 id="lifecycle">Projectile Lifecycle &amp; Remnants</h2>
-<p>Use <strong>Normal Bullet Visual</strong> for the model in flight and <strong>Deformed Bullet Visual</strong> for the optional stopped remnant. Enable <strong>Show Deformed Bullet On Impact</strong> to swap to it when the projectile stops. <strong>Embed Depth</strong> adjusts the final embed offset and <strong>Lifetime After Impact</strong> controls how long the stopped instance remains. Zero removes it on impact.</p>
-<p>Each contact can trigger its own effects and <code>Impacted</code> event. A projectile that keeps travelling after a penetration or ricochet retains its flight visual until it stops or expires.</p>
+<p>Use <strong>Normal Bullet Visual</strong> for the model in flight and <strong>Deformed Bullet Visual</strong> for the optional model left behind when the projectile stops. Enable <strong>Show Deformed Bullet On Impact</strong> to show that model when the projectile stops. <strong>Embed Depth</strong> sets how far the model sits inside the surface and <strong>Lifetime After Impact</strong> sets how long the projectile stays in the scene after it stops. Set it to zero to remove the projectile immediately on impact.</p>
+<p>Each contact can trigger its own effects and <code>Impacted</code> event. A projectile that keeps travelling after a penetration or ricochet keeps its normal flight model until it stops or expires.</p>
 </section>
 <section aria-labelledby="effects">
 <h2 id="effects">Impact Effects &amp; Audio</h2>
 <ul>
-<li><strong>Impact Effect Prefab</strong> spawns at the contact point and follows the hit object. Use it for dust, a mark or a composite effect. <strong>Impact Effect Lifetime</strong> caps the spawned effect lifetime.</li>
-<li><strong>Override Impact Effect</strong> on a surface rule selects a replacement effect for that surface. Enable it with an empty reference to suppress the default effect.</li>
-<li><strong>Spalling Effect Prefab</strong> adds a separate debris, dust or spark effect. <strong>Spalling Scale</strong> multiplies the prefab’s scale.</li>
+<li><strong>Impact Effect Prefab</strong> spawns at the hit point and follows the hit object. Use this for dust, a mark or a combined effect. <strong>Impact Effect Lifetime</strong> limits how long the effect remains in the scene.</li>
+<li><strong>Override Impact Effect</strong> on a surface rule selects a replacement effect for that surface. Enable the override and leave the prefab field empty to disable the default effect for that surface.</li>
+<li><strong>Spalling Effect Prefab</strong> adds a separate debris, dust or spark effect. <strong>Spalling Scale</strong> scales the effect relative to its original size.</li>
 <li><strong>Impact Sounds</strong> and <strong>Impact Volume</strong> control the default audio. A surface rule can replace or mute the clips and apply a volume multiplier.</li>
 <li>Under <strong>Impact</strong> on <code>DPT_FirearmProjectile</code>, assign an optional <strong>Impact Audio Source</strong> to use its mixer routing, pitch and spatial settings for playback at the hit point. Leave the field empty for default 3D playback. Choose the clips in <strong>Impact Sounds</strong> or in a <strong>Layer Rules</strong> entry.</li>
 </ul>
@@ -249,12 +249,12 @@ public sealed class ExampleDamageReceiver : MonoBehaviour, IDPT_FirearmDamageabl
         health = Mathf.Max(0f, health - damage);
     }
 }</code></pre>
-<p>To connect a health system in the Inspector, add <code>DPT_FirearmDamageRelay</code>. Use <strong>On Damage</strong> for a float callback, <strong>On Hit</strong> for a parameterless callback or its <code>Hit</code> C# event for the full hit data.</p>
+<p>To connect a health system in the Inspector, add <code>DPT_FirearmDamageRelay</code>. Use <strong>On Damage</strong> for a callback with the damage amount, <strong>On Hit</strong> for a callback with no parameters or its <code>Hit</code> C# event for all hit information.</p>
 
 <h3 id="detailed-hits">Read the contact collider and ammo profile</h3>
 <p>Implement <code>IDPT_FirearmDetailedDamageable</code> to receive <code>DPT_FirearmHitInfo</code> on direct projectile and hitscan contacts. It includes the collider, normal, ammunition profile, impact speed, penetration and ricochet counts and a shot ID with pellet index. The interface inherits <code>IDPT_FirearmDamageable</code>. Implement the original callback for other sources such as the blast radius. The existing relay also exposes <code>DetailedHit</code> and <code>LastHitInfo</code>.</p>
-<p><strong>Inspector and C# callbacks:</strong> The damage relay exposes <strong>On Detailed Hit</strong> for direct gameplay contacts, as well as <code>DetailedHit</code> in C#. The same detailed contact also invokes <strong>On Damage</strong> and <strong>On Hit</strong>. Put health updates on one callback path to avoid counting the same contact twice. Use <code>HasDetailedHitInfo</code> to tell whether <code>LastHitInfo</code> contains the detailed contact data.</p>
-<p>Use <code>IDPT_FirearmHitResponseProvider</code> to supply a contact policy before direct damage is applied. The default response preserves the projectile's settings. A response can reject damage or impose a penetration cap. Requests to penetrate or ricochet still require a matching surface rule and satisfy its limits. Leave the collider in place during the callback.</p>
+<p><strong>Inspector and C# callbacks:</strong> The damage relay exposes <strong>On Detailed Hit</strong> for direct gameplay contacts, as well as <code>DetailedHit</code> in C#. The same detailed contact also invokes <strong>On Damage</strong> and <strong>On Hit</strong>. Update health in only one of these callbacks so the same hit is not counted twice. Use <code>HasDetailedHitInfo</code> to check whether <code>LastHitInfo</code> contains the detailed hit data.</p>
+<p>Use <code>IDPT_FirearmHitResponseProvider</code> to supply a custom response to a hit before direct damage is applied. The default response leaves the projectile’s settings unchanged. A response can reject damage or impose a penetration cap. A request to penetrate or ricochet still needs a matching surface rule and must meet its limits. Leave the collider in place during the callback.</p>
 </section>
 <section aria-labelledby="shake">
 <h2 id="shake">Projectile Impact Shake</h2>
@@ -267,7 +267,7 @@ public sealed class ExampleDamageReceiver : MonoBehaviour, IDPT_FirearmDamageabl
 </thead>
 <tbody>
 <tr><td><code>Initialize</code></td><td>Set the owner and flight direction for a spawned projectile. The overload also accepts damage and velocity multipliers and flags for impact audio and effects. Standard firearm shots call it automatically.</td></tr>
-<tr><td><code>Impacted</code></td><td>Receive each contact point, including a penetration entry or ricochet.</td></tr>
+<tr><td><code>Impacted</code></td><td>Receive each hit point, including a penetration entry or ricochet.</td></tr>
 <tr><td><code>onImpact</code></td><td>UnityEvent fired when the projectile comes to rest on a surface.</td></tr>
 <tr><td><code>Velocity</code> / <code>HasImpacted</code></td><td>Read the current projectile state.</td></tr>
 </tbody>
@@ -275,7 +275,7 @@ public sealed class ExampleDamageReceiver : MonoBehaviour, IDPT_FirearmDamageabl
 </section>
 <section aria-labelledby="perf">
 <h2 id="perf">Performance</h2>
-<p>For high pellet counts, use the ammo profile’s visual and audio pellet limits. Shorten effect and remnant lifetimes where they no longer matter. Keep the projectile collision layers focused and set contact caps for surfaces that allow multiple hits per shot.</p>
+<p>For high pellet counts, use the ammo profile’s visual and audio pellet limits. Reduce the lifetime of impact effects and stopped projectiles if they do not need to stay visible. Include only the layers the projectile needs to hit and set contact limits for surfaces that allow multiple hits per shot.</p>
 </section>
 <section aria-labelledby="troubleshoot">
 <h2 id="troubleshoot">Troubleshooting</h2>
@@ -285,7 +285,7 @@ public sealed class ExampleDamageReceiver : MonoBehaviour, IDPT_FirearmDamageabl
 <tbody>
 <tr><td>A hit plays effects without changing health.</td><td>Check for a damage receiver on the collider or a parent. If using the damage relay, connect its event to your health script.</td></tr>
 <tr><td>The projectile passes through or misses a target.</td><td>Check the collider, collision layers, range and any matched surface rule.</td></tr>
-<tr><td>Penetration or ricochet never happens.</td><td>Check rule order, limits, contact speed and the angle or exit requirements of the chosen reaction.</td></tr>
+<tr><td>Penetration or ricochet never happens.</td><td>Check rule order, limits, speed at impact and the angle or exit requirements of the chosen reaction.</td></tr>
 <tr><td>Changing a projectile seems to affect several weapons.</td><td>Duplicate the projectile prefab if you want separate settings, then update the firearm or ammo profile reference.</td></tr>
 <tr><td>A shot stops before the configured range.</td><td>Look for a stopping surface. On Swept Projectile, check Fallback Lifetime, gravity and drag as well.</td></tr>
 </tbody>

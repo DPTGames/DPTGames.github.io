@@ -125,7 +125,7 @@ nav.site-nav{position:relative}
 <div class="hero">
 <h2>Run the range</h2>
 <p>Open <code>Firearms_DemoScene/Firearms_DemoScene.unity</code> and enter Play Mode. The scene starts with the SMLE Mk III. Switch to the double-barrel shotgun to try shell insertion and ammo replacement, or to the .455 Service Revolver to try the swing-out cylinder.</p>
-<p>The sample is a camera-only range. For a project with its own movement and input, see <a href="index.html#integration">Connect a Player Controller</a>.</p>
+<p>The demo only controls the camera. If your game has its own movement and input, see <a href="index.html#integration">Connect a Player Controller</a>.</p>
 </div>
 <nav aria-label="On this page" class="quicknav"><strong>On this page</strong>
 <a href="#controls">Controls</a>
@@ -142,7 +142,7 @@ nav.site-nav{position:relative}
 <tr><td><kbd>1</kbd>–<kbd>9</kbd></td><td>Select a corresponding weapon slot</td></tr>
 <tr><td>Mouse wheel</td><td>Cycle weapon slots when enabled. While aiming with a variable optic, step its zoom.</td></tr>
 <tr><td>Mouse move / right mouse</td><td>Look / aim down sights</td></tr>
-<tr><td>Left mouse</td><td>Fire or recapture cursor. With Charged Shots enabled, hold to charge and release to shoot.</td></tr>
+<tr><td>Left mouse</td><td>Fire or lock the cursor again. With Charged Shots enabled, hold to charge and release to shoot.</td></tr>
 <tr><td><kbd>R</kbd> / <kbd>B</kbd></td><td>Reload / request action cycle</td></tr>
 <tr><td><kbd>V</kbd> / <kbd>F</kbd></td><td>Toggle bayonet / tap to stab or hold, drag and release to swipe</td></tr>
 <tr><td><kbd>Esc</kbd> / <kbd>H</kbd></td><td>Release cursor / toggle controls overlay</td></tr>
@@ -152,7 +152,7 @@ nav.site-nav{position:relative}
 <tr><td><kbd>P</kbd></td><td>Deploy/retract support (when supported)</td></tr>
 <tr><td><kbd>C</kbd></td><td>Spin cylinder (when supported)</td></tr>
 <tr><td><kbd>T</kbd></td><td>Cycle reload ammunition profile</td></tr>
-<tr><td><kbd>L</kbd> / <kbd>K</kbd></td><td>Fire / reload the attached launcher when assigned</td></tr>
+<tr><td><kbd>L</kbd> / <kbd>K</kbd></td><td>Fire / reload the attached launcher if assigned</td></tr>
 <tr><td><kbd>Backspace</kbd></td><td>Reset demo targets</td></tr>
 </tbody></table>
 </section>
@@ -162,11 +162,11 @@ nav.site-nav{position:relative}
 <div class="gridcards">
 <div class="card">
 <h3>SMLE Mk III</h3>
-<p>Fire the rifle and watch the bolt and magazine display. <kbd>B</kbd> requests a cycle if the action is ready. Reload after firing several shots to see the charger or single-round top-off animation.</p>
+<p>Fire the rifle and watch the bolt move and the magazine display update. <kbd>B</kbd> cycles the action if it is ready. Fire a few shots, then reload to see how the charger or individual rounds are loaded.</p>
 </div>
 <div class="card">
 <h3>Double-barrel shotgun</h3>
-<p>With both barrels loaded, press <kbd>T</kbd> to select the other ammo type and <kbd>R</kbd> to swap shells. The supplied setup uses <strong>Replace Loaded Ammo On Reload</strong>. The reload needs shells of the selected type in reserve.</p>
+<p>With both barrels loaded, press <kbd>T</kbd> to select the other ammo type and <kbd>R</kbd> to swap shells. The supplied setup uses <strong>Replace Loaded Ammo On Reload</strong>. Make sure you have shells of the selected type in reserve.</p>
 </div>
 <div class="card">
 <h3>.455 Service Revolver</h3>
@@ -174,57 +174,57 @@ nav.site-nav{position:relative}
 </div>
 
 <div class="card"><h3>MG08/15</h3>
-<p>Watch the animated belt during firing and a drum change. Use <kbd>P</kbd> to compare deployed and standing recoil. On setups with the heat module, test steam and cooling.</p>
+<p>Watch the belt move as you fire and change the drum. Use <kbd>P</kbd> to compare recoil with the support deployed and retracted. If the weapon has the heat module, fire until it heats up and check the steam and cooling.</p>
 </div>
 <div class="card"><h3>39M Submachine Gun</h3>
-<p>Try a magazine change and cycle the enabled fire modes with <kbd>M</kbd>. Compare movement of the magazine housing and selector.</p>
+<p>Try a magazine change and cycle the enabled fire modes with <kbd>M</kbd>. Watch how the magazine housing and selector move.</p>
 </div>
 <div class="card"><h3>GP-35</h3>
-<p>Use a partially loaded magazine and then an empty one to compare the slide, ejection and reload presentation.</p>
+<p>Reload with a partially loaded magazine, then try again with an empty one. Watch how the slide, magazine ejection and reload animations differ.</p>
 </div></div>
-<p>Press <kbd>T</kbd> before reloading to see the distinction between <strong>Selected</strong> and the chamber readout. Selection controls the next load. Chamber state shows what is already in the weapon.</p>
+<p>Press <kbd>T</kbd> before reloading and compare <strong>Selected</strong> and the chamber readout. The selected ammo type is used on the next reload. The chamber readout shows the ammunition already in the weapon.</p>
 </section>
 <section aria-labelledby="setup">
 <h2 id="setup">Set Up Another Demo Weapon</h2>
 <ol>
-<li>Place the weapon in the scene. Add or reuse one <code>DPT_FirearmDemoInput</code> on a controller object that stays active while weapons switch.</li>
-<li>Assign <strong>View Camera</strong>. Keep the camera outside the weapon hierarchies. It can be a separate scene object. If the reference is empty, the demo looks for the Main Camera and then an enabled scene camera. Assign the intended camera explicitly in scenes with several cameras.</li>
-<li>For one weapon, assign <strong>Firearm</strong>. For switching, add scene weapon instances to <strong>Weapon Slots</strong> and give them display names. Keep their hierarchies separate so the controller can activate them independently.</li>
-<li>Set the zero-based <strong>Starting Weapon Index</strong>. Enable <strong>Mouse Wheel Weapon Switch</strong> if you want scrolling. <strong>Align Weapon Positions On Switch</strong> carries the previous aim-root position across a switch.</li>
+<li>Place the weapon in the scene. Add or reuse one <code>DPT_FirearmDemoInput</code> on a controller object that stays active when you switch weapons.</li>
+<li>Assign <strong>View Camera</strong>. Keep the camera outside the weapon hierarchies. It can be a separate scene object. If the reference is empty, the demo looks for the Main Camera and then an enabled scene camera. If your scene has several cameras, assign the one you want to use.</li>
+<li>If you only have one weapon, assign <strong>Firearm</strong>. To switch between weapons, add their scene instances to <strong>Weapon Slots</strong> and give them display names. Keep their hierarchies separate so the controller can activate them independently.</li>
+<li>Set the zero-based <strong>Starting Weapon Index</strong>. Enable <strong>Mouse Wheel Weapon Switch</strong> if you want scrolling. <strong>Align Weapon Positions On Switch</strong> keeps the previous weapon’s aim-root position when you switch.</li>
 <li>Link the <strong>Hud</strong> and optional <strong>Player Binding</strong> if you are rebuilding the scene. Keep the HUD outside the weapon hierarchies so it remains visible when switching.</li>
 </ol>
-<p>The same controller exposes <code>EquipWeapon(int index)</code>, <code>CycleWeapon(int direction)</code>, <code>CycleDemoAmmoType()</code> and <code>ResetTargets()</code> for demo UI or buttons.</p>
+<p>You can also call <code>EquipWeapon(int index)</code>, <code>CycleWeapon(int direction)</code>, <code>CycleDemoAmmoType()</code> and <code>ResetTargets()</code> from the demo UI or your own buttons.</p>
 
-<p>Set optional aim-root, muzzle and hip/ADS pose references per slot. Only use <strong>Override Camera Offsets</strong> or <strong>Override Forward Direction</strong> for weapons that need their own values. Weapon changes cancel pending firing and charge while preserving the weapon's ammunition state.</p>
+<p>Set optional aim-root, muzzle and hip/ADS pose references per slot. Only use <strong>Override Camera Offsets</strong> or <strong>Override Forward Direction</strong> for weapons that need their own values. Switching weapons cancels pending shots and any current charge, but keeps the ammunition state.</p>
 </section>
 <section aria-labelledby="inspector">
 <h2 id="inspector">Camera, Crosshair &amp; HUD</h2>
-<p>The demo binds <code>DPT_FirearmAim</code> to the active weapon. For each weapon, assign hip and ADS pose markers or set camera offsets. Captured hip or ADS markers saved in the weapon’s Aim component take precedence over the demo markers for those poses.</p>
+<p>The demo binds <code>DPT_FirearmAim</code> to the active weapon. For each weapon, assign hip and ADS pose markers or set camera offsets. If the weapon already has hip or ADS markers saved in its Aim component, those are used instead of the demo markers.</p>
 <table>
 <thead><tr><th scope="col">Setting</th><th scope="col">Use it for</th></tr>
 </thead>
 <tbody>
 <tr><td><strong>Aim Root / Muzzle Point / View Direction Reference</strong></td><td>Choose the rotating weapon root and the references used to establish its forward direction. Each slot can supply its own.</td></tr>
 <tr><td><strong>View Forward Mode</strong></td><td><strong>Root To Muzzle</strong> uses the line from the root to the muzzle. <strong>Reference Forward</strong> uses a reference’s local +Z. <strong>Root Forward</strong> uses the root’s +Z. Use <strong>Reverse View Direction</strong> for a reversed model.</td></tr>
-<tr><td><strong>Override Camera Offsets</strong></td><td>Give a slot custom hip and ADS offsets when it has no pose marker for that view.</td></tr>
+<tr><td><strong>Override Camera Offsets</strong></td><td>Set custom hip and ADS offsets for a weapon slot if it has no marker for that pose.</td></tr>
 <tr><td><strong>Mouse Sensitivity / Aim Sensitivity Multiplier</strong></td><td>Tune normal mouse look and the sensitivity while aiming.</td></tr>
 <tr><td><strong>Show Crosshair / Show Aim Debug Rays</strong></td><td>Toggle the demo crosshair or inspect the camera ray and muzzle direction in the Scene view.</td></tr>
-<tr><td><strong>Show Controls Overlay / Capture Cursor On Start</strong></td><td>Set the initial help and cursor states.</td></tr>
+<tr><td><strong>Show Controls Overlay / Capture Cursor On Start</strong></td><td>Choose whether to show controls and lock the cursor on startup.</td></tr>
 </tbody>
 </table>
 <p>Use <a href="index.html#aim">Aim Calibration</a> on a weapon to save hip and ADS poses in Prefab Mode. Use <a href="index.html#hud">HUD Feedback</a> for the hit marker, safety flash and ammunition readout.</p>
 
-<p>Use <strong>Reloading → Reload Pose</strong> and <strong>Reloading → Ammo Inspection</strong> for independent poses. Press <kbd>I</kbd> to request ammunition inspection on supported weapons. With a variable optic equipped, hold right mouse and scroll to step through its zoom settings.</p>
+<p>Use <strong>Reloading → Reload Pose</strong> and <strong>Reloading → Ammo Inspection</strong> to set separate poses. Press <kbd>I</kbd> to inspect ammunition on weapons that support it. With a variable optic equipped, hold the right mouse button and scroll to change zoom level.</p>
 </section>
 <section aria-labelledby="targets">
 <h2 id="targets">Moving Targets</h2>
-<p><code>DPT_FirearmMovingTarget</code> moves a target from its starting position and lets it react physically on the first hit. To add another target, give it a collider and Rigidbody, then set <strong>Move Speed</strong>, <strong>Move Distance</strong> and <strong>Impact Force</strong>. <strong>Release Constraints On Hit</strong> allows it to tumble.</p>
-<p>Assign <code>VFX_Impact_Sparks</code> to the target’s <strong>Hit Effect Prefab</strong> for a first-hit burst. <kbd>Backspace</kbd> restores the active targets in the same scene so they can react again.</p>
+<p><code>DPT_FirearmMovingTarget</code> moves a target from its starting position and allows physics to take over when it is first hit. To add another target, give it a collider and Rigidbody, then set <strong>Move Speed</strong>, <strong>Move Distance</strong> and <strong>Impact Force</strong>. <strong>Release Constraints On Hit</strong> allows it to tumble.</p>
+<p>Assign <code>VFX_Impact_Sparks</code> to the target’s <strong>Hit Effect Prefab</strong> to play an effect the first time the target is hit. <kbd>Backspace</kbd> resets the active targets in the scene so you can shoot them again.</p>
 </section>
 <section aria-labelledby="input">
 <h2 id="input">Input Compatibility</h2>
-<p>The demo assembly requires the <strong>Unity Input System</strong> package to compile. In <strong>Project Settings → Player → Active Input Handling</strong>, select the Input System or <strong>Both</strong> to use the Input System backend. With only the legacy Input Manager enabled, the demo reads legacy keyboard and mouse input, including <code>Mouse X</code> and <code>Mouse Y</code>. The Input System package is still an assembly dependency even if you use the legacy backend.</p>
-<div class="tip">For gameplay integration, route your own input to <code>DPT_FirearmPlayerBinding</code> or <code>DPT_Firearm</code>. Keep the demo input components on sample scenes.</div>
+<p>The demo assembly requires the <strong>Unity Input System</strong> package to compile. In <strong>Project Settings → Player → Active Input Handling</strong>, select the Input System or <strong>Both</strong> to use the new Input System. With only the legacy Input Manager enabled, the demo reads legacy keyboard and mouse input, including <code>Mouse X</code> and <code>Mouse Y</code>. The Input System package is still an assembly dependency even if you use the legacy Input Manager.</p>
+<div class="tip">For gameplay integration, route your own input to <code>DPT_FirearmPlayerBinding</code> or <code>DPT_Firearm</code>. The demo input components are intended for the sample scenes.</div>
 </section>
 <section aria-labelledby="limits">
 <h2 id="limits">Troubleshooting</h2>
