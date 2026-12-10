@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+
+<html lang="ko">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<meta content="DPT Games Functional Firearms의 Unity 투사체, 탄약 프로필, 충돌 및 피해 연동 문서." name="description"/>
+<title>투사체 및 충돌 | DPT Games Functional Firearms</title>
+<style>
+*, *::before, *::after { box-sizing: border-box; }
+        @page { size: A4; margin: 15mm 15mm; background-color: #0f172a; }
+        body {
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            color: #f8fafc;
+            background-color: #0f172a;
+            margin: 0; padding: 40px;
+            font-size: 11pt; line-height: 1.5;
+        }
+        h1, h2, h3, h4 { color: #38bdf8; margin-bottom: 10px; }
+        h1 { font-size: 26pt; border-bottom: 2px solid #1e293b; padding-bottom: 10px; margin-top: 0; color: #bae6fd; }
+        h2 { font-size: 16pt; background-color: #1e293b; padding: 8px 12px; border-left: 5px solid #38bdf8; page-break-after: avoid; margin-top: 25px; }
+        h3 { font-size: 13pt; page-break-after: avoid; color: #7dd3fc; margin-top: 20px; }
+        p { margin: 0 0 12px 0; }
+        table { width: 100%; border-collapse: collapse; margin: 15px 0; page-break-inside: auto; }
+        tr { page-break-inside: avoid; }
+        th, td { border: 1px solid #334155; padding: 10px; text-align: left; vertical-align: top; }
+        th { background-color: #1e293b; color: #7dd3fc; font-weight: bold; font-size: 10.5pt; }
+        td { background-color: #0f172a; }
+        td strong { color: #bae6fd; }
+        td code { font-size: 9.5pt; }
+        ul, ol { margin: 10px 0 15px 0; padding-left: 25px; }
+        li { margin-bottom: 6px; }
+        .subtitle { font-size: 14pt; color: #94a3b8; margin-bottom: 25px; font-style: italic; }
+        .note { background-color: #1e293b; border-left: 4px solid #10b981; padding: 12px; margin: 15px 0; page-break-inside: avoid; }
+        .warning { background-color: #1e293b; border-left: 4px solid #ef4444; padding: 12px; margin: 15px 0; page-break-inside: avoid; }
+        .perf { background-color: #0c1f12; border-left: 4px solid #4ade80; padding: 12px; margin: 15px 0; page-break-inside: avoid; }
+        .tip { background-color: #1a1a2e; border-left: 4px solid #a78bfa; padding: 12px; margin: 15px 0; page-break-inside: avoid; }
+        code, pre { font-family: 'Consolas', 'Courier New', monospace; background-color: #020617; color: #a5f3fc; border-radius: 4px; font-size: 10pt; }
+        code { padding: 2px 5px; }
+        pre { padding: 12px; margin: 10px 0; overflow-x: auto; line-height: 1.6; }
+        .badge {
+            display: inline-block;
+            background-color: #166534;
+            color: #4ade80;
+            font-size: 8.5pt;
+            font-weight: bold;
+            padding: 2px 8px;
+            border-radius: 3px;
+            letter-spacing: 0.05em;
+            vertical-align: middle;
+            margin-left: 6px;
+        }
+        .badge-blue { background-color: #1e3a5f; color: #7dd3fc; }
+        .badge-orange { background-color: #431407; color: #fb923c; }
+        .badge-purple { background-color: #2e1065; color: #c4b5fd; }
+        .state-arrow { color: #38bdf8; font-weight: bold; margin: 0 4px; }
+        .state-label {
+            display: inline-block;
+            background-color: #1e293b;
+            border: 1px solid #334155;
+            color: #bae6fd;
+            font-family: 'Consolas', monospace;
+            font-size: 9.5pt;
+            padding: 2px 8px;
+            border-radius: 3px;
+        }
+        .divider { border: none; border-top: 1px solid #1e293b; margin: 30px 0; }
+         .note a {
+        color: #38bdf8;
+        text-decoration: none; 
+        transition: color 0.2s ease-in-out;
+    }
+
+    .note a:hover {
+        color: #7dd3fc;
+        text-decoration: underline; 
+    }
+    
+        html { scroll-behavior: smooth; }
+        body { max-width: 1180px; margin: 0 auto; }
+        a { color: #38bdf8; }
+        .site-nav { display:flex; gap:14px; flex-wrap:wrap; align-items:center; background:#1e293b; padding:12px 15px; border-bottom:2px solid #38bdf8; margin-bottom:20px; border-radius:5px; justify-content:flex-start; }
+        .site-nav a { color:#e2e8f0; text-decoration:none; padding:4px 3px; }
+        .site-nav a:hover, .site-nav a.active { color:#7dd3fc; text-decoration:underline; }
+        .site-nav .brand { color:#38bdf8; margin-right:0; }
+        .quicknav { background:#1e293b; padding:15px; border-radius:6px; margin-bottom:30px; border:1px solid #334155; line-height:2.25; }
+        .quicknav strong { color:#38bdf8; display:block; margin-bottom:5px; }
+        .quicknav a { color:#a5f3fc; text-decoration:none; margin-right:16px; white-space:nowrap; }
+        .quicknav a:hover { text-decoration:underline; }
+        .small { color:#94a3b8; font-size:9.5pt; }
+        .panel { background:#1e293b; border:1px solid #334155; border-radius:5px; padding:15px; margin:14px 0; }
+        kbd { border:1px solid #475569; padding:2px 6px; border-radius:4px; background:#1e293b; font-family:Consolas, monospace; }
+        .footer { border-top:1px solid #334155; margin-top:35px; padding-top:15px; color:#94a3b8; font-size:9.5pt; }
+        @media (max-width:720px) { body { padding:20px 14px; font-size:10pt; } h1 { font-size:21pt; } table { font-size:9pt; } td, th { padding:7px; } .quicknav a { display:inline-block; } pre { white-space:pre-wrap; overflow-wrap:anywhere; } }
+        @media print { body { padding:0; max-width:none; } .site-nav { display:none; } .quicknav { display:none; } a { text-decoration:none; } }
+
+.hero{background:linear-gradient(120deg,#12304b,#142135);border:1px solid #285278;border-radius:8px;padding:22px 24px;margin:16px 0 23px;}
+.hero h2{margin:0 0 8px;background:none;border:0;padding:0;color:#bae6fd;font-size:18pt;}
+.hero p{margin:0 0 8px;color:#dbeafe;}
+.gridcards{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin:16px 0 24px;}
+.gridcards .card{background:#18263b;border:1px solid #334155;border-radius:6px;padding:16px;}
+.gridcards .card h3{margin:0 0 7px;font-size:12pt;}
+.gridcards .card p{font-size:10.5pt;margin:0;color:#cbd5e1;}
+.gridcards .card a{text-decoration:none;}
+.kicker{color:#7dd3fc;font-size:9pt;letter-spacing:.1em;text-transform:uppercase;font-weight:700;}
+.lede{color:#cbd5e1;font-size:12pt;}
+code{overflow-wrap:anywhere;}
+nav.site-nav{position:relative}
+@media print{.hero{background:#1e293b !important}.gridcards{grid-template-columns:1fr 1fr;}}
+    .site-nav a:focus-visible, .quicknav a:focus-visible { outline: 2px solid #7dd3fc; outline-offset: 3px; }
+    td, th { overflow-wrap: anywhere; }
+  </style>
+</head>
+<body>
+<nav aria-label="문서" class="site-nav">
+<a class="brand" href="https://dptgames.github.io/">DPT Games</a>
+<a href="index.html">무기 시스템</a>
+<a href="demo_input.html">사격장 데모</a>
+<a aria-current="page" class="active" href="projectiles.html">투사체</a>
+<a href="../projectiles.html" lang="en" hreflang="en">English</a>
+<a href="../ja/projectiles.html" lang="ja" hreflang="ja">日本語</a>
+</nav>
+<main>
+
+<h1 id="top">투사체 및 충돌</h1>
+<p class="subtitle">발사 모드, 탄약 프로필의 재정의, 표면 반응 및 피해</p>
+<div class="hero">
+<h2>발사 설정</h2>
+<p>장전된 탄약에 따라 발사할 투사체가 결정됩니다. 투사체 프리팹은 사거리, 비행, 피해 및 충돌 효과를 제어합니다. 여러 탄약 유형에 하나의 프리팹을 공유하거나 탄약 프로필별로 다른 프리팹을 지정할 수 있습니다.</p>
+</div>
+<nav aria-label="이 페이지의 내용" class="quicknav"><strong>이 페이지의 내용</strong>
+<a href="#setup">빠른 설정</a>
+<a href="#modes">발사 모드</a>
+<a href="#inspector">투사체 설정</a>
+<a href="#ammo-profiles">탄약 프로필</a><a href="#explosive-ammo">폭발 탄약</a>
+<a href="#surfaces">표면 규칙</a>
+<a href="#lifecycle">수명 주기</a>
+<a href="#effects">효과 및 오디오</a>
+<a href="#damage">피해</a>
+<a href="#shake">충돌 흔들림</a>
+<a href="#api">스크립팅 API</a>
+<a href="#perf">성능</a>
+<a href="#troubleshoot">문제 해결</a>
+</nav>
+<section aria-labelledby="setup">
+<h2 id="setup">빠른 설정</h2>
+<ol>
+<li><code>303_Bullet</code>이나 <code>Buckshot</code> 같은 제공 투사체를 복제하거나, 루트에 Rigidbody가 있는 새 프리팹에 <code>DPT_FirearmProjectile</code>을 추가합니다.</li>
+<li><strong>Shot Type</strong>을 <strong>Hitscan</strong> 또는 <strong>Swept Projectile</strong>로 설정합니다. 대상 레이어 및 최대 사거리를 확인합니다.</li>
+<li>무기의 <strong>Projectile Prefab</strong>에 프리팹을 지정합니다. 특정 탄약에 다른 투사체를 쓰려면 해당 탄약 프로필의 Projectile Prefab에 지정합니다.</li>
+<li>사격장에서 시험합니다. 피해를 받아야 하는 표적의 경우 피격 오브젝트 또는 그 부모에 호환되는 <a href="#damage">피해 수신기</a>를 추가합니다.</li>
+</ol>
+<div class="note">기본 투사체와 탄약 프로필로 지정한 재정의를 확인하려면 <strong>Ammunition → Projectiles &amp; Impacts</strong>를 엽니다. 발사 유형은 탄약 프로필이 아니라 투사체 프리팹에 설정됩니다. 프로필별 독립 설정이 필요하면 프리팹을 복제하세요. 같은 탭의 <strong>Compare Projectiles</strong>를 사용하면 설정을 나란히 비교할 수 있습니다.</div>
+</section>
+<section aria-labelledby="modes">
+<h2 id="modes">히트스캔 및 스윕 투사체</h2>
+<table>
+<thead><tr><th scope="col">모드</th><th scope="col">화면에 보이는 모습</th><th scope="col">명중 감지 방식</th></tr>
+</thead>
+<tbody>
+<tr><td><strong>Hitscan</strong></td><td>맞는 지점이 즉시 결정되며 선택적으로 충돌 효과가 재생됩니다. 투사체가 멈추면 그 표면에 잔해 모델을 남길 수 있습니다.</td><td>무기가 발사 광선의 첫 충돌을 검사합니다. 접촉 시 투사체 인스턴스를 생성해 피해, 효과, 후속 표면 반응을 처리합니다.</td></tr>
+<tr><td><strong>Swept Projectile</strong></td><td>비행하는 탄을 화면에서 볼 수 있으며 중력과 항력을 적용할 수 있습니다.</td><td>각 물리 스텝에서 탄이 이동한 거리를 스윕 검사합니다. 충돌은 해당 경로를 따라 처리됩니다.</td></tr>
+</tbody>
+</table>
+<p>발사는 총구에서 시작됩니다. 탄 퍼짐은 장전된 탄약 프로필의 값을 사용하며, 프로필이 없으면 무기의 기본값을 사용합니다. 조준점 수렴이 켜져 있으면 퍼짐을 적용하기 전에 총구에서 카메라의 조준 대상을 향하도록 기본 발사 방향을 잡습니다.</p>
+
+<p>무기별 정확도 변경에는 <a href="index.html#runtime-modifiers"><code>AccuracySpreadMultiplier</code></a>를 사용합니다. 충전 발사는 두 발사 모드 모두 입력을 놓을 때 피해를 조정합니다. <a href="#explosive-ammo">타이머 신관</a>은 스윕 비행을 사용합니다.</p>
+</section>
+<section aria-labelledby="inspector">
+<h2 id="inspector">투사체 설정</h2>
+<table>
+<thead><tr><th scope="col">필드</th><th scope="col">제어 항목</th></tr>
+</thead>
+<tbody>
+<tr><td><strong>Damage</strong></td><td>투사체 한 개의 기본 피해입니다. 장전된 프로필의 배율과 충돌 시 속도에 따라 실제 피해가 달라질 수 있습니다.</td></tr>
+<tr><td><strong>Muzzle Velocity</strong></td><td>스윕 비행의 초기 속도이며 표면 규칙에도 초기 속도로 사용됩니다. 탄약 프로필을 통해 배율을 적용할 수 있습니다.</td></tr>
+<tr><td><strong>Maximum Range</strong></td><td>Unity 미터 단위의 최대 이동 거리입니다. 관통이나 도탄 전에 이동한 거리도 이 한도에 포함됩니다.</td></tr>
+<tr><td><strong>Collision Layers</strong></td><td>명중할 수 있는 레이어입니다. 트리거 Collider는 무시됩니다.</td></tr>
+<tr><td><strong>Use Gravity / Gravity Multiplier / Linear Drag</strong></td><td>중력은 경로를 굽히고 항력은 투사체를 감속합니다. 히트스캔은 직선 광선 구간을 따라 처리됩니다.</td></tr>
+<tr><td><strong>Fallback Lifetime</strong></td><td>스윕 투사체가 비행할 수 있는 최대 시간입니다.</td></tr>
+<tr><td><strong>Physics Impact Impulse</strong></td><td>접촉 시 비운동학적(non-kinematic) Rigidbody에 선택적으로 힘을 가합니다. 충격량은 속도 유지율에 따라 조정됩니다.</td></tr>
+</tbody>
+</table>
+<p>스크립트가 투사체의 이동을 제어하고 Rigidbody를 운동학적(kinematic)으로 설정합니다. Scene 뷰에서 미리 보려면 무기의 <a href="index.html#aim">사거리, 궤적 또는 피해 기즈모</a>를 켭니다. 안내선은 경로를 가로막는 오브젝트를 반영하지 않습니다.</p>
+</section>
+<section aria-labelledby="ammo-profiles">
+<h2 id="ammo-profiles">탄약 프로필 설정</h2>
+<p><strong>Create &gt; DPT Games &gt; Firearms &gt; Ammunition Type</strong>으로 프로필을 만들거나 <a href="index.html#ammunition">Create Ammunition Profile</a>을 사용해 무기의 설정을 복사합니다.</p>
+<table>
+<thead><tr><th scope="col">프로필 필드</th><th scope="col">제어 항목</th></tr>
+</thead>
+<tbody>
+<tr><td><strong>Display Name</strong></td><td>HUD에 표시되는 이름입니다. 비워 두면 에셋 이름을 사용합니다.</td></tr>
+<tr><td><strong>Projectile Prefab</strong></td><td>선택적 재정의입니다. 비워 두면 무기의 투사체를 사용합니다.</td></tr>
+<tr><td><strong>Projectile Count / Spread Degrees</strong></td><td>탄 한 발에서 나오는 가상 투사체 수와 확산 원뿔의 반각입니다.</td></tr>
+<tr><td><strong>Damage Multiplier / Velocity Multiplier</strong></td><td>명중당 투사체의 피해와 초기 속도에 배율을 적용합니다.</td></tr>
+<tr><td><strong>Live Round Prefab / Spent Casing Prefab / Loading Visual Prefab</strong></td><td>탄 배출이나 개별 삽입에 사용할 선택적 시각 요소입니다.</td></tr>
+<tr><td><strong>Shot Sounds</strong></td><td>무기 자체의 발사 클립보다 우선하는 선택적 오디오 클립입니다.</td></tr>
+<tr><td><strong>Max Visual Impact Pellets / Max Audible Impact Pellets</strong></td><td>투사체 충돌 효과를 생성하거나 충돌음을 재생할 수 있는 산탄의 개수입니다. 값이 0이면 해당 범주에서 모든 산탄이 허용됩니다.</td></tr>
+</tbody>
+</table>
+<p>예비탄은 카트리지 또는 셸 단위로 계산됩니다. 한 발 장전하면 그 탄이 발사하는 산탄 개수와 관계없이 예비탄 한 발을 사용합니다.</p>
+</section>
+<section aria-labelledby="explosive-ammo"><h2 id="explosive-ammo">폭발 탄약</h2>
+<p><strong>DPT Games → Firearms → Explosion</strong> 에셋을 만들고 탄약 프로필의 <strong>Explosive Ammo → Explosion</strong>에 지정합니다. <strong>On Impact</strong>는 두 투사체 시뮬레이션 모드에서 접촉 시 폭발합니다. <strong>Timed Fuse</strong>는 스윕 투사체를 사용하며, 투사체가 멈춰도 타이머는 계속 작동합니다. Explosion 에셋에 폭발 반경, 피해, 적용 레이어와 선택적 엄폐 레이어를 지정합니다. 효과, 소리 및 화면 흔들림은 선택 사항입니다. Play Mode에서 이 프로필의 탄을 장전해 거리별 피해 감소와 엄폐 동작을 확인하세요. 각 수신기가 폭발 한 번당 한 번만 피해를 받는지 확인합니다.</p>
+<p><code>Detonated</code>와 <code>onDetonate</code>는 게임플레이 효과에 사용할 폭발 위치를 제공합니다. 엄폐 마스크는 선택 사항입니다. 영향을 받는 피해 수신기는 폭발마다 한 번만 처리됩니다.</p>
+</section>
+<section aria-labelledby="surfaces">
+<h2 id="surfaces">표면 규칙</h2>
+<p>투사체 프리팹의 <code>DPT_FirearmProjectile</code> 컴포넌트에서 <strong>Surface Interaction</strong>을 엽니다. <strong>Layer Rules</strong>는 위에서 아래로 검사됩니다. 특정 레이어 규칙을 일반 규칙보다 위에 둡니다. 규칙은 <strong>Any</strong>, <strong>Horizontal Only</strong> 또는 <strong>Vertical Only</strong> 표면에 적용할 수 있습니다. <strong>Horizontal Dot Threshold</strong>로 충돌 법선을 검사합니다. 어떤 규칙과도 일치하지 않는 충돌에는 기본 Stop 반응을 사용합니다.</p>
+<table>
+<thead><tr><th scope="col">반응</th><th scope="col">동작</th></tr>
+</thead>
+<tbody>
+<tr><td><strong>Stop</strong></td><td>충돌 지점에서 멈추고, 설정되어 있으면 최종 충돌 효과를 표시합니다.</td></tr>
+<tr><td><strong>Penetrate</strong></td><td>투사체가 최소 속도를 충족하고 최대 두께 이내에서 출구를 찾으면 계속 이동합니다. 통과한 뒤 설정된 속도 유지율을 적용합니다.</td></tr>
+<tr><td><strong>Ricochet</strong></td><td>속도와 각도가 규칙의 조건을 충족하면 표면에서 반사됩니다. 각도는 표면 법선을 기준으로 측정하므로 값이 높을수록 더 얕은 각도로 접촉해야 합니다.</td></tr>
+<tr><td><strong>Automatic</strong></td><td>조건이 충족되면 먼저 도탄을 시도하고, 다음으로 관통을 시도합니다. 둘 다 불가능하면 멈춥니다.</td></tr>
+</tbody>
+</table>
+<p><strong>Max Penetrations</strong>, <strong>Max Ricochets</strong>, <strong>Maximum Contacts Per Step</strong>은 투사체별 충돌 처리량을 제한합니다. 관통 검사에 실패하면 Collider의 형태와 출구까지의 두께를 확인하세요.</p>
+</section>
+<section aria-labelledby="lifecycle">
+<h2 id="lifecycle">투사체 수명 주기 및 잔해</h2>
+<p>비행 중 모델은 <strong>Normal Bullet Visual</strong>, 투사체가 멈췄을 때 남길 선택적 모델은 <strong>Deformed Bullet Visual</strong>에 지정합니다. <strong>Show Deformed Bullet On Impact</strong>를 켜면 투사체가 멈출 때 이 모델이 표시됩니다. <strong>Embed Depth</strong>는 모델이 표면 안으로 들어가는 깊이를 정하고, <strong>Lifetime After Impact</strong>는 멈춘 투사체가 씬에 남는 시간을 정합니다. 이 값을 0으로 설정하면 충돌 즉시 투사체를 제거합니다.</p>
+<p>접촉마다 개별 효과와 <code>Impacted</code> 이벤트를 실행할 수 있습니다. 관통이나 도탄 후 계속 비행하는 투사체는 멈추거나 수명이 끝날 때까지 일반 비행 모델을 유지합니다.</p>
+</section>
+<section aria-labelledby="effects">
+<h2 id="effects">충돌 효과 및 오디오</h2>
+<ul>
+<li><strong>Impact Effect Prefab</strong>은 충돌 지점에 생성되어 피격 오브젝트를 따라갑니다. 먼지, 자국 또는 결합된 효과에 사용할 수 있습니다. <strong>Impact Effect Lifetime</strong>은 효과가 씬에 남는 시간을 제한합니다.</li>
+<li>표면 규칙의 <strong>Override Impact Effect</strong>는 해당 표면에 대신 적용할 효과를 선택합니다. 재정의를 활성화하고 프리팹 필드를 비우면 해당 표면에서 기본 효과가 꺼집니다.</li>
+<li><strong>Spalling Effect Prefab</strong>은 파편, 먼지 또는 불꽃 효과를 별도로 추가합니다. <strong>Spalling Scale</strong>은 원래 크기를 기준으로 효과의 크기를 조절합니다.</li>
+<li><strong>Impact Sounds</strong>와 <strong>Impact Volume</strong>은 기본 오디오를 제어합니다. 표면 규칙에 따라 오디오 클립을 교체하거나 음소거하고 볼륨 배율을 적용할 수 있습니다.</li>
+<li><code>DPT_FirearmProjectile</code>의 <strong>Impact</strong>에서 <strong>Impact Audio Source</strong>를 선택적으로 지정하면 충돌 지점에서 재생할 때 해당 소스의 믹서 라우팅, 피치 및 공간 설정을 사용합니다. 기본 3D 재생을 쓰려면 필드를 비워 둡니다. 재생할 클립은 <strong>Impact Sounds</strong> 또는 <strong>Layer Rules</strong> 항목에서 선택합니다.</li>
+</ul>
+<p>팩의 <code>VFX</code> 폴더에는 <code>VFX_Impact_Dust</code>와 <code>VFX_Impact_Sparks</code>가 포함되어 있습니다. 제공 투사체는 기본적으로 먼지 효과를 사용합니다. 사격장에서는 이동 표적에 첫 명중 시 불꽃을 사용합니다.</p>
+</section>
+<section aria-labelledby="damage">
+<h2 id="damage">피해 시스템 연동</h2>
+<p>피격 오브젝트 또는 부모에 <code>IDPT_FirearmDamageable</code>을 구현합니다. 투사체는 피해량, 월드 좌표상의 위치, 방향 및 소스 GameObject를 전달합니다. 피해는 프로필의 피해 배율과 초기 속도 대비 현재 속도에 따라 조정되며, 기본 배율을 초과하지 않습니다. 총검 명중도 같은 수신기 인터페이스를 사용합니다.</p>
+<pre><code>using DPT.Firearms.Runtime;
+using UnityEngine;
+
+public sealed class ExampleDamageReceiver : MonoBehaviour, IDPT_FirearmDamageable
+{
+    [SerializeField] private float health = 100f;
+
+    public void ReceiveFirearmHit(float damage, Vector3 point, Vector3 direction, GameObject source)
+    {
+        health = Mathf.Max(0f, health - damage);
+    }
+}</code></pre>
+<p>Inspector에서 체력 시스템을 연결하려면 <code>DPT_FirearmDamageRelay</code>를 추가합니다. 피해량을 전달하는 콜백은 <strong>On Damage</strong>, 인수가 없는 콜백은 <strong>On Hit</strong>, 모든 명중 정보가 필요한 경우 C# 이벤트 <code>Hit</code>를 사용합니다.</p>
+
+<h3 id="detailed-hits">접촉 Collider 및 탄약 프로필 읽기</h3>
+<p>투사체 및 히트스캔 직접 접촉 시 <code>DPT_FirearmHitInfo</code>를 받으려면 <code>IDPT_FirearmDetailedDamageable</code>을 구현합니다. 여기에는 Collider, 법선, 탄약 프로필, 충돌 속도, 관통 및 도탄 횟수, 산탄 인덱스가 포함된 발사 ID가 들어 있습니다. 이 인터페이스는 <code>IDPT_FirearmDamageable</code>을 상속합니다. 폭발 반경 등의 다른 피해원에는 기존 콜백을 구현합니다. 기존 릴레이는 <code>DetailedHit</code>와 <code>LastHitInfo</code>도 제공합니다.</p>
+<p><strong>Inspector 및 C# 콜백:</strong> 피해 릴레이는 직접 접촉 시 Inspector의 <strong>On Detailed Hit</strong>와 C#의 <code>DetailedHit</code>를 제공합니다. 같은 접촉에서 <strong>On Damage</strong>와 <strong>On Hit</strong>도 호출됩니다. 동일 명중을 중복 계산하지 않도록 이 콜백 중 하나에서만 체력을 갱신하세요. <code>LastHitInfo</code>에 상세 데이터가 있는지는 <code>HasDetailedHitInfo</code>로 확인합니다.</p>
+<p>직접 피해를 적용하기 전에 커스텀 충돌 반응을 지정하려면 <code>IDPT_FirearmHitResponseProvider</code>를 사용합니다. 기본 반응은 투사체 설정을 변경하지 않습니다. 사용자 반응은 피해를 거부하거나 관통 상한을 적용할 수 있습니다. 관통이나 도탄을 요청하더라도 일치하는 표면 규칙이 있어야 하며 그 한도도 충족해야 합니다. 콜백이 실행되는 동안 Collider를 제거하지 마세요.</p>
+</section>
+<section aria-labelledby="shake">
+<h2 id="shake">투사체 충돌 흔들림</h2>
+<p>투사체 프리팹의 <code>DPT_FirearmProjectile</code>에서 <strong>Impact Shake</strong>를 엽니다. <strong>Impact Shake Magnitude</strong>, <strong>Impact Shake Duration</strong>, <strong>Impact Shake Radius</strong>를 설정합니다. 강도가 0이면 충돌 흔들림이 꺼집니다. 이 효과를 받을 각 카메라에 <code>DPT_FirearmCameraShakeReceiver</code>를 추가합니다. 발사 시 흔들림은 무기의 <a href="index.html#recoil">Recoil &amp; Firing Shake</a>에서 설정합니다.</p>
+</section>
+<section aria-labelledby="api">
+<h2 id="api">스크립팅 API 및 이벤트</h2>
+<table>
+<thead><tr><th scope="col">멤버</th><th scope="col">용도</th></tr>
+</thead>
+<tbody>
+<tr><td><code>Initialize</code></td><td>생성된 투사체의 소유자와 비행 방향을 설정합니다. 오버로드는 피해와 속도 배율 및 충돌 오디오와 효과 플래그도 받습니다. 일반적인 무기 발사에서는 자동으로 호출합니다.</td></tr>
+<tr><td><code>Impacted</code></td><td>관통 진입점이나 도탄점을 포함하여 각 충돌 지점을 받습니다.</td></tr>
+<tr><td><code>onImpact</code></td><td>투사체가 표면에서 멈추었을 때 실행되는 UnityEvent입니다.</td></tr>
+<tr><td><code>Velocity</code> / <code>HasImpacted</code></td><td>현재 투사체 상태를 읽습니다.</td></tr>
+</tbody>
+</table>
+</section>
+<section aria-labelledby="perf">
+<h2 id="perf">성능</h2>
+<p>산탄이 많은 경우 탄약 프로필에서 시각 및 오디오 산탄 수를 제한합니다. 화면에 오래 남길 필요가 없다면 충돌 효과와 정지한 투사체의 수명을 줄입니다. 투사체가 반드시 맞혀야 하는 레이어만 포함하고, 한 발이 여러 번 충돌할 수 있는 표면에는 접촉 한도를 설정합니다.</p>
+</section>
+<section aria-labelledby="troubleshoot">
+<h2 id="troubleshoot">문제 해결</h2>
+<table>
+<thead><tr><th scope="col">증상</th><th scope="col">확인 사항</th></tr>
+</thead>
+<tbody>
+<tr><td>명중 효과가 재생되지만 체력이 변하지 않습니다.</td><td>Collider나 부모에 피해 수신기가 있는지 확인합니다. 피해 릴레이를 사용한다면 그 이벤트를 체력 스크립트에 연결합니다.</td></tr>
+<tr><td>투사체가 표적을 그대로 통과하거나 맞히지 못합니다.</td><td>Collider, 충돌 레이어, 사거리 및 일치한 표면 규칙을 확인합니다.</td></tr>
+<tr><td>관통이나 도탄이 발생하지 않습니다.</td><td>규칙 순서, 한도, 충돌 시 속도 및 선택한 반응의 각도·출구 조건을 확인합니다.</td></tr>
+<tr><td>투사체 하나를 변경했는데 여러 무기가 영향을 받습니다.</td><td>설정을 분리하려면 투사체 프리팹을 복제한 다음 해당 무기나 탄약 프로필의 참조를 변경합니다.</td></tr>
+<tr><td>설정된 사거리에 도달하기 전에 투사체가 멈춥니다.</td><td>투사체를 멈추는 표면이 있는지 확인합니다. Swept Projectile이라면 Fallback Lifetime, 중력, 항력도 확인하세요.</td></tr>
+</tbody>
+</table>
+</section>
+</main>
+<footer class="footer">
+<p>DPT Games · Functional Firearms · <a href="mailto:support.dptgames@gmail.com">지원 문의</a> · <a href="#top">맨 위로</a></p>
+</footer>
+</body>
+</html>
+

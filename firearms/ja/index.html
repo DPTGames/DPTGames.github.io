@@ -1,0 +1,672 @@
+<!DOCTYPE html>
+
+<html lang="ja">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<meta content="DPT Games Functional Firearms の銃器、弾薬、プロシージャルアクションとプレイヤー連携の設定ガイドです。" name="description"/>
+<title>DPT Games Functional Firearms System</title>
+<style>
+*, *::before, *::after { box-sizing: border-box; }
+        @page { size: A4; margin: 15mm 15mm; background-color: #0f172a; }
+        body {
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            color: #f8fafc;
+            background-color: #0f172a;
+            margin: 0; padding: 40px;
+            font-size: 11pt; line-height: 1.5;
+        }
+        h1, h2, h3, h4 { color: #38bdf8; margin-bottom: 10px; }
+        h1 { font-size: 26pt; border-bottom: 2px solid #1e293b; padding-bottom: 10px; margin-top: 0; color: #bae6fd; }
+        h2 { font-size: 16pt; background-color: #1e293b; padding: 8px 12px; border-left: 5px solid #38bdf8; page-break-after: avoid; margin-top: 25px; }
+        h3 { font-size: 13pt; page-break-after: avoid; color: #7dd3fc; margin-top: 20px; }
+        p { margin: 0 0 12px 0; }
+        table { width: 100%; border-collapse: collapse; margin: 15px 0; page-break-inside: auto; }
+        tr { page-break-inside: avoid; }
+        th, td { border: 1px solid #334155; padding: 10px; text-align: left; vertical-align: top; }
+        th { background-color: #1e293b; color: #7dd3fc; font-weight: bold; font-size: 10.5pt; }
+        td { background-color: #0f172a; }
+        td strong { color: #bae6fd; }
+        td code { font-size: 9.5pt; }
+        ul, ol { margin: 10px 0 15px 0; padding-left: 25px; }
+        li { margin-bottom: 6px; }
+        .subtitle { font-size: 14pt; color: #94a3b8; margin-bottom: 25px; font-style: italic; }
+        .note { background-color: #1e293b; border-left: 4px solid #10b981; padding: 12px; margin: 15px 0; page-break-inside: avoid; }
+        .warning { background-color: #1e293b; border-left: 4px solid #ef4444; padding: 12px; margin: 15px 0; page-break-inside: avoid; }
+        .perf { background-color: #0c1f12; border-left: 4px solid #4ade80; padding: 12px; margin: 15px 0; page-break-inside: avoid; }
+        .tip { background-color: #1a1a2e; border-left: 4px solid #a78bfa; padding: 12px; margin: 15px 0; page-break-inside: avoid; }
+        code, pre { font-family: 'Consolas', 'Courier New', monospace; background-color: #020617; color: #a5f3fc; border-radius: 4px; font-size: 10pt; }
+        code { padding: 2px 5px; }
+        pre { padding: 12px; margin: 10px 0; overflow-x: auto; line-height: 1.6; }
+        .badge {
+            display: inline-block;
+            background-color: #166534;
+            color: #4ade80;
+            font-size: 8.5pt;
+            font-weight: bold;
+            padding: 2px 8px;
+            border-radius: 3px;
+            letter-spacing: 0.05em;
+            vertical-align: middle;
+            margin-left: 6px;
+        }
+        .badge-blue { background-color: #1e3a5f; color: #7dd3fc; }
+        .badge-orange { background-color: #431407; color: #fb923c; }
+        .badge-purple { background-color: #2e1065; color: #c4b5fd; }
+        .state-arrow { color: #38bdf8; font-weight: bold; margin: 0 4px; }
+        .state-label {
+            display: inline-block;
+            background-color: #1e293b;
+            border: 1px solid #334155;
+            color: #bae6fd;
+            font-family: 'Consolas', monospace;
+            font-size: 9.5pt;
+            padding: 2px 8px;
+            border-radius: 3px;
+        }
+        .divider { border: none; border-top: 1px solid #1e293b; margin: 30px 0; }
+         .note a {
+        color: #38bdf8;
+        text-decoration: none; 
+        transition: color 0.2s ease-in-out;
+    }
+
+    .note a:hover {
+        color: #7dd3fc;
+        text-decoration: underline; 
+    }
+    
+        html { scroll-behavior: smooth; }
+        body { max-width: 1180px; margin: 0 auto; }
+        a { color: #38bdf8; }
+        .site-nav { display:flex; gap:14px; flex-wrap:wrap; align-items:center; background:#1e293b; padding:12px 15px; border-bottom:2px solid #38bdf8; margin-bottom:20px; border-radius:5px; justify-content:flex-start; }
+        .site-nav a { color:#e2e8f0; text-decoration:none; padding:4px 3px; }
+        .site-nav a:hover, .site-nav a.active { color:#7dd3fc; text-decoration:underline; }
+        .site-nav .brand { color:#38bdf8; margin-right:0; }
+        .quicknav { background:#1e293b; padding:15px; border-radius:6px; margin-bottom:30px; border:1px solid #334155; line-height:2.25; }
+        .quicknav strong { color:#38bdf8; display:block; margin-bottom:5px; }
+        .quicknav a { color:#a5f3fc; text-decoration:none; margin-right:16px; white-space:nowrap; }
+        .quicknav a:hover { text-decoration:underline; }
+        .small { color:#94a3b8; font-size:9.5pt; }
+        .panel { background:#1e293b; border:1px solid #334155; border-radius:5px; padding:15px; margin:14px 0; }
+        kbd { border:1px solid #475569; padding:2px 6px; border-radius:4px; background:#1e293b; font-family:Consolas, monospace; }
+        .footer { border-top:1px solid #334155; margin-top:35px; padding-top:15px; color:#94a3b8; font-size:9.5pt; }
+        @media (max-width:720px) { body { padding:20px 14px; font-size:10pt; } h1 { font-size:21pt; } table { font-size:9pt; } td, th { padding:7px; } .quicknav a { display:inline-block; } pre { white-space:pre-wrap; overflow-wrap:anywhere; } }
+        @media print { body { padding:0; max-width:none; } .site-nav { display:none; } .quicknav { display:none; } a { text-decoration:none; } }
+
+.hero{background:linear-gradient(120deg,#12304b,#142135);border:1px solid #285278;border-radius:8px;padding:22px 24px;margin:16px 0 23px;}
+.hero h2{margin:0 0 8px;background:none;border:0;padding:0;color:#bae6fd;font-size:18pt;}
+.hero p{margin:0 0 8px;color:#dbeafe;}
+.gridcards{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin:16px 0 24px;}
+.gridcards .card{background:#18263b;border:1px solid #334155;border-radius:6px;padding:16px;}
+.gridcards .card h3{margin:0 0 7px;font-size:12pt;}
+.gridcards .card p{font-size:10.5pt;margin:0;color:#cbd5e1;}
+.gridcards .card a{text-decoration:none;}
+.kicker{color:#7dd3fc;font-size:9pt;letter-spacing:.1em;text-transform:uppercase;font-weight:700;}
+.lede{color:#cbd5e1;font-size:12pt;}
+code{overflow-wrap:anywhere;}
+nav.site-nav{position:relative}
+@media print{.hero{background:#1e293b !important}.gridcards{grid-template-columns:1fr 1fr;}}
+    .site-nav a:focus-visible, .quicknav a:focus-visible { outline: 2px solid #7dd3fc; outline-offset: 3px; }
+    td, th { overflow-wrap: anywhere; }
+  
+.inspector-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 16px; }
+.inspector-grid figure { margin: 0; background: #111c2e; border: 1px solid #334155; border-radius: 9px; overflow: hidden; }
+.inspector-image { display: block; background: #383838; border-bottom: 1px solid #334155; }
+.inspector-image img { display: block; width: 100%; height: auto; }
+.inspector-grid figcaption { padding: 11px 14px; }
+.inspector-grid figcaption > a { font-weight: bold; }
+.inspector-grid figcaption > span { display: block; color: #cbd5e1; margin-top: 4px; }
+.inspector-grid a:focus-visible { outline: 2px solid #7dd3fc; outline-offset: -3px; }
+@media print { .inspector-grid { grid-template-columns: 1fr 1fr; } .inspector-grid figure { break-inside: avoid; } }
+</style>
+</head>
+<body>
+<nav aria-label="ドキュメント" class="site-nav">
+<a class="brand" href="https://dptgames.github.io/">DPT Games</a>
+<a aria-current="page" class="active" href="index.html">銃器システム</a>
+<a href="demo_input.html">射撃場デモ</a>
+<a href="projectiles.html">弾体</a>
+<a href="../index.html" lang="en">English</a>
+<a href="../ko/index.html" lang="ko">한국어</a>
+</nav>
+<main>
+
+<h1 id="top">DPT Games Functional Firearms System</h1>
+<p class="subtitle">Unity 6.3.27f2 以降 · Universal Render Pipeline（URP）</p>
+<div class="hero">
+<h2>銃器を設定する</h2>
+<p><code>DPT_Firearm</code> は発射、弾薬、リロード状態を管理します。オプションのコンポーネントでは、可動部品、装填アニメーション、照準、反動を設定できます。弾薬プロファイルを使うと、弾体を選択し、各発射時の挙動を指定できます。</p>
+<p>設定済みプレハブを試すには <a href="demo_input.html">射撃場デモ</a> を開きます。自作モデルを設定するには <a href="#quick">クイックスタート</a> を参照してください。</p>
+</div>
+<div class="gridcards">
+<div class="card"><h3><a href="demo_input.html">射撃場デモ</a></h3>
+<p>操作、銃器の切替、弾薬の変更、標的のリセット。</p>
+</div>
+<div class="card"><h3><a href="projectiles.html">弾体</a></h3>
+<p>射撃方式、表面ルール、爆発性弾薬、ダメージと着弾エフェクト。</p>
+</div>
+</div>
+<nav aria-label="このページの内容" class="quicknav"><strong>このページの内容</strong>
+<a href="#quick">クイックスタート</a><a href="#inspector">銃器のインスペクター</a>
+<a href="#configuration">プレハブのセットアップ</a>
+<a href="#ammunition">弾薬</a>
+<a href="#loading">リロード</a>
+<a href="#advanced">プロシージャルアクション</a>
+<a href="#controls-animation">セーフティとトリガー</a>
+<a href="#bayonet">銃剣</a>
+<a href="#aim">照準とギズモ</a>
+<a href="#recoil">反動と揺れ</a>
+<a href="#effects">オーディオと VFX</a>
+<a href="#integration">プレイヤーバインディングと HUD</a>
+<a href="#events">イベントと API</a>
+<a href="#architecture">アセンブリ</a>
+<a href="#diagnostics">診断</a>
+<a href="#troubleshoot">トラブルシューティング</a>
+<a href="#multi">複数薬室の設定</a></nav>
+<section aria-labelledby="quick"><h2 id="quick">クイックスタート</h2>
+<p>パッケージと共有のエディター依存パッケージ DPT Core をインポートして、URP が有効であることを確認します。射撃場デモをインポートする場合は、Unity Input System パッケージをインストールします。入力に反応しない場合は <a href="demo_input.html#input">入力の互換性</a>を参照してください。
+<code>Assets/DPTGames/Firearms/Firearms_DemoScene</code>内の <code>Firearms_DemoScene.unity</code> を開いてプレイモードに入ると、サンプルを試せます。</p>
+<ol>
+<li>設定済みプレハブを選ぶか、 <code>DPT_Firearm</code> をインポート済みモデルのルートに追加します。新規設定では、 <strong>Setup</strong> を開いて <strong>Auto Setup Firearm</strong>をクリックします。</li>
+<li>アクション方式、装填方式、射撃モードを確認するには、 <strong>Weapon Configuration</strong> を開きます。必要に応じて、 <strong>Optional Features</strong> からモジュールを追加できます。</li>
+<li>タブの <strong>Ammunition</strong>で弾体を割り当て、 <strong>Projectiles &amp; Impacts</strong>で銃口マーカーを確認します。ローカル +Z が射撃方向を向くようにします。銃口と薬莢排出位置の参照を個別に指定するには <strong>Chambers</strong> を使います。</li>
+<li>開始時の弾数と予備弾を設定します。 <strong>Reloading</strong> と <strong>Mechanism</strong> を確認し、選んだアクション方式と給弾方式に合っていることを確かめます。</li>
+<li>設定に移動するには <strong>Setup Diagnostics</strong> を開いて問題項目をクリックします。プレイモードでは、インスペクターの操作ボタンを使い、 <strong>Runtime State</strong> を開いて薬室、弾倉、予備弾を確認します。</li>
+</ol>
+</section>
+<section aria-labelledby="inspector"><h2 id="inspector">銃器のインスペクター</h2>
+<p>インスペクターは関連設定をタブにまとめています。上書きやフォールバックを表示するには、タブの下の <strong>Show Advanced Settings</strong> を使用します。</p>
+<div class="inspector-grid">
+<figure><a aria-label="Setup インスペクターの画像を原寸大で開く" class="inspector-image" href="../images/inspector-setup.webp"><img alt="Unity の銃器インスペクター。SMLE Mk III の自動セットアップと銃器設定。" decoding="async" height="570" loading="lazy" src="../images/inspector-setup.webp" width="716"/></a><figcaption><a href="#configuration">Setup</a><span>SMLE Mk III の自動セットアップと銃器設定。</span></figcaption></figure>
+<figure><a aria-label="Ammunition インスペクターの画像を原寸大で開く" class="inspector-image" href="../images/inspector-ammunition.webp"><img alt="Unity の銃器インスペクター。二連式ショットガンの弾薬プロファイルと弾体参照。" decoding="async" height="773" loading="lazy" src="../images/inspector-ammunition.webp" width="716"/></a><figcaption><a href="#ammunition">Ammunition</a><span>二連式ショットガンの弾薬プロファイルと弾体参照。</span></figcaption></figure>
+<figure><a aria-label="Reloading インスペクターの画像を原寸大で開く" class="inspector-image" href="../images/inspector-reloading.webp"><img alt="Unity の銃器インスペクター。MG08/15 のリロードとベルト給弾設定。" decoding="async" height="725" loading="lazy" src="../images/inspector-reloading.webp" width="716"/></a><figcaption><a href="#loading">Reloading</a><span>MG08/15 のリロードとベルト給弾設定。</span></figcaption></figure>
+<figure><a aria-label="Mechanism インスペクターの画像を原寸大で開く" class="inspector-image" href="../images/inspector-mechanism.webp"><img alt="Unity の銃器インスペクター。スイングアウト式リボルバーのプロシージャルアクション設定。" decoding="async" height="725" loading="lazy" src="../images/inspector-mechanism.webp" width="716"/></a><figcaption><a href="#advanced">Mechanism</a><span>スイングアウト式リボルバーのプロシージャルアクション設定。</span></figcaption></figure>
+<figure><a aria-label="Handling インスペクターの画像を原寸大で開く" class="inspector-image" href="../images/inspector-handling.webp"><img alt="Unity の銃器インスペクター。GP-35 の照準と ADS の設定。" decoding="async" height="761" loading="lazy" src="../images/inspector-handling.webp" width="716"/></a><figcaption><a href="#aim">Handling</a><span>GP-35 の照準と ADS の設定。</span></figcaption></figure>
+<figure><a aria-label="Audio &amp; FX インスペクターの画像を原寸大で開く" class="inspector-image" href="../images/inspector-audio-fx.webp"><img alt="Unity の銃器インスペクター。MG08/15 の銃口エフェクト、蒸気、過熱の設定。" decoding="async" height="735" loading="lazy" src="../images/inspector-audio-fx.webp" width="716"/></a><figcaption><a href="#effects">Audio &amp; FX</a><span>MG08/15 の銃口エフェクト、蒸気、過熱の設定。</span></figcaption></figure>
+</div></section>
+<section aria-labelledby="configuration"><h2 id="configuration">プレハブのセットアップと発射</h2>
+<table class="compact"><thead><tr><th scope="col">インスペクターのセクション</th><th scope="col">主な設定</th><th scope="col">備考</th></tr>
+</thead><tbody>
+<tr><td>Setup → Firing</td><td>Rounds Per Minute, Burst Size, Enable Charged Shots, Require Held Trigger Until Shot</td><td>標準の Fire Mode は Weapon Configuration で選びます。チャージ射撃は任意で、長押しして離す入力方式です。</td></tr>
+<tr><td>Ammunition</td><td>Magazine Capacity, Starting Magazine Rounds, Start Chambered, Starting Ammo Profile, Ammo Reserves</td><td>弾倉と薬室の弾薬は別々に管理されます。複数薬室の初期状態は薬室ごとに設定します。</td></tr>
+<tr><td>Reloading</td><td>Reload Type, Automatic Reload, Automatic Reload Delay, Reload Pose, Ammo Inspection</td><td>弾薬確認は通常のリロードとは独立しています。任意の弾倉モジュールとベルトモジュールもここに表示されます。</td></tr>
+<tr><td>Magazine Display</td><td>Magazine Round Visuals, Magazine Follower, Follower Empty Offset</td><td>外観のみの任意の弾倉状態です。主に弾倉給弾方式の銃器向けです。</td></tr>
+<tr><td>Procedural Action</td><td>Action Type と機構固有のアニメーション設定</td><td>設定は別のコンポーネントに保存されますが、このインスペクターから編集できます。</td></tr>
+<tr><td>Projectiles &amp; Impacts</td><td>Muzzle Point、Projectile Prefab、プレハブごとのシミュレーション方式</td><td>弾薬プロファイルで弾体やペレット数・拡散値を上書きできます。</td></tr>
+<tr><td>Casing Ejection</td><td>Spent Casing Prefab、Live Round Prefab、排莢の物理挙動、寿命と排出方向</td><td>弾薬プロファイルの空薬莢プレハブで銃器側のフォールバックを上書きできます。</td></tr>
+<tr><td>Audio &amp; FX → Audio</td><td>専用 AudioSource、マスターおよびカテゴリ別音量、ピッチ上書き、Detached Shot Audio</td><td>物理的な交換が個別のサウンドを使用する場合、リロード音と弾倉音は同時には使われません。</td></tr>
+<tr><td>Mechanism → Safety &amp; Fire Selector / Trigger Animation</td><td>セーフティのみ、統合セレクターまたは個別操作、姿勢キャプチャ、トリガーのオフセット</td><td>有効なモードと各セレクターの姿勢を設定します。</td></tr>
+<tr><td>Recoil &amp; Firing Shake</td><td>銃器・カメラの反動対象、展開時の倍率、発射時の揺れ</td><td>任意の <code>DPT_FirearmRecoil</code> モジュールが必要です。</td></tr>
+<tr><td>Events / Runtime State</td><td>UnityEvent、プレイモードでの弾薬選択と銃器状態</td><td>プレイ中はランタイム設定とテスト操作を利用できます。</td></tr>
+<tr><td>Mechanism → Mechanical Action</td><td>Moving Parts、タイミング、イベント、展開</td><td>オプションの可動部品モジュールです。各姿勢のプレビューと保存ができます。</td></tr>
+<tr><td>Handling → Aim &amp; ADS</td><td>カメラの較正と照準</td><td>銃器ごとのカメラ・ビュー設定です。</td></tr>
+<tr><td>Handling → Bayonet</td><td>任意の銃剣モデルと動作</td><td>突きと薙ぎ払いの演出と接触設定を調整できます。</td></tr>
+</tbody></table>
+<h3>インスペクターでの作業手順</h3>
+<p>メインのインスペクターは Setup、Ammunition、Reloading、Mechanism、Handling、Audio &amp; FX で構成されます。Weapon Configuration でアクション方式、給弾方式、標準射撃モードを設定します。Optional Features から関連するコンポーネントの追加や設定の表示ができます。Show Advanced Settings では上書きとフォールバックが表示されます。リンクで対象の設定へ移動し、シーンビューのプレビューで確認します。</p>
+<h3 id="auto-setup">新規モデルやインポート済みモデルの自動セットアップ</h3>
+<ol>
+<li>個別の銃器インスタンスを選ぶか、そのプレハブをプレハブモードで開きます。 <strong>Setup → Auto Setup Firearm</strong>を実行します。自動セットアップは名前の付いたコントロール、照準・銃口マーカー、可動部品、弾倉表示、インポート済みクリップを探します。不足している参照を補い、各可動部品向けの基本的なアニメーションを提案します。</li>
+<li>提案された <strong>Model Forward</strong>を確認します。既存の銃口マーカーが優先されます。不明なモデルに対して Auto Detect は、識別できる部品とモデルの形状から前方方向を推定します。 <strong>Estimate Missing Aim Poses</strong> が有効な場合、名前付きの照準器または照準線があれば ADS 姿勢の推定に使います。見つからなければ銃器本体を使います。生成された <code>Muzzle_Point_Review</code>, <code>ADS_Camera_Pose_Review</code> および <code>Hip_Camera_Pose_Review</code>を確認します。想定する軸を選び、 <strong>Rebuild Review Markers</strong> で推定したマーカーの位置を更新します。保存済みのマーカーはシーンビューで編集できます。</li>
+<li>提案されたアクション、給弾方式、射撃モード、発射レート、装弾数を確認します。 <strong>Auto Setup Options</strong>で <strong>Suggest Configuration</strong> を有効にしておくと、 <strong>Auto Setup Category</strong>を使用できます。ゲーム向けプリセットには 30 発のフルオートライフル、6 薬室のリボルバー、2 薬室の二連式銃器などがあります。ポンププリセットは Manual Cycling と個別装填を使います。これらの値はすべて変更できます。既存の弾倉設定と薬室構成は維持されます。</li>
+<li>対応リグには <strong>Review Imported Animation</strong> を使います。空のサウンドスロットに初期クリップを補うには <strong>Use Package Sound Defaults</strong> を使います。 <strong>What Changed and What to Review</strong> を読み、プレイモードで結果を確認します。</li>
+</ol>
+<p>モデルファミリーの認識精度を上げるには、プロジェクトウィンドウで <strong>Create → DPT Games → Firearms → Auto Setup Aliases</strong> を選び、エイリアスとカテゴリを追加します。 <strong>Source Folder</strong> で汎用的なエイリアスを特定のインポートフォルダーに限定できます。 <strong>Ammunition Capacity</strong> に正の値を指定すると、そのモデルの既定の装弾数を設定できます。モデルが認識されない場合は、カテゴリを手動で選択してください。</p>
+<h3 id="lod">プレハブの LOD グループを統合する</h3>
+<p>編集モードで <strong>Setup → Prefab Setup → Consolidate LOD Groups</strong>を開きます。固定レンダラーをルートの単一グループにまとめます。意図的に複数段階で共有されているレンダラーも含め、既存の LOD インデックスは変わりません。LOD が未割り当ての固定レンダラーは LOD0 だけに表示されます。有効な LOD Group と無効な LOD Group が混在する場合、それぞれを別に処理します。取り外し可能な部品と子階層の銃器は独自のグループを維持します。しきい値、フェード設定、弾薬と可動部品の表示を確認してください。</p>
+<p>Unity が対応する場合、削除オーバーライドはネストしたプレハブと FBX のリンクを維持します。削除が拒否された場合、 <strong>Unpack This Instance</strong> は対象のネストされたインスタンスだけに適用されます。キャンセルすると元のグループが復元されます。シーン内の対象で銃器ルートの Unpack が必要な場合は、銃器をプレハブモードで開いて再試行してください。保存前に LOD の切替を確認し、Undo と Redo で統合結果も確認します。</p>
+<h3>トリガーを離した場合と遅延アニメーション</h3>
+<p><strong>Require Held Trigger Until Shot</strong> は既定で無効です。セミオートでは短いクリックでも発射前アニメーションが完了し、発射できます。オートではトリガーを離すと新しい発射が始まりませんが、保留中の発射は完了できます。バーストでは残りの発射が継続できます。このオプションを有効にすると、トリガーを離した時点で保留中の発射が取り消されます。射撃の取り消し、リロード、銃器の無効化でも発射シーケンスは止まります。遅延アニメーションのある銃器を短くクリックして挙動を確認してください。</p>
+<h3 id="charged-shots">チャージ射撃</h3>
+<p>設定の <strong>Setup → Firing → Enable Charged Shots</strong>を有効にします。トリガーを長押しするとチャージし、離すと 1 回発射します。既定では最大チャージまで <strong>1 秒</strong> かかり、通常の <strong>2 倍のダメージ</strong>になります。ダメージはチャージ量に応じて連続的に変化し、装填済み弾薬と装着部品の補正と組み合わされます。Hitscan、Swept Projectile、爆発ダメージには、トリガーを離した時点のダメージ倍率が使われます。</p>
+<ul>
+<li><strong>Shot Charge Duration</strong> で最大チャージまでの時間を設定します。最大に達すると、トリガーを離すまで準備状態を維持します。</li>
+<li><strong>Minimum Shot Charge</strong> は 0〜1 の比率です。下回った状態で離すとチャージが取り消され、弾薬は消費しません。0 なら短押しで通常ダメージを与えます。</li>
+<li><strong>Full Charge Damage Multiplier</strong> は最大のダメージ倍率です。チャージ射撃をリリースする場合も通常の発射クールダウンと発射前アニメーションが適用されます。</li>
+</ul>
+<p>Play Mode Controls の <strong>Hold Trigger</strong> と <strong>Release Trigger</strong> でテストします。同梱 HUD には現在のパーセンテージが表示されます。セーフティ、リロード、アクションの作動、収納でチャージは取り消されます。</p>
+<h3 id="modular-parts">着脱部品と可変倍率照準器</h3>
+<ol>
+<li>設定の <strong>Setup → Optional Features → Modular Parts</strong> を開き、 <strong>Enable Modular Parts</strong>を有効にします。固有のスロット ID と、着脱対象モデルの外に専用の子ソケットを設けます。 <strong>Firearm Attachment</strong> を部品のルートに追加します。指定のスロットだけに取り付ける部品は <strong>Compatible Slot</strong> を設定します。装着済み部品はソケットの直下に置き、スロットの <strong>Part</strong> に割り当てます。</li>
+<li>プレイモードでは、 <strong>Attach</strong> と <strong>Detach</strong> を Modular Parts で使うか、銃器の <code>TryAttach</code> と <code>TryDetach</code> を呼び出します。取り付けると既存のシーンインスタンスがソケットにスナップします。取り外すと、その時点のワールド位置・回転を維持したインスタンスが返り、インベントリやコントローラー側で扱えます。</li>
+<li>必要に応じてダメージ、射程、拡散、弾体速度、発射音量、反動の倍率を設定します。部品から発射音を指定したり、マズルフラッシュを隠したりできます。各射撃はその時点の装着部品を参照し、弾体が飛行中に設定は変わりません。折りたたみ部品のピボットは <strong>Mechanical Action</strong> でアニメーションさせ、 <code>SetAlternateState</code> は折りたたみ状態で異なる補正を使うときに呼び出します。</li>
+<li>照準器部品の <strong>Zoom Steps</strong> には 1、2、4 のように昇順で指定します。 <strong>Control Field Of View</strong> を有効にすると、パースカメラのズームを Aim コントローラーで扱えます。デモでは照準しながらマウスホイールを使用します。独自のコントローラーで制御するには <code>TryStepScopeZoom</code> を呼び出すか、 <code>ScopeZoomMultiplier</code> を読み取ります。</li>
+</ol>
+<p>設定の <strong>Handling → Aim &amp; ADS</strong>内で <strong>Capture Hip Pose</strong> と <strong>Capture ADS Pose</strong> を使って独自のビューを較正します。 <strong>Align ADS to Muzzle Line</strong> は ADS マーカーを設定した較正点に向けます。Aim コンポーネントでカメラの位置と回転を制御する場合は <strong>Follow Weapon</strong> を、プレイヤーコントローラーで制御する場合は <strong>External Camera</strong> を指定します。</p>
+<h3 id="condition">状態と作動不良</h3>
+<p>設定の <strong>Condition &amp; Reliability</strong> は、 <strong>Setup → Optional Features</strong> から追加して、初期耐久度、汚れと発射ごとの変化を設定します。基本の作動不良発生率を設定し、摩耗、汚れ、熱に応じて高くできます。プレイモードでは <strong>Runtime State</strong> を確認します。射撃場では <kbd>B</kbd> で作動不良を解除します。ゲーム側の整備には <code>DPT_FirearmCondition.Clean()</code> と <code>Repair()</code> を使います。</p>
+</section>
+<section aria-labelledby="ammunition"><h2 id="ammunition">弾薬と弾薬プロファイル</h2>
+<p>設定の <strong>Ammunition → Use Ammo Types</strong> を有効にすると、 <code>DPT_FirearmAmmoType</code> の ScriptableObject アセットを使えます。各プロファイルは <strong>Create → DPT Games → Firearms → Ammunition Type</strong> で作成し、弾体プレハブを割り当てます。標準弾、代替弾、散弾、スラッグ弾などを表現できます。</p>
+<table class="compact"><thead><tr><th scope="col">項目</th><th scope="col">説明</th></tr>
+</thead><tbody>
+<tr><td><strong>Starting Ammo Profile</strong> （詳細表示では Default Ammo Type）</td><td>銃器の初期選択です。薬室の上書きがなければ、初期装填済みの弾薬にも適用されます。</td></tr>
+<tr><td><strong>Ammo Reserves</strong></td><td>弾薬プロファイルごとの予備弾数です。リロードで使う弾薬タイプをそれぞれ追加します。予備弾が必要なら、既定のタイプにも予備弾の項目を設けてください。</td></tr>
+<tr><td><strong>Starting Rounds</strong> （予備弾エレメント）</td><td>該当プロファイルの予備カートリッジまたはショットガンシェルの数です。散弾でも 1 シェルは 1 発であり、9 ペレットとは数えません。</td></tr>
+<tr><td><strong>Unlimited Reserve</strong></td><td>予備弾を減らさずリロードできます。</td></tr>
+<tr><td><strong>Chamber Starting/Preferred Ammo Type</strong></td><td>複数薬室で使う任意の上書きです。たとえば、ショットガンの銃身ごとに異なるプロファイルを指定できます。薬室で優先するリロードタイプがある場合、銃器で選んだタイプに優先することがあります。</td></tr>
+<tr><td><strong>Fallback Projectile Prefab</strong></td><td>現在選択している弾薬プロファイルに独自の弾体プレハブがない場合に使用します。</td></tr>
+</tbody></table>
+<div class="panel"><strong>例：SMLE Mk III</strong>
+<table class="compact"><tbody><tr><td>Use Ammo Types</td><td>有効</td></tr>
+<tr><td>Default Ammo Type</td><td>.303 標準プロファイル</td></tr>
+<tr><td>Ammo Reserves / Element 0</td><td>.303 標準プロファイル。例：予備 50 発</td></tr>
+<tr><td>Starting Magazine Rounds / Start Chambered</td><td>意図した初期状態と総弾数に合わせて設定します。</td></tr>
+<tr><td>Reload Type</td><td>Stripper Clips</td></tr>
+</tbody></table>
+</div>
+<h3>次回以降のリロードに使う弾薬の切替</h3>
+<p>プレイモードで <strong>Runtime State</strong> を開き、 <strong>Select Reload Ammo</strong> を選ぶか、 <strong>Next Reload Ammo Type</strong>を使います。選択は <em>次回以降の装填</em>に反映されます。 <strong>すでに装填された</strong> 弾倉や薬室内の弾薬は変更されません。薬室ごとの Preferred Reload Ammo Type が優先される場合があります。</p>
+<p>予備弾が残っている別の有効なタイプがないと、切替ボタンは無効になります。残弾のあるプロファイルが 1 つのみの場合、切り替えても選択は変わりません。直接選択欄では割り当て済みのプロファイルを予備弾がない状態でも選べますが、その後は予備弾を補充するか Unlimited Reserve を有効にしてください。</p>
+<div class="warning"><strong>プロファイルのトラブルシューティング:</strong> 標準カートリッジの設定が <strong>Projectile Count = 9</strong>の場合、1 発で弾体を 9 個発射します。通常の単弾 .303 弾薬なら 1 にします。2 以上のペレット数は、散弾など実際に複数弾体を使うシェル向けです。</div><p>飛行や着弾の設定は <a href="projectiles.html#ammo-profiles">弾薬プロファイルの設定</a> を、銃身やシリンダーの設定は <a href="#multi">複数薬室の設定</a> を参照してください。</p>
+</section>
+<section aria-labelledby="loading"><h2 id="loading">リロードと弾薬確認</h2>
+<table class="compact"><thead><tr><th scope="col">Reload Type</th><th scope="col">想定される動作</th></tr>
+</thead><tbody>
+<tr><td>Full Magazine</td><td>弾倉単位でリロードします。</td></tr>
+<tr><td>Individual Rounds</td><td>調整可能なタイミングでカートリッジを 1 発ずつ装填します。</td></tr>
+<tr><td>Stripper Clips</td><td>クリップから弾薬を移します。SMLE の Rounds Per Load は通常 5 です。単発の追加装填を任意で有効にすると、残り枠が少ない場合も補充できます。</td></tr>
+<tr><td>Single Chamber</td><td>直接アクセスできる薬室 1 つへ装填します。任意のプロシージャル中折れ機構と組み合わせることがあります。</td></tr>
+<tr><td>Multi Chamber</td><td>ショットガンの銃身やリボルバーのシリンダーなど、別々の薬室に装填します。 <code>DPT_FirearmMultiChamber</code>を使用します。</td></tr>
+</tbody></table>
+<p>アップグレードや装備でタイミングを調整する場合は、 <a href="#runtime-modifiers">ランタイムのステータス補正</a> と、リロードへの適用範囲に関する注意事項を参照してください。</p>
+<h3>リロード姿勢と弾薬確認</h3>
+<p>Reloading タブでは、リロード姿勢と弾薬確認姿勢を別々に設定します。 <strong>Reload Pose</strong> は通常のリロード中に銃器の位置と回転を変えます。 <strong>Ammo Inspection</strong> では弾薬を交換せずに独立した確認操作を行えます。どちらの姿勢も銃器ごとに <code>DPT_FirearmAim</code>で保存します。Aim コンポーネントがない場合は Add Reload Pose または Add Inspection Pose を使用してください。</p>
+<table class="compact"><thead><tr><th scope="col">Ammo Inspection Action</th><th scope="col">演出</th></tr>
+</thead><tbody><tr><td>Automatic</td><td>対応する装着弾倉の確認を優先し、次にプロシージャルアクションを試します。どちらも使えなければ姿勢だけを使用します。</td></tr>
+<tr><td>Pose Only</td><td>機構を動かさず、確認姿勢に移ってそのまま保持します。</td></tr>
+<tr><td>Open Action</td><td>対応している場合は既存のプロシージャル確認動作を使います。</td></tr>
+<tr><td>Check Magazine</td><td>装着弾倉を一時的に抜き差しします。代わりの弾倉は生成せず、弾数も変わりません。</td></tr>
+</tbody></table>
+<p><strong>Inspect When Fully Loaded</strong> は、満装填のときにリロードを押すと弾薬を確認できる設定です。 <strong>Fully Loaded Inspection Hold Duration</strong> の既定値は 2 秒です。専用の確認操作で姿勢を保持する時間も制御します。デモでは <kbd>I</kbd> から弾数にかかわらず確認できます。スクリプトからは <code>InspectAmmo()</code>を呼び出します。</p>
+<ol><li>確認アクションを選び、 <strong>Use Inspection Pose</strong>を有効にします。</li>
+<li>Inspection Position Offset と Inspection Rotation Offset を設定します。開始・復帰の時間とスムージングを調整してください。</li>
+<li>Preview Pose とシーンビューのハンドルでカメラに対する姿勢を確認します。プレハブを保存したりプレイモードに入ったりする前にプレビューを終了してください。</li>
+<li>Check Magazine では Inspection Magazine Offset、Rotation、Move Duration を調整します。装着弾倉は確認後に元の位置・回転へ戻ります。</li>
+<li>満装填の銃器で <kbd>I</kbd> とリロードの両方を使って確認します。通常のリロード姿勢が独立していることを確かめてください。</li>
+</ol>
+<div class="note"><strong>互換性:</strong> 既存設定では、明示的に有効にするまで確認姿勢は無効です。Animator のみの構成には、すべての銃器に共通する組み込みのプロシージャル確認アクションはありません。Open Action は既存のアクションコントローラーを使います。対象の銃器を異なる装填状態でテストしてください。同梱デモでは確認姿勢が自動で適用されますが、独自コントローラーの場合は自身で適用します。</div><h3>クリップ装填と単発装填の表示</h3>
+<p>SMLE のクリップリロードでは、 <strong>Loading Visual Root</strong>、任意の <strong>Loading Device</strong> および <strong>Loading Contents</strong>を割り当てます。プロシージャル Bolt Action 設定で、ガイドの移動、装填、単発弾の表示を制御します。 <strong>Allow Single Round Top Off With Clips</strong> を有効にすると、クリップ全体を装填する空きがないときに単発装填できます。専用の <strong>Single Round Loading Visual</strong> には既存のシーンオブジェクトまたは再利用可能なプレハブを使用できます。</p>
+<p>弾倉への装填と薬室への給弾は別々のアニメーションです。クリップの表示は弾倉へ弾薬を追加する動作を表し、 <strong>Animate Cartridge Feeding</strong> はボルトが閉じる動作に合わせて弾倉内の可視弾を薬室に移します。弾薬とフォロワーが適切に動くよう、Magazine Round Visuals を <strong>下から上</strong> の順に並べます。</p>
+<h3 id="launchers">単体ランチャーとアタッチメント式ランチャー</h3>
+<p>アタッチメント式ランチャーには独立した <code>DPT_Firearm</code> を使用し、弾薬、銃口、リロードを別々に設定します。アタッチメントにするには親側の銃器の子にランチャーを置き、 <strong>Setup → Attached Launcher</strong>で割り当てます。 <code>FireLauncher()</code> と <code>ReloadLauncher()</code> を親側の銃器または Player Binding から呼び出します。デモでは <kbd>L</kbd> と <kbd>K</kbd>を使います。双方のセーフティ状態をテストし、リロードがランチャー側の予備弾に反映されるか確認してください。</p>
+<h3 id="animator">Animator で制御するリロード</h3>
+<p>設定の <strong>Animator</strong> と <strong>Use Animator Triggers</strong> を <strong>Mechanism → Animator Integration</strong> で指定すると、 <code>Fire</code>, <code>DryFire</code>, <code>Reload</code> および <code>Cycle</code>を送信します。アニメーションイベントでリロードするには、対応モードで <strong>Reload Uses Animation Events</strong> を有効にします。子階層でクリップを再生する場合は、 <code>DPT_FirearmReloadAnimationRelay</code> を Animator と同じ階層に追加します。</p>
+<table>
+<thead><tr><th scope="col">アニメーションイベント</th><th scope="col">呼び出すタイミング</th></tr>
+</thead>
+<tbody>
+<tr><td><code>OpenReloadAction</code></td><td>リロードにこの段階があるとき、アクションを開く時点。</td></tr>
+<tr><td><code>InsertReloadRoundAnimationEvent</code></td><td>単発弾を装填するたびに呼び出します。</td></tr>
+<tr><td><code>BeginReloadChargerAnimationEvent</code>, <code>InsertReloadChargerAnimationEvent</code>, <code>EjectReloadCharger</code></td><td>対応するクリップの段階で呼び出します。</td></tr>
+<tr><td><code>CompleteReload</code> / <code>CancelReload</code></td><td>リロードを完了するか、中断されたアニメーションを終了します。</td></tr>
+</tbody>
+</table>
+<div class="tip"><strong>リロードを制御する方式は 1 つにします。</strong> プロシージャルアクションでリロードする場合は、 <strong>Reload Uses Animation Events</strong> を無効にします。Multi Chamber の場合は薬室バンクとプロシージャルアクションを直接設定します。</div>
+</section>
+<section aria-labelledby="advanced">
+<h2 id="advanced">プロシージャルアクション</h2>
+<p>必要に応じて <strong>Procedural Action</strong> を追加し、 <strong>Mechanism → Procedural Action</strong>で設定します。 <strong>Setup → Weapon Configuration</strong>のアクション方式と給弾方式に合った機構を選びます。</p>
+<table>
+<thead><tr><th scope="col">Action Type</th><th scope="col">対応する設定</th></tr>
+</thead>
+<tbody>
+<tr><td><strong>Bolt Action</strong></td><td><strong>Full Magazine</strong>, <strong>Individual Rounds</strong> または <strong>Stripper Clips</strong>.</td></tr>
+<tr><td><strong>Break Action</strong></td><td><strong>Single Chamber</strong>、または <strong>Multi Chamber</strong> で <strong>Action Kind</strong> を <strong>Double Barrel</strong>に設定します。</td></tr>
+<tr><td><strong>Revolver</strong></td><td><strong>Multi Chamber</strong> で <strong>Action Kind</strong> を <strong>Revolver</strong>に設定します。</td></tr>
+</tbody>
+</table>
+<h3 id="bolt">Bolt Action</h3>
+<ol>
+<li>可動部の <strong>Bolt Transform</strong> を閉じた姿勢で割り当てます。SMLE スタイルの発射サイクルでは <strong>Manual Action</strong> を有効にします。発射後にアクションを自動で作動させる場合は <strong>Auto Cycle After Shot</strong> を設定します。</li>
+<li>設定の <strong>Bolt Movement</strong>で、 <strong>Initial Slide</strong>, <strong>Open Angle</strong>, <strong>Extraction Slide</strong> および <strong>Closing Slide</strong>を調整します。すべてレストポーズを基準としたオフセットです。 <strong>Invert Bolt Travel Z</strong> と <strong>Invert Bolt Rotation Z</strong> では、インポート時の軸が逆向きだった場合に移動と回転を個別に反転できます。</li>
+<li>各段階の時間と <strong>Spent Case Ejection Point</strong>を設定します。ここで、排莢までに抽出段階でボルトがどこまで移動するかを指定します。</li>
+<li>カートリッジの表示を割り当てて、 <strong>Animate Cartridge Extraction</strong> または <strong>Animate Cartridge Feeding</strong> を使います。銃器内に装填済みの弾体と薬莢を配置し、弾倉内の表示用弾薬をリストに追加します。</li>
+</ol>
+<h4>クリップ装填と単発装填</h4>
+<p>無効状態の既存の <strong>Loading Visual Root</strong> を <strong>Loading Visuals</strong>の下に割り当てます。ボルトのプロシージャル処理でアニメーションさせるには <strong>Animate Reload</strong>を使用します。ガイドと装填の移動量、各段階の時間、装填間隔は <strong>Reload Animation</strong>で設定します。</p>
+<table>
+<thead><tr><th scope="col">Loading Visual Mode</th><th scope="col">階層</th></tr>
+</thead>
+<tbody>
+<tr><td><strong>Whole Object</strong></td><td>装填用モデルの階層全体をまとめて動かします。</td></tr>
+<tr><td><strong>Contents Only</strong></td><td>ルート配下に <strong>Loading Device</strong> と <strong>Loading Contents</strong> を割り当てます。さらに、 <strong>Loading Contents</strong>の子ごとに表示用の弾薬を 1 つ置きます。</td></tr>
+<tr><td><strong>Individual Rounds</strong></td><td>単体のカートリッジ表示を使用します。クリップ装填後の追加補充では、 <strong>Single Round Loading Visual</strong> または実包プレハブを使います。弾薬プロファイルから独自の装填表示を指定することもできます。</td></tr>
+</tbody>
+</table>
+<p>アニメーション対象に物理コンポーネントが含まれる場合は、 <strong>Disable Loading Physics</strong> を使います。 <strong>Reload Closing Speed Multiplier</strong> はリロード後の閉じる動作を調整します。 <strong>Reload Closing Sound Override</strong> でその段階専用のクリップと AudioSource を指定できます。</p>
+<h3 id="break-action">Break Action</h3>
+<p>設定の <strong>Hinge Pivot</strong> を割り当て、ローカル <strong>Hinge Axis</strong>、開く角度、所要時間を設定します。動く銃身と薬室マーカーをヒンジ側アセンブリの子に置きます。 <strong>Single Chamber</strong>の場合、装填を表示するには <strong>Loading Cartridge Visual</strong> と開始・終了姿勢を割り当てます。</p>
+<p>二連式の場合、各薬室の参照を <strong>Multi Chamber Ammunition</strong>で設定します。 <strong>Opening Lever</strong> は銃身が開く前にレバーを動かします。 <strong>Extractor Pivot</strong> は抽出中に動かせます。 <strong>Ejection Fraction</strong>, <strong>Post Ejection Load Delay</strong>, <strong>Per Cartridge Duration</strong> および <strong>Between Cartridges Delay</strong> でシェルの動作順序を制御します。 <strong>Eject Existing Case Objects</strong> は可視状態の薬莢または弾薬を切り離し、次の装填向けに非表示の薬室内モデルを作り直します。</p>
+<div class="tip">アクションを開いた状態で、各シェルの終了マーカーを確認します。装填済みのシェルと同じ姿勢に合わせ、シェルと同じ可動アセンブリの配下に置きます。</div>
+<h3 id="revolver">Revolver</h3>
+<p>設定の <strong>Swing Out</strong>, <strong>Top Break</strong> または <strong>Loading Gate</strong> を <strong>Revolver Action</strong>で選択します。開く動作には <strong>Action Pivot</strong> を、回転位置の割り出しには <strong>Cylinder Pivot</strong> を指定します。開く軸と回転軸はローカル座標で個別に調整します。 <strong>Reverse Indexing</strong> はアニメーションの方向を反転します。</p>
+<p>抽出の演出には <strong>Extractor Rod</strong> を使います。経路が薬室ごとに異なる場合は各スロットに装填マーカーを指定します。 <strong>Use Speedloader</strong> はシリンダーに実包がない状態の Swing Out または Top Break のリロードで使われます。Loading Gate のリロードではシリンダーを順に回して 1 発ずつ装填します。 <strong>Post Ejection Load Delay</strong> で、リロード中の排莢から次の動作までの待機時間を追加します。</p>
+<p>アクションが <strong>Swing Out</strong> の場合は、 <strong>Enable Cylinder Spin</strong> を有効にするとシリンダーが開いているときに手動で回転させられます。 <strong>Cylinder Spin Duration</strong> と <strong>Cylinder Spin Turns</strong> は <strong>Cylinder Rotation</strong>で設定します。 <a href="demo_input.html#controls">射撃場デモ</a> では、次のキーでシリンダーを回転させます： <kbd>C</kbd>.</p>
+<div class="note">銃器が起動すると、機構は現在の閉じた姿勢を保存します。 <strong>Capture Current Closed Pose</strong> はプレイモードでテストできます。キャプチャ前にアクションを閉じて整列させます。</div>
+<h3>二連式ショットガンの解除レバー</h3>
+<p>設定の <strong>Opening Lever → Release Lever</strong> にショットガンの解除レバーのピボットを割り当て、 <strong>Release Lever Axis</strong>, <strong>Release Lever Angle</strong>, <strong>Engage Duration</strong>, <strong>Return Delay</strong> および <strong>Return Duration</strong>を調整します。銃身が開く前にレバーがロックを解除し、その後ヒンジが動く間に元に戻ります。レバーの音は、ヒンジが開く音と別に指定できます。</p>
+<h3>二連式の順次リロード</h3>
+<p>設定の <strong>Reload Animation</strong>, <strong>Per Cartridge Duration</strong> はシェルが <strong>Loading Start Point</strong> から <strong>Loading End Point</strong>へ移動する時間を制御します。最初のシェルの装填が終わってから次の装填が始まります。 <strong>Between Cartridges Delay</strong> はシェルの装填と装填の間隔です。 <strong>Post Ejection Load Delay</strong> は空シェルを排出した後、新しいシェルが表示されるまでの待機時間です。</p>
+<p>各薬室の Loading End Point は固定の到達マーカーにします。動くシェル自体の上に到達点を置いた場合は、装填中に到達点が動かないよう、コントローラーが移動前のワールド姿勢を保存します。</p>
+<h3 id="mechanical">可動部品と展開</h3>
+<p>設定の <strong>Mechanism → Mechanical Action → Moving Parts</strong>で、プロシージャルに動かしたい可視 Transform の部品を追加します。各項目に、対象、イベントまたはトリガー、位置・回転・スケールのオフセット、タイミング、音の合図を指定します。あとから見つけられるように、各項目に名前を付けてください。</p>
+<table class="compact"><thead><tr><th scope="col">設定</th><th scope="col">用途</th></tr>
+</thead><tbody><tr><td>Movement Behaviour</td><td>Complete Cycle は往復のアニメーションを再生します。Separate Triggers は別々のイベントで各方向を動かします。</td></tr>
+<tr><td>Timing Mode</td><td>Automatic RPM は発射間隔に対する割合で時間を指定します。Manual は秒数を固定します。</td></tr>
+<tr><td>Shot Timing</td><td>Before、After、Split は、シミュレーション上の発射に対して可視アニメーションを再生するタイミングを指定します。</td></tr>
+<tr><td>Part Audio</td><td>往路と復路の個別クリップ、再生位置の割合、音量、AudioSource のルーティングです。</td></tr>
+<tr><td>Preview Pose</td><td>保存済みオフセットのライブプレビューです。位置、回転、スケールのハンドルを動かすとオフセットも更新されます。</td></tr>
+<tr><td>Edit &amp; Capture</td><td>シーンビューで一時的な姿勢を調整します。Capture Pose でオフセットを確定して元の Transform に戻し、Cancel Capture で変更を破棄します。</td></tr>
+</tbody></table>
+<p>スケールはレスト時のスケールに対する倍率です。回転をキャプチャすると最終的な向きだけが保存され、何回転したかは保存されません。部品を 1 回転以上させる場合は手動で値を入力します。プレビューできる姿勢は一度に 1 つです。</p>
+<p>オプションの展開設定には、展開時の銃器の姿勢、カメラ姿勢マーカー、表面検出、展開中の視点移動制限があります。デモでは <kbd>P</kbd>で展開状態を切り替えます。支持具の表示とカメラ位置をプレイモードで確認してください。</p>
+<h3>銃器イベントでインポート済みアニメーションを再生する</h3>
+<p>自動セットアップで <strong>Use Event Clips</strong> を選ぶと、対応する Animator または従来の Animation に認識可能なクリップがある場合に使用します。 <strong>Mechanism → Animator Integration</strong> と、生成された <strong>Imported Animation</strong> コンポーネントを確認します。手動設定の場合は、そのコンポーネントにソースと発射、空撃ち、リロードまたはアクション作動のクリップを割り当て、 <strong>Refresh Clip Bindings</strong>を押します。</p>
+<p>対応する Transform とスキンメッシュのブレンドシェイプのクリップは、イベント発生時に 1 回だけ再生されます。終了するとアニメーション対象の値は元に戻ります。このモジュールを使用中は、プレイモードで元のアニメーションプレイヤーが一時停止します。既存のイベント駆動コントローラーには <strong>Animator Triggers</strong> を使用し、クリップとプロシージャル動作を組み合わせる場合は対象を分けてください。銃器インスタンスでアイドル、再生、リロードの中断を確認します。</p>
+<p>発射起点で作られた初期アニメーションは、発射レートが高い場合に合わせて時間が短くなります。低速では短い固定時間を使います。既存の動作は元のタイミングを維持します。生成されたスライドやボルトと、発射前に動く部品があればそれもプレイモードで確認してください。</p>
+<h3 id="magazine">着脱式弾倉とベルトの表示</h3>
+<p>設定の <strong>Reloading → Detachable Magazine</strong>で弾倉モジュールを追加すると、弾数の更新に加えて弾倉交換をアニメーションさせられます。装着弾倉および任意の交換用プレハブと装着マーカーを割り当てます。交換用プレハブが未指定の場合は前の弾倉を複製します。設定したリロード時間は交換にかかる最短時間です。</p>
+<p>Magazine Ejection と Magazine Insertion では、弾倉の移動方法、タイミング、出現位置、整列方法、物理挙動を設定できます。交換弾倉は、捨てた弾倉との間に十分な空間ができるまで待ちます。任意の整列処理を使うと接近と挿入を分けられます。新しい銃器を設定するとき、自動セットアップは弾倉のサイズとモデルの向きから下側を起点とする挿入経路を推定します。既存設定では <strong>Insertion Start Offset</strong> か、割り当て済みの <strong>Insertion Spawn Point</strong> を確認します。上部給弾とドラムの表示は個別に調整してください。捨てた弾倉がシーンに残る時間は指定できます。0 にすると無期限に残ります。デモで経路に空きがあるか、弾倉が正しい表示階層にあるか確認します。</p>
+<p>オプションのベルト演出には <strong>Reloading → Belt Feed</strong> を使用します。装填済み・空のベルト経路、ロックカートリッジ参照の整列、排出ベルトの物理挙動、崩れるリンクの表示に対応します。両方のモジュールが同じドラムを管理する場合は、ドラムの表示設定が競合しないようにします。Belt Feed のリロード方式は Full Magazine です。Cartridge Transfer は Mechanism にある別の任意の表示モジュールです。</p>
+<div class="tip">すべての銃器にこれらのモジュールが必要なわけではありません。動作するプレハブを起点に、表示参照を 1 つずつ変更してください。設定を複製する前にリロードの完了、中断、切替をテストします。</div></section>
+<section aria-labelledby="multi"><h2 id="multi">複数薬室の設定</h2>
+<ol>
+<li>設定の <strong>Reload Type = Multi Chamber</strong> を <code>DPT_Firearm</code>で設定します。</li>
+<li>コンポーネント <code>DPT_FirearmMultiChamber</code>を追加します。 <strong>Action Kind</strong> を Double Barrel または Revolver にして、薬室数と開始時の弾薬を指定します。</li>
+<li>薬室ごとに <strong>Muzzle Point</strong>、任意の <strong>Ejection Point</strong>, <strong>Live Round Visual</strong>、任意の <strong>Spent Case Visual</strong> 、および任意の <strong>Loading Start Point</strong>/<strong>Loading End Point</strong>を割り当てます。</li>
+<li>弾薬プロファイルを使う場合は、薬室ごとに任意の <strong>Starting Ammo Type</strong> と <strong>Preferred Reload Ammo Type</strong> を割り当てます。</li>
+<li>共通の <strong>Procedural Action</strong> を、二連式では Break Action に、リボルバーでは Revolver に設定します。</li>
+<li>二連式では発射順序を設定し、必要に応じて <strong>Fire Both Barrels</strong>を有効にします。プロファイルが無効なら銃身ごとの弾体数の共通設定を使用します。有効なら、弾体数は装填済みのプロファイルから取得されます。</li>
+</ol>
+<h3>二連式の排莢</h3>
+<p>設定の <strong>Eject Existing Case Objects</strong> を有効にすると、左右のシーン上のシェルを実際に切り離して物理演算で排出できます。排出されたオブジェクトには重力と非キネマティックな Rigidbody が適用されます。交換した薬室表示は次回以降のリロード用に保持されるため、薬室表示のために弾薬プロファイルの汎用の空薬莢プレハブを生成する必要はありません。</p>
+<p>衝突による排莢音には、 <code>DPT_FirearmCasingImpactAudio</code>、薬莢側で有効な <code>AudioSource</code> 、および物理衝突が必要です。Impact Source が別オブジェクトを参照している場合は、薬莢自身の AudioSource を指定します。適切な最小衝突速度とレイヤーマスクを設定してください。</p>
+<div class="note"><strong>ショットガンの設定:</strong> 左右の薬室に別々のシーンオブジェクトと銃口マーカーを使用し、各薬室の Live Round Visual に対応するシェルオブジェクトを割り当てます。左右のシェルは 1 つずつ装填されます。後述する SMLE の弾頭・薬莢のネスト構成とは <em>異なる</em> 方式です。ショットガンの薬室ロジックを変える必要はありません。</div></section>
+<section aria-labelledby="chamber"><h2 id="chamber">薬室内の弾薬と空薬莢の表示</h2>
+<p>SMLE のように弾倉給弾するライフルでは、1 つの完全なカートリッジの子に弾頭と薬莢が含まれる場合があります。完全なカートリッジの中にある薬莢の子を割り当てられるので、薬莢メッシュを別に複製する必要はありません。</p>
+<pre><code>303_Round_Chambered
+├── SM_Bullet_01
+└── SM_BulletCase_01</code></pre>
+<table class="compact"><thead><tr><th scope="col">インスペクターの項目</th><th scope="col">SMLE での参照先</th></tr>
+</thead><tbody>
+<tr><td><strong>Chambered Round Visual</strong></td><td>親の <code>303_Round_Chambered</code></td></tr>
+<tr><td><strong>Chambered Casing Visual</strong></td><td>同じ完全なカートリッジ内にある子の <code>SM_BulletCase_01</code> を指定します。</td></tr>
+</tbody></table>
+<table class="compact"><thead><tr><th scope="col">薬室の状態</th><th scope="col">弾頭メッシュ</th><th scope="col">薬莢メッシュ</th></tr>
+</thead><tbody>
+<tr><td>未発射の弾薬</td><td>表示</td><td>表示</td></tr>
+<tr><td>発射後、抽出前</td><td>非表示</td><td>表示</td></tr>
+<tr><td>空薬莢の抽出中</td><td>非表示</td><td>抽出まで表示</td></tr>
+<tr><td>空の薬室</td><td>非表示</td><td>非表示</td></tr>
+<tr><td>新しい弾薬を装填済み / 満装填の確認</td><td>表示</td><td>表示</td></tr>
+</tbody></table>
+<p>完全なカートリッジの子に薬莢表示があることをコントローラーが検出し、発射後は弾頭レンダラーだけを非表示にします。空薬莢を抽出できるよう、親は有効なままです。カートリッジと空薬莢が別々の GameObject になっている既存構成も使えます。 <strong>注意:</strong> 両方の表示欄に同一の GameObject を指定しないでください。</p>
+<p>射撃による可動部品で対応の自動アクションを作動させるには、 <strong>Synchronise Chamber Visuals</strong> を、発射後に動くスライドまたはボルトの <strong>Mechanism → Mechanical Action → Moving Parts</strong>で有効にします。排莢と薬室表示の切替をスライドやボルトの動きに合わせて割合で指定します。表示コントローラーを組み合わせる前に、Cartridge Transfer と薬室の管理元を確認してください。</p>
+</section>
+<section aria-labelledby="controls-animation"><h2 id="controls-animation">セーフティとトリガーのアニメーション</h2>
+<h3>セーフティと射撃セレクター</h3>
+<ol>
+<li>設定の <strong>Mechanism → Safety &amp; Fire Selector</strong>で、レバーまたはピボットを <strong>Safety Switch Transform</strong>に割り当てます。編集モードでセーフティが<em>解除</em> されている姿勢にしてください。</li>
+<li>設定の <strong>Safety Engaged Position</strong> および／または <strong>Safety Engaged Rotation</strong> を、そのレストポーズに対するローカルオフセットで指定します。</li>
+<li>設定の <strong>Safety Engage Duration</strong> および <strong>Safety Disengage Duration</strong>の値はどちらも 0 以上です。0 なら部品は即座に移動し、上限はありません。</li>
+<li>必要に応じて <strong>Smooth Safety Motion</strong> を有効にし、 <strong>Safety Engage Sounds</strong> / <strong>Safety Disengage Sounds</strong>を割り当てます。</li>
+<li>スクリプトでは <code>SetSafety(bool)</code>, <code>ToggleSafety()</code> を使用します。またはプレイモードのインスペクターで変更します。レバーは状態に追従し、移動途中で切り替えても滑らかに反転します。</li>
+</ol>
+<p>動くレバーが未割り当てでも、セーフティは発射をブロックします。開始時にセーフティがかかっている場合、有効化されたときにレバーがセーフティ位置に移ります。SMLE のスイッチ Transform は実際のヒンジか適切な新規ピボットに割り当ててください。名前だけで自動選択はされません。</p>
+<p>設定の <strong>Mechanism → Safety &amp; Fire Selector</strong>では Safety Only、Combined Selector、Separate Controls から選べます。使える射撃モードを有効にし、対応するセレクター姿勢を設定します。姿勢のプレビューとキャプチャを使って最終的なローカル Transform を設定します。デモでは <kbd>G</kbd> でセーフティ、 <kbd>M</kbd> で使える射撃モードを順に切り替えます。</p>
+<h3>トリガーのアニメーション</h3>
+<p>設定の <strong>Trigger Transform</strong>に加え、引くときの位置・回転オフセットと、引く・戻す時間を個別に設定します。二連式では <strong>Trigger 1 Transform</strong> と <strong>Trigger 2 Transform</strong>を設定できます。Trigger 2 が未指定なら、両方の銃身に Trigger 1 を使用します。オフセットは各ピボットのローカル軸を基準に指定します。</p>
+</section>
+<section aria-labelledby="bayonet"><h2 id="bayonet">銃剣</h2>
+<p>オプションの銃剣モジュールで、プレイヤーが銃剣を着脱し、突きや薙ぎ払いをプロシージャルにアニメーションできます。 <strong>Handling → Bayonet</strong>で設定し、音声とエフェクトは <strong>Audio &amp; FX → Bayonet Audio &amp; FX</strong>で設定します。デモでは現在の照準姿勢に攻撃姿勢を重ねるため、通常の照準とカメラ移動は独立したままです。</p>
+<p>キー <kbd>F</kbd> を短く押すと突きます。 <kbd>F</kbd>を長押ししてマウスを動かし、離すとその方向に薙ぎ払います。マウスの移動量で技が決まり、小さい移動では突きになります。Swipe Roll Angle でモデルの向きを較正できます。長押し中も視点を動かしたい場合は、Demo Input の <strong>Freeze Look During Bayonet Gesture</strong> を無効にします。既定は有効で、ジェスチャー中は視点移動が停止します。 <kbd>V</kbd> で銃剣モデルの表示を切り替えます。</p>
+<p>デモコントローラーは装備中の銃器に銃剣入力を渡します。別の Bayonet Demo Input コンポーネントは不要です。独自構成で複数の入力ハンドラーが同時に動かないようにしてください。</p>
+</section>
+<section aria-labelledby="aim">
+<h2 id="aim">照準、ADS の較正、シーンギズモ</h2>
+<table>
+<thead><tr><th scope="col">Camera Mode</th><th scope="col">用途</th></tr>
+</thead>
+<tbody>
+<tr><td><strong>External Camera</strong></td><td>FPS コントローラーでカメラを動かす場合です。Aim によるクロスヘア収束、感度、任意の視野角ブレンドも使用できます。</td></tr>
+<tr><td><strong>Follow Weapon</strong></td><td>Aim コンポーネントで、カメラを腰だめと ADS の姿勢の間に配置する場合です。照準ルートはカメラの階層の外に置いてください。</td></tr>
+</tbody>
+</table>
+<ol>
+<li>銃器の <strong>Handling → Aim &amp; ADS</strong> を開き、必要であれば <strong>Aim</strong> コンポーネントを追加します。</li>
+<li>編集モードでは、 <strong>Scene View</strong> または <strong>Assigned View Camera</strong> を <strong>Capture From</strong>で選びます。銃器が収まるようビューを整え、 <strong>Capture Hip Pose</strong> または <strong>Capture ADS Pose</strong>をクリックします。保存した Transform は銃器の下にあり、後から編集できます。</li>
+<li>設定の <strong>Calibration Distance (m)</strong> を指定して <strong>Align ADS to Muzzle Line</strong> を押すと、指定距離の銃口線に向けて ADS 姿勢を回転します。</li>
+<li>射撃を銃口から始め、カメラが狙う位置へ向ける場合は <strong>Converge Shots To Crosshair</strong> を有効にします。対象オブジェクトを制御するには <strong>Aiming Range</strong>, <strong>Aim Layers</strong> および <strong>Ignored Hierarchy</strong> を使用します。</li>
+</ol>
+<p>シーンビューの <strong>Gizmos</strong> をオンにし、銃器か Aim オブジェクトを選択します。 <strong>Setup → Show Advanced Settings → Scene Gizmos</strong> では、部品マーカー、腰だめと ADS の姿勢、較正ターゲット、拡散、射程、弾道、ダメージ減衰を表示できます。拡散と射程は既定で有効です。銃口をビューに収めるとガイドを確認できます。 <strong>Preview Distance</strong> でガイドを短くし、 <strong>Label Size</strong> でテキストの大きさを変更できます。経路上の障害物はプレビューに反映されません。</p>
+</section>
+<section aria-labelledby="recoil"><h2 id="recoil">反動と発射時の揺れ</h2>
+<p>銃器の <strong>Handling → Recoil &amp; Firing Shake</strong> を開くと、 <code>DPT_FirearmRecoil</code>を設定できます。必要であれば <strong>Setup → Optional Features</strong> で追加します。</p>
+<ul>
+<li><strong>Primary Recoil Settings</strong> は銃器ピボットの反動を制御します。 <strong>Camera Recoil Settings</strong> には独立した対象、跳ね返りオフセット、復帰が設定されています。移動や照準スクリプトと競合しないよう専用ピボットを使用します。</li>
+<li><strong>Firing Screen Shake Settings</strong> で発射時の揺れの強度、持続時間、半径を設定します。揺れを受け取るカメラやリグごとに <code>DPT_FirearmCameraShakeReceiver</code> を配置します。 <a href="projectiles.html#shake">弾体着弾時の揺れ</a> は弾体側で設定します。</li>
+<li><strong>Deployed Recoil</strong> は、支持具の展開時に銃器の反動、カメラ反動、発射時の揺れへ個別の倍率を適用します。MG08/15 で展開・収納の両方を確認してください。</li>
+</ul>
+</section>
+<section aria-labelledby="effects"><h2 id="effects">オーディオ、エフェクト、過熱</h2>
+<p>銃器ルートの AudioSource は任意です。 <strong>Audio &amp; FX → Audio</strong>では、共有フォールバックと他の GameObject の専用 AudioSource を使えます。専用を指定していればそちらを使い、なければ共有のものを使用します。</p>
+<table class="compact"><thead><tr><th scope="col">項目</th><th scope="col">対象のオーディオ</th></tr>
+</thead><tbody>
+<tr><td><strong>Audio Source</strong></td><td>任意の共有フォールバック</td></tr>
+<tr><td><strong>Shot Audio Source</strong></td><td>発射音と該当する弾薬プロファイルの音声上書き</td></tr>
+<tr><td><strong>Reload Audio Source</strong></td><td>リロード開始音</td></tr>
+<tr><td><strong>Action Audio Source</strong></td><td>ボルト、中折れ、リボルバー、セーフティの機構音</td></tr>
+<tr><td><strong>Empty Audio Source</strong></td><td>空撃ち音</td></tr>
+<tr><td><strong>Trigger Audio Source</strong></td><td>トリガーを引く音。未指定の場合はアクション用または共有音源を使用します。</td></tr>
+<tr><td><strong>Bayonet Audio Source</strong></td><td>任意の銃剣用音源です。</td></tr>
+</tbody></table>
+<h3>アクションの段階ごとにクリップを設定する</h3>
+<p>設定の <strong>Audio &amp; FX → Audio → Action Audio</strong>で、 <strong>Action Opening Sounds</strong> と <strong>Action Closing Sounds</strong> を別々に割り当てます。それぞれの音は動作開始時に再生されます。リロードの長さ、確認時の姿勢保持、シェル装填時間が異なる場合でも、1 本の長い録音を使う必要がありません。</p>
+<p><strong>Action Sounds</strong> は開閉音のどちらかが未割り当ての場合の互換性フォールバックです。ボルトアクションでは、閉じるクリップを設定していない既存のライフルに汎用の閉鎖音を追加しないようになっています。</p>
+<table class="compact"><thead><tr><th scope="col">Mechanism</th><th scope="col">その他のサウンド設定</th></tr>
+</thead><tbody>
+<tr><td>Bolt Action</td><td>任意の <strong>Reload Bolt Close Sounds</strong> と専用音源の上書きは、該当リロードの閉じる動作で優先されます。</td></tr>
+<tr><td>Single Break Action</td><td>機構固有の Opening Sounds、Closing Sounds、Ejection Sounds、Action Audio Source。</td></tr>
+<tr><td>Double-Barrel Break Action</td><td>機構固有の Opening Sounds、Closing Sounds、および個別の Release Lever Sounds。</td></tr>
+<tr><td>Revolver</td><td>設定したシリンダーまたは装填機構で共有する開閉クリップ。</td></tr>
+</tbody></table>
+<p>これらのクリップは満装填時の確認にも適用されます。順番は開く音 → 全開で保持 → 閉じる音です。セーフティの操作音は <strong>Mechanism → Safety &amp; Fire Selector</strong>で設定します。上書きが不要な場合はクリップ一覧を空にしてください。</p>
+<div class="tip"><strong>オーディオの設定:</strong> リロード全体をまとめた録音ではなく、短い開閉クリップを使います。物理演算で排出される薬莢は、 <code>DPT_FirearmCasingImpactAudio</code> で銃器の Action Audio とは別に衝突音を処理します。</div>
+<h3>音量とピッチ</h3>
+<p><strong>Sound Volume</strong> はマスター音量の倍率です。カテゴリ別の音量は独立しており、選択した音源の音量と乗算されます。カテゴリ音量を 0 にするとミュートされます。Pitch Settings では共通の基準ピッチとばらつき、および任意のカテゴリ別上書きを設定できます。</p>
+<p>可動部品の往路・復路は Moving Parts Volume に加え、独立した音量を指定できます。可動部品として設定した弾倉解除音量は、同じ Reload Audio Source を使う場合でも Magazine Ejection Volume の影響を受けません。</p>
+<h3>リロード全体の録音と個別の弾倉音</h3>
+<p>物理的な弾倉交換では、Reload Audio の <strong>Use Separate Magazine Sounds</strong> を選ぶと排出と挿入クリップを対応する表示イベントで再生します。その交換ではリロード全体の録音は再生されません。これらの音量は Magazine Ejection Volume と Magazine Insertion Volume で制御します。全体の録音を使う場合は、任意の <strong>Match Reload Audio Duration</strong> で交換にかかる見込み時間と再生時間を合わせられます。録音に含まれている機構音を個別の弾倉用設定でミュートすることはできません。</p>
+<h3>Detached Shot Audio</h3>
+<p>Audio &amp; FX → Audio で既定で有効です。発射音は、元の発生位置にある独立したシーンオブジェクトで再生されるため、銃器が無効化または削除されても最後まで再生できます。発射音が重なってもそれぞれのピッチを保ちます。使える音源を再利用し、2 秒間使われていない音源を削除します。シーンをアンロードするとシーン内の音源も削除されます。プレハブに追加コンポーネントは不要です。</p>
+<p>音源の音量、ミキサールーティング、空間パラメーター、対応するカスタムカーブをコピーします。AudioMixer のエフェクトは維持されますが、元の GameObject 上のオーディオフィルターは複製されません。リロードや機構音などは引き続き割り当て済みの AudioSource で再生します。通常の再生へ戻す場合は Detached Shot Audio を無効にします。</p>
+<h3 id="overheating">過熱と視覚効果</h3>
+<p>モジュール <strong>Overheating</strong> を <strong>Setup → Optional Features</strong> から追加し、 <strong>Audio &amp; FX → Overheating</strong>で設定します。発射ごとの発熱、冷却の遅延、冷却速度を設定します。復帰のしきい値は過熱のしきい値より低くしてください。 <strong>Lock Firing When Overheated</strong> で任意の発射制限を有効にします。</p>
+<p>蒸気や煙を出す場合は、 <strong>Heat Particles</strong> にループするパーティクルシステムを割り当て、Play On Awake を無効にします。開始時の熱と最大発生率を指定します。 <strong>On Heat Changed</strong> を <strong>Heat Events</strong> で接続すると、0〜1 に正規化された熱でエフェクトや警告を更新できます。MG08/15 のサンプルで加熱と復帰をテストしてください。</p>
+</section>
+<section aria-labelledby="integration">
+<h2 id="integration">プレイヤーコントローラーを接続する</h2>
+<ol>
+<li>プレハブ <code>UI/Firearm_Player_Binding.prefab</code> をプレイヤーまたはシーンに追加し、プレイヤーカメラを <strong>View Camera</strong>に割り当てます。照準設定には <strong>External Camera</strong>を使用します。カメラの位置と回転は FPS コントローラーに任せます。ズームもコントローラーが扱う場合は、 <strong>Control Field Of View</strong> を無効にします。</li>
+<li>プレハブ <code>UI/Firearm_HUD.prefab</code> を追加し、 <strong>Firearm HUD</strong> コンポーネントをバインディングの <strong>Hud</strong> 欄に割り当てます。固定の銃器なら <strong>Initial Firearm</strong> を割り当て、装備が変化する場合は <code>EquipFirearm</code> にシーン内の使用中の銃器を渡します。</li>
+<li>押したときに <code>TriggerDown</code> を、離したときに <code>TriggerUp</code> を呼びます。ADS ボタンの状態は <code>SetAiming</code>に渡してください。収納時は <code>Unequip</code> を呼びます。</li>
+</ol>
+<pre><code>using DPT.Firearms.Runtime;
+using DPT.Firearms.UI;
+using UnityEngine;
+
+public sealed class ExampleWeaponInput : MonoBehaviour
+{
+    [SerializeField] private DPT_FirearmPlayerBinding binding;
+
+    public void Equip(DPT_Firearm sceneWeapon) =&gt; binding.EquipFirearm(sceneWeapon);
+    public void PressFire() =&gt; binding.TriggerDown();
+    public void ReleaseFire() =&gt; binding.TriggerUp();
+    public void Aim(bool held) =&gt; binding.SetAiming(held);
+    public void Reload() =&gt; binding.Reload();
+    public void Cycle() =&gt; binding.CycleAction();
+    public void Safety() =&gt; binding.ToggleSafety();
+    public void NextAmmoType() =&gt; binding.CycleAmmoType();
+    public void Holster() =&gt; binding.Unequip();
+}</code></pre>
+<h3 id="hud">HUD のフィードバック</h3>
+<p>HUD には銃器名、セーフティ、使用可能な弾薬、予備弾、薬室、アクション状態が表示されます。 <strong>Selected</strong> 行は次回のリロードで使う弾薬タイプを示します。弾倉給弾方式の銃器では <code>10 / 10 +1</code> は弾倉に 10 発、薬室に 1 発という意味です。複数薬室の場合は実包の合計と各薬室の状態が表示されます。</p>
+<p><strong>Safety Flash Duration</strong> と <strong>Safety Flash Color</strong> は発射がブロックされたときの警告を調整します。 <strong>Enable Hit Feedback</strong> はヒットマーカーと任意の確認音を制御します。音を出すには <strong>Hit Feedback Sound</strong> を指定します。グラフィックを変更するには、HUD の UI Toolkit レイアウト内の <code>hit-marker</code> 要素を編集または置換します。ヒットの表示は、弾体がダメージ受信コンポーネントに正のダメージを与えたことを検出した場合に出ます。</p>
+<h4 id="hud-layout">UI Toolkit の HUD の設定とトラブルシューティング</h4>
+<ol>
+<li>コンポーネント <strong>Firearm HUD</strong> は、銃器の切替で無効になる階層の外にある有効なオブジェクトに置きます。プレイヤーバインディングまたは射撃場コントローラーに接続し、プレイモードでシーン内の有効な銃器がバインドされていることを確認します。</li>
+<li>コンポーネント <strong>UI Document</strong> を有効にし、ランタイムパネルに接続されていることを確認します。独自の HUD では <strong>Panel Settings</strong> を明示的に割り当てます。独自のパネル設定がない場合、HUD は <code>DPT_FirearmHudTheme.tss</code> を <code>Resources</code> フォルダーから読み込みます。</li>
+<li>独自の UXML を <strong>Layout</strong>に割り当てます。空欄の場合は <code>DPT_FirearmHud.uxml</code> を <code>Resources</code>から読み込みます。レイアウトを変更する場合は、想定される要素名（ <code>hud-panel</code>, <code>weapon-label</code>, <code>supply-value</code> および <code>reserve-value</code>など）を保持してください。TextMeshPro Essentials をインポートしなくても、UI Toolkit でフォントとスタイルを設定できます。</li>
+</ol>
+
+<p>同梱 HUD は UI Toolkit を使用しています。チャージ射撃が有効なら進捗も表示します。自前のカメラ制御を維持するには、 <strong>External Camera</strong> のままにし、コントローラーでズームも扱う場合は <strong>Control Field Of View</strong> を無効にします。バインディングの <code>TryStepScopeZoom</code> を呼び出すと、現在の照準器へズーム入力を渡せます。</p>
+</section>
+<section aria-labelledby="events"><h2 id="events">イベントとスクリプト API</h2>
+<p>入力システム、アニメーションイベント、独自のインベントリまたはプレイヤーコントローラーから銃器を操作できます。以下は公開メソッドの一部です。</p>
+<pre><code>using DPT.Firearms.Runtime;
+using UnityEngine;
+
+public sealed class ExampleFirearmInput : MonoBehaviour
+{
+    [SerializeField] private DPT_Firearm firearm;
+
+    public void TriggerDown() =&gt; firearm.TriggerDown();
+    public void TriggerUp() =&gt; firearm.TriggerUp();
+    public void Reload() =&gt; firearm.Reload();
+    public void EngageSafety() =&gt; firearm.SetSafety(true);
+    public void DisengageSafety() =&gt; firearm.SetSafety(false);
+    public void ToggleSafety() =&gt; firearm.ToggleSafety();
+}</code></pre>
+<table class="compact"><thead><tr><th scope="col">メンバー</th><th scope="col">用途</th></tr>
+</thead><tbody>
+<tr><td><code>Fire()</code>, <code>TriggerDown()</code>, <code>TriggerUp()</code></td><td>Fire は基本の単発射撃を要求します。TriggerDown と TriggerUp はチャージなど設定済みの入力方式を処理します。</td></tr>
+<tr><td><code>UsesChargedShots</code>, <code>IsChargingShot</code>, <code>ShotChargeProgress</code></td><td>チャージが有効か実行中か、また正規化された現在の値を取得できます。独自の UI やエフェクト向けです。</td></tr>
+<tr><td><code>GetAttachedPart(string)</code>, <code>TryAttach(string, DPT_FirearmAttachment)</code>, <code>TryDetach(string, out DPT_FirearmAttachment, Transform)</code></td><td>実行時にモジュール部品スロットを取得または変更できます。取り外し先は任意です。</td></tr>
+<tr><td><code>FireLauncher()</code>, <code>ReloadLauncher()</code></td><td>割り当て済みの子ランチャーに要求を転送します。</td></tr>
+<tr><td><code>DPT_FirearmAim.TryStepScopeZoom(int)</code>, <code>ScopeZoomMultiplier</code></td><td>照準演出で使用する現在の倍率段階を変更または取得します。</td></tr>
+<tr><td><code>AccuracySpreadMultiplier</code>, <code>ReloadTimeMultiplier</code></td><td>インスタンス単位で実行時の拡散と対応するリロード時間の倍率を取得・設定できます。どちらも既定は 1 です。 <a href="#runtime-modifiers">ランタイムのステータス補正</a> で適用範囲と制約を確認してください。</td></tr>
+<tr><td><code>Reload()</code>, <code>CompleteReload()</code>, <code>CancelReload()</code></td><td>リロードを開始、完了、または取り消します。</td></tr>
+<tr><td><code>BeginCycle()</code>, <code>EjectChamber()</code>, <code>ChamberNextRound()</code>, <code>EndCycle()</code></td><td>プロシージャルアクションにも対応する弾倉式の手動アクションのライフサイクルです。</td></tr>
+<tr><td><code>SetSafety(bool)</code>, <code>ToggleSafety()</code></td><td>セーフティのロジックとオプションのスイッチアニメーションです。</td></tr>
+<tr><td><code>SelectAmmoType(DPT_FirearmAmmoType)</code>, <code>CycleAmmoType()</code></td><td>次回以降のリロードに使用する弾薬プロファイルを選びます。装填済み弾薬は変更されません。</td></tr>
+<tr><td><code>AddReserveAmmo(DPT_FirearmAmmoType, int)</code></td><td>実行時に特定のプロファイルの予備弾を追加します。</td></tr>
+<tr><td><code>SetBayonetEquipped(bool)</code>, <code>ToggleBayonet()</code>, <code>AttackBayonet()</code></td><td>オプションの銃剣状態と攻撃用の関数です。</td></tr>
+<tr><td><code>DPT_FirearmDemoInput.EquipWeapon(int)</code> / <code>CycleWeapon(int)</code></td><td>デモ専用の銃器選択です。</td></tr>
+<tr><td><code>onFire</code>, <code>onDryFire</code>, <code>onReloadStart</code>, <code>onReloadComplete</code></td><td>インスペクターで使う主な UnityEvent です。</td></tr>
+<tr><td><code>onReloadActionOpened</code>, <code>onReloadRoundsInserted</code>, <code>onReloadChargerInserted</code>, <code>onReloadChargerEjected</code></td><td>リロードのライフサイクルとクリップのイベントです。</td></tr>
+<tr><td><code>onCycle</code>, <code>onEject</code>, <code>onChamber</code>, <code>onSpentCaseEjected</code>, <code>onLiveRoundEjected</code></td><td>アクションと薬室状態の遷移です。</td></tr>
+<tr><td><code>onBayonetEquipped</code>, <code>onBayonetRemoved</code>, <code>onBayonetAttack</code>, <code>onBayonetSwipe</code>, <code>onBayonetHit</code></td><td>オプションの銃剣用フックです。</td></tr>
+<tr><td><code>InspectAmmo()</code>, <code>IsInspectingAmmo</code></td><td>独立した弾薬確認を要求し、その状態を取得します。</td></tr>
+<tr><td><code>CancelFiring()</code></td><td>発射シーケンスを明示的に中断します。通常のトリガーリリースとは異なります。</td></tr>
+<tr><td><code>SetFireMode(FireMode)</code>, <code>CycleFireSelector()</code></td><td>対応の射撃モードを変更、または順に切り替えます。</td></tr>
+<tr><td><code>TryBayonetSwipe(Vector2)</code>, <code>TryBayonetSwipe(Vector2, Quaternion)</code></td><td>指定方向の薙ぎ払い演出を要求します。2 番目のオーバーロードでは視点方向も指定します。</td></tr>
+</tbody></table>
+<h3 id="runtime-modifiers">ランタイムのステータス補正</h3>
+<p>公開された <code>DPT_Firearm</code> プロパティで、装備ボーナス、キャラクターのスキル、パーク、難易度補正、一時的な効果などを実装できます。各銃器インスタンスに独立した値があり、取り付けた部品の補正とは別です。いずれも既定値は <code>1f</code>です。コントローラー側で倍率を変更しない限り、既存プレハブは保存した設定を保持します。コンポーネントやアタッチメントスロットの追加は不要です。</p>
+<table class="compact"><thead><tr><th scope="col">プロパティ</th><th scope="col">動作</th><th scope="col">例</th></tr>
+</thead><tbody>
+<tr><td><code>AccuracySpreadMultiplier</code></td><td>弾薬またはフォールバックの拡散、移動拡散、熱拡散をまとめた値に、アタッチメントの拡散倍率と合わせて倍率を適用します。値が低いほど拡散は狭くなります。負の値は 0 にクランプされます。</td><td><code>0.75f</code> = 拡散 25% 減、 <code>1f</code> = 変更なし、 <code>1.5f</code> = 拡散 50% 増。0 は角度による拡散をなくします。</td></tr>
+<tr><td><code>ReloadTimeMultiplier</code></td><td>対応リロードの所要時間に倍率を適用します。発射レートは変わりません。低い値ほど対応時間は短くなります。有限値は最低でも <code>0.01f</code>です。</td><td><code>0.8f</code> = 対応時間 20% 短縮、 <code>1f</code> = 変更なし、 <code>1.25f</code> = 25% 増加。</td></tr>
+</tbody></table>
+<p>有限でない値（NaN または無限大）を設定すると、どちらの倍率も <code>1f</code>へ戻ります。精度については、倍率や追加拡散を適用したときの拡散半角を 0〜89° に制限します。この倍率は弾体ダメージ、速度、反動には影響しません。</p>
+<pre><code>using DPT.Firearms.Runtime;
+using UnityEngine;
+
+public sealed class ExampleWeaponStats : MonoBehaviour
+{
+    [SerializeField] private DPT_Firearm firearm;
+
+    public void ApplyUpgrades(int accuracyLevel, int reloadLevel)
+    {
+        firearm.AccuracySpreadMultiplier =
+            Mathf.Pow(0.87f, Mathf.Max(0, accuracyLevel));
+        firearm.ReloadTimeMultiplier =
+            Mathf.Pow(0.9f, Mathf.Max(0, reloadLevel));
+    }
+
+    public void ResetModifiers()
+    {
+        firearm.AccuracySpreadMultiplier = 1f;
+        firearm.ReloadTimeMultiplier = 1f;
+    }
+}</code></pre>
+<p>装備やスキルレベルが変わるたびに、元の値から倍率を計算し直して直接代入します。現在値へ繰り返し乗算すると同じアップグレードが重複する場合があります。保存済みの進行値は、銃器インスタンスごとに生成時または装備時に適用します。できるだけリロード中ではなく、リロードとリロードの間に補正を変更してください。</p>
+<h4>リロード時間倍率の適用範囲</h4>
+<p>ランタイムの倍率は、基本の <code>ReloadDuration</code>, <code>IndividualRoundDuration</code> および <code>LoadingInsertDuration</code> の値と、弾倉内に余っている弾薬を排出する間隔に適用されます。Detachable Magazine モジュールでは、排出の移動時間、最小排出待ち時間、挿入速度にも倍率を適用し、調整後の値で所要時間を見積もります。時間倍率を小さくすると、その割合に応じて挿入速度が上がります。</p>
+<div class="warning"><strong>リロード時間の制限:</strong> 独立したプロシージャルのボルト、単銃身・二連式、リボルバーのアニメーション段階、機構のカバー動作、ベルト挿入、照準／リロードの姿勢のすべてに倍率が適用されるわけではありません。インポート済みクリップや独自の Animator で制御するリロードにも独立したタイミングがある場合があります。物理的なクリアランス判定は有効なため、弾倉交換が延びることもあります。画面上のリロード全体にかかる時間は倍率から想定する時間と異なる場合があります。ゲーム内のリロード速度アップグレードに使う前に、対象の機構をテストしてください。</div>
+<p>まず既定値の <code>1f</code>でテストし、同じ銃器・同じ初期装填状態で倍率を小さくして比較します。リロードの完了、見た目の整列、オーディオ同期、弾数を確認します。補正を解除するには、両方のプロパティを <code>1f</code> へ戻します。</p>
+</section>
+<section aria-labelledby="architecture"><h2 id="architecture">コンポーネントとアセンブリ</h2>
+<table class="compact"><thead><tr><th scope="col">コンポーネント / アセット</th><th scope="col">役割</th></tr>
+</thead><tbody>
+<tr><td><code>DPT_Firearm</code></td><td>メインの銃器コンポーネントです。射撃モード、チャージ射撃、弾薬の集計、リロードのライフサイクル、セーフティ、モジュール部品のスロット、エフェクト、イベントを管理します。</td></tr>
+<tr><td><code>DPT_FirearmProceduralAction</code></td><td>対応アクション方式の共通機構モジュールです。銃器のメインインスペクターに設定が表示されます。</td></tr>
+<tr><td><code>DPT_FirearmMultiChamber</code></td><td>二連式ショットガンとリボルバーの薬室を個別に管理し、銃身ごとの銃口やカートリッジ参照を扱います。</td></tr>
+<tr><td><code>DPT_FirearmAmmoType</code></td><td>弾体の選択と、ペレット数、拡散、弾道の上書きなど弾薬固有の設定を保存する ScriptableObject プロファイルです。</td></tr>
+<tr><td><code>DPT_FirearmProjectile</code></td><td>Hitscan または Swept Projectile のシミュレーションと接触処理です。弾体プレハブに設定され、一部のシミュレーション設定は銃器のインスペクターから編集できます。</td></tr>
+<tr><td><a href="projectiles.html#surfaces">Surface Interaction</a></td><td>ゲーム内の接触挙動とエフェクトを決める、弾体コンポーネント上の順序付きルールです。</td></tr>
+<tr><td><code>DPT_FirearmRecoil</code></td><td>銃器やカメラのプロシージャルな反動と、発射時の揺れの通知を扱う任意のコンポーネントです。設定は <code>DPT_Firearm</code>の Recoil &amp; Firing Shake に表示されます。</td></tr>
+<tr><td><code>DPT_FirearmCameraShakeReceiver</code></td><td>カメラやリグで発射時の揺れを受信します。弾体着弾時の揺れは別機能です。</td></tr>
+<tr><td><code>DPT_FirearmCasingImpactAudio</code></td><td>物理演算で排出する薬莢の衝突音です。薬莢自身が持つ有効な AudioSource を割り当ててください。</td></tr>
+<tr><td><code>DPT_FirearmDemoInput</code></td><td>任意のデモ用カメラ、照準、入力、銃器スロット切替です。ゲームへの組み込みには不要です。</td></tr>
+<tr><td><code>DPT_FirearmMechanicalAction</code></td><td>設定可能な Transform アニメーション、動作トリガー、任意の展開演出です。</td></tr>
+<tr><td><code>DPT_FirearmMagazineSwap</code></td><td>物理挙動を伴う弾倉交換と、弾薬を消費しない弾倉確認です。</td></tr>
+<tr><td><code>DPT_FirearmBeltFeed</code></td><td>弾薬ベルトをアニメーションさせ、消費後のベルトも表示します。</td></tr>
+<tr><td><code>DPT_FirearmCartridgeTransfer</code></td><td>対応する自動機構用の、任意の給弾・排莢口演出です。</td></tr>
+<tr><td><code>DPT_FirearmAim</code></td><td>銃器ごとの照準較正、リロード・確認姿勢データ、カメラのバインドを扱います。</td></tr>
+<tr><td><code>DPT_FirearmAttachment</code></td><td>着脱可能なモデル部品です。任意の射撃補正、別状態、照準器の倍率段階に対応します。</td></tr>
+<tr><td><code>DPT_FirearmImportedAnimation</code></td><td>対応するインポート済み演出クリップを、発射、空撃ち、リロード、アクション作動のイベントに合わせて再生します。</td></tr>
+<tr><td><code>DPT_FirearmExplosion</code> / <code>DPT_FirearmHeat</code></td><td>弾薬ごとの爆発設定と、銃器ごとの任意の過熱・冷却です。</td></tr>
+<tr><td><code>DPT_FirearmPlayerBinding</code> / <code>DPT_FirearmHud</code></td><td>独自コントローラーへの任意の接続と、弾薬、セーフティ、ヒット、チャージを表示する UI Toolkit のフィードバックです。</td></tr>
+<tr><td><code>DPT_FirearmShotAudio</code></td><td>実行時に生成する独立した発射音音源です。再利用と削除は自動です。銃器のプレハブに手動で追加しないでください。</td></tr>
+</tbody></table>
+<p><strong>アセンブリ:</strong> <code>DPT.Firearms.Runtime</code>, <code>DPT.Firearms.Editor</code>, <code>DPT.Firearms.UI</code> および <code>DPT.Firearms.Demo.Runtime</code>。ランタイムコードはエディターアセンブリとデモアセンブリから独立しています。銃器のカスタムエディターは <code>DPT.Core.Editor</code> の UI ヘルパーを使用します。</p>
+<div class="flowline"><code>プレイヤー入力 / デモ入力</code> → <code>DPT_Firearm</code> → <code>弾薬プロファイル</code> → <code>弾体プレハブ</code> → <code>着弾と表面反応</code><br/><code>DPT_Firearm</code> → <code>Procedural Action</code> + <code>Multi Chamber</code> + <code>Recoil</code> → シーンの表示とエフェクト</div></section>
+<section aria-labelledby="diagnostics"><h2 id="diagnostics">セットアップ診断</h2>
+<p><strong>Setup Diagnostics</strong> は、弾体未割り当て、銃口 Transform の欠落、アクション・リロード方式の不整合、無効な薬室表示、弾薬プロファイルの予備弾未設定など、未割り当てや整合性の問題を検出します。多くのメッセージをクリックすると対応の設定が開き、編集できます。特定のアセットに起因する場合はそのアセットが選択されることがあります。</p>
+<p>個別のコンポーネント <strong>Multi Chamber Ammunition</strong>, <strong>Procedural Action</strong> または <strong>Recoil &amp; Firing Shake</strong> を選択している場合は、そのコンポーネントの <strong>Open Firearm → …</strong> ボタンを使います。選択したセクションは銃器インスペクター上部近くの <strong>Focused Settings</strong> エリアに表示されます。通常の表示に戻るには <strong>Back to Full Inspector</strong> を使います。</p>
+<div class="note"><strong>診断が調べるのはエディターでの設定で、実際のゲーム内挙動ではありません。</strong> 警告を解消した後は、発射、作動、リロード、シーンの切替、エフェクトをプレイモードでテストしてください。</div></section>
+<section aria-labelledby="troubleshoot"><h2 id="troubleshoot">トラブルシューティング</h2>
+<table><thead><tr><th scope="col">症状</th><th scope="col">確認する点</th></tr>
+</thead><tbody>
+<tr><td>Hitscan / Swept Projectile の設定が見つからない</td><td>銃器の <strong>Projectiles &amp; Impacts</strong> を開きます。設定は参照先の <code>DPT_FirearmProjectile</code> プレハブにあります。弾薬プロファイルが有効なら、異なる弾体プレハブがその場に一覧表示されます。</td></tr>
+<tr><td>プロファイルで発射できるがリロードできない</td><td>Default Ammo Type は初期選択を指定するもので、予備弾の所持数ではありません。Ammo Reserves に同じプロファイルを追加して正の弾数を設定するか、Unlimited Reserve を有効にしてください。</td></tr>
+<tr><td>Next Reload Ammo Type を押しても選択が変わらない</td><td>切替には、使用可能な予備弾がある別々のプロファイルが 2 つ以上必要です。直接選ぶには Select Reload Ammo を使用します。装填済みの弾薬タイプは変更されません。</td></tr>
+<tr><td>満装填の銃器でリロードを押しても反応しない</td><td>Ammo Inspection の Inspect When Fully Loaded を有効にします。対応アクションを選び、必要なら確認姿勢を設定し、I キーで確認します。</td></tr>
+<tr><td>ショットガンで発射直後にリロードが始まる</td><td>Reloading → Automatic Reload Delay を増やします。アクション側の Post Ejection Load Delay とは別の設定です。</td></tr>
+<tr><td>ショットガンのシェルが早く出現する、または薬室に瞬間移動する</td><td>Post Ejection Load Delay と Per Cartridge Duration を設定します。固定した Loading Start/End Points を割り当て、各薬室の表示と順次装填の設定を確認します。</td></tr>
+<tr><td>ショットガンで意図しない汎用シェルプレハブが排出される</td><td>Ammo Profile → Spent Casing Prefab が銃器のフォールバック設定より優先される場合があります。左右の薬室内の実際のシェルを切り離す場合は Eject Existing Case Objects を使います。</td></tr>
+<tr><td>SMLE で弾頭だけが表示され、薬莢が表示されない</td><td>完全なカートリッジの親を Chambered Round Visual に、薬莢の子を Chambered Casing Visual に割り当てます。ネスト表示を回避する目的で空薬莢メッシュを重複して作る必要はありません。</td></tr>
+<tr><td>ショットガンの排莢音が鳴らない、または音源が無効という警告が出る</td><td>シェルの <code>DPT_FirearmCasingImpactAudio</code> の Impact Source が、自身の有効な AudioSource を参照していることを確認します。排出された Rigidbody は動的で、重力とコライダーが必要です。</td></tr>
+<tr><td>銃器に同じオブジェクト上の AudioSource が必須に見える</td><td>現在の <code>DPT_Firearm</code> は同一オブジェクト上の AudioSource を必須としません。必要な専用音源を割り当てます。インスペクターから引き続き要求される場合は、最新のランタイムスクリプトを使用しているか、別のコンポーネントが要求していないか確認します。</td></tr>
+<tr><td>開閉音が一緒になっている、または同期しない</td><td>Action Opening Sounds と Action Closing Sounds を使います。ショットガンの Release Lever Sounds や Bolt Reload Closing Sounds など、該当機構固有の上書きが設定されていれば優先されます。</td></tr>
+<tr><td>AudioClip 配列の編集中に EndLayoutGroup が出る</td><td>AudioClip リストの高さが固定された対応版のエディタースクリプトをインストールします。エラーが続く場合はエディターの完全なスタックトレースを表示し、先行する最初の例外を確認します。</td></tr>
+<tr><td>アクションコンポーネントに Open Firearm しか表示されない</td><td>意図した挙動です。設定は DPT Firearm に集約されています。ボタンを押すと、該当する Focused Settings セクションを開けます。</td></tr>
+<tr><td>デモ入力に 2 つの銃器が反応する</td><td>継続して有効な <code>DPT_FirearmDemoInput</code> コントローラーは 1 つだけにします。銃器プレハブの重複を取り除き、Weapon Slots を割り当てます。</td></tr>
+<tr><td>銃器を切り替えるとカメラや操作が無効になる</td><td>カメラと常時有効なデモコントローラーを、すべての銃器階層の外へ移動します。切替操作では、未装備の銃器の GameObject が無効になります。</td></tr>
+<tr><td>反動またはカメラの揺れがない</td><td>反動の対象を割り当て、適切な反動・揺れのオプションを有効にします。受け取り側カメラのレシーバーも確認します。発射時と弾体着弾時の揺れは別システムです。</td></tr>
+<tr><td>設定した表面反応がプレイモードで発生しない</td><td>銃器または弾薬プロファイルの参照先の弾体プレハブを確認します。 <code>DPT_FirearmProjectile</code> コンポーネントに <a href="projectiles.html#surfaces">Surface Interaction</a>があります。別の表面着弾コンポーネントは不要です。</td></tr>
+<tr><td>クラスやエディター型が見つからない</td><td>アセンブリの参照と <code>using DPT.Firearms.Runtime;</code>を確認します。エディター UI は DPT Core のエディターヘルパーに依存しますが、銃器ランタイムはエディターアセンブリに依存しません。</td></tr>
+<tr><td>弾薬確認の動作が見づらい</td><td>Use Inspection Pose を有効にして位置と回転をプレビューします。Reload Pose は独立しています。</td></tr>
+<tr><td>短くクリックすると動くが発射しない</td><td>Setup → Firing の Require Held Trigger Until Shot を確認します。通常のクリックで発射させる場合は無効にします。発射前タイミングとセーフティ状態もテストします。</td></tr>
+<tr><td>チャージ射撃が発射されない</td><td>Hold Trigger と Release Trigger を使用するか、両方の入力イベントを転送してください。Minimum Shot Charge、薬室とセーフティの状態、前回発射のクールダウンが終わっているかを確認します。</td></tr>
+<tr><td>インポートしたモデルの照準方向が逆</td><td>設定済みの銃口を確認します。生成された姿勢の場合は Model Forward を設定し、Rebuild Review Markers をクリックして、シーンプレビューで確かめます。</td></tr>
+<tr><td>インポートしたリグがアイドル時にループする</td><td>元のコントローラーのエントリ状態を確認します。対応するリグなら Imported Animation にイベントクリップを割り当てることもできます。同じ対象が二重に制御されていないか確認します。</td></tr>
+<tr><td>照準器のズームがカメラに反映されない</td><td>照準器が装着され、有効で、Zoom Steps が指定されていることを確認します。Aim がカメラの ADS 時の視野角を制御する場合は Control Field Of View を有効にします。</td></tr>
+<tr><td>弾倉音量を 0 にしても音が鳴る</td><td>Moving Parts の往路・復路の音量、リロード全体の録音、オーディオイベントを確認します。Reload Audio Source が共有でもカテゴリの音量が同じとは限りません。</td></tr>
+<tr><td>銃器を切り替えると発射音が途切れる</td><td>Detached Shot Audio を有効にします。音源とミキサーが有効で、シーンがアンロードされていないことを確認します。</td></tr>
+<tr><td>銃剣ジェスチャーで意図せず視点が動く</td><td>常時有効なデモコントローラーの Freeze Look During Bayonet Gesture を設定します。現在の銃器を処理する入力経路は 1 つだけにしてください。</td></tr>
+<tr><td>弾倉交換が取り消される</td><td>捨てた弾倉との間隔と挿入時の整列を確認します。必要なシーン参照を確認し、診断メッセージから設定の問題を探します。</td></tr>
+<tr><td>プレビュー終了後に意図しない姿勢が残る</td><td>プレイモードに入る前や対象を変更する前に、プレビューを停止するかキャプチャを取り消します。レストポーズと保存済みオフセットを確認してください。</td></tr>
+</tbody></table>
+</section>
+</main>
+<footer class="footer">
+<p>DPT Games · Functional Firearms · <a href="mailto:support.dptgames@gmail.com">サポートに問い合わせる</a> · <a href="#top">ページ上部へ</a></p>
+</footer>
+</body>
+</html>
+
+

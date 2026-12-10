@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+
+<html lang="ja">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<meta content="Functional Firearms の射撃場を開き、銃器の切替、付属カメラ、標的、HUD の設定を試します。" name="description"/>
+<title>射撃場デモ | DPT Games Functional Firearms</title>
+<style>
+*, *::before, *::after { box-sizing: border-box; }
+        @page { size: A4; margin: 15mm 15mm; background-color: #0f172a; }
+        body {
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            color: #f8fafc;
+            background-color: #0f172a;
+            margin: 0; padding: 40px;
+            font-size: 11pt; line-height: 1.5;
+        }
+        h1, h2, h3, h4 { color: #38bdf8; margin-bottom: 10px; }
+        h1 { font-size: 26pt; border-bottom: 2px solid #1e293b; padding-bottom: 10px; margin-top: 0; color: #bae6fd; }
+        h2 { font-size: 16pt; background-color: #1e293b; padding: 8px 12px; border-left: 5px solid #38bdf8; page-break-after: avoid; margin-top: 25px; }
+        h3 { font-size: 13pt; page-break-after: avoid; color: #7dd3fc; margin-top: 20px; }
+        p { margin: 0 0 12px 0; }
+        table { width: 100%; border-collapse: collapse; margin: 15px 0; page-break-inside: auto; }
+        tr { page-break-inside: avoid; }
+        th, td { border: 1px solid #334155; padding: 10px; text-align: left; vertical-align: top; }
+        th { background-color: #1e293b; color: #7dd3fc; font-weight: bold; font-size: 10.5pt; }
+        td { background-color: #0f172a; }
+        td strong { color: #bae6fd; }
+        td code { font-size: 9.5pt; }
+        ul, ol { margin: 10px 0 15px 0; padding-left: 25px; }
+        li { margin-bottom: 6px; }
+        .subtitle { font-size: 14pt; color: #94a3b8; margin-bottom: 25px; font-style: italic; }
+        .note { background-color: #1e293b; border-left: 4px solid #10b981; padding: 12px; margin: 15px 0; page-break-inside: avoid; }
+        .warning { background-color: #1e293b; border-left: 4px solid #ef4444; padding: 12px; margin: 15px 0; page-break-inside: avoid; }
+        .perf { background-color: #0c1f12; border-left: 4px solid #4ade80; padding: 12px; margin: 15px 0; page-break-inside: avoid; }
+        .tip { background-color: #1a1a2e; border-left: 4px solid #a78bfa; padding: 12px; margin: 15px 0; page-break-inside: avoid; }
+        code, pre { font-family: 'Consolas', 'Courier New', monospace; background-color: #020617; color: #a5f3fc; border-radius: 4px; font-size: 10pt; }
+        code { padding: 2px 5px; }
+        pre { padding: 12px; margin: 10px 0; overflow-x: auto; line-height: 1.6; }
+        .badge {
+            display: inline-block;
+            background-color: #166534;
+            color: #4ade80;
+            font-size: 8.5pt;
+            font-weight: bold;
+            padding: 2px 8px;
+            border-radius: 3px;
+            letter-spacing: 0.05em;
+            vertical-align: middle;
+            margin-left: 6px;
+        }
+        .badge-blue { background-color: #1e3a5f; color: #7dd3fc; }
+        .badge-orange { background-color: #431407; color: #fb923c; }
+        .badge-purple { background-color: #2e1065; color: #c4b5fd; }
+        .state-arrow { color: #38bdf8; font-weight: bold; margin: 0 4px; }
+        .state-label {
+            display: inline-block;
+            background-color: #1e293b;
+            border: 1px solid #334155;
+            color: #bae6fd;
+            font-family: 'Consolas', monospace;
+            font-size: 9.5pt;
+            padding: 2px 8px;
+            border-radius: 3px;
+        }
+        .divider { border: none; border-top: 1px solid #1e293b; margin: 30px 0; }
+         .note a {
+        color: #38bdf8;
+        text-decoration: none; 
+        transition: color 0.2s ease-in-out;
+    }
+
+    .note a:hover {
+        color: #7dd3fc;
+        text-decoration: underline; 
+    }
+    
+        html { scroll-behavior: smooth; }
+        body { max-width: 1180px; margin: 0 auto; }
+        a { color: #38bdf8; }
+        .site-nav { display:flex; gap:14px; flex-wrap:wrap; align-items:center; background:#1e293b; padding:12px 15px; border-bottom:2px solid #38bdf8; margin-bottom:20px; border-radius:5px; justify-content:flex-start; }
+        .site-nav a { color:#e2e8f0; text-decoration:none; padding:4px 3px; }
+        .site-nav a:hover, .site-nav a.active { color:#7dd3fc; text-decoration:underline; }
+        .site-nav .brand { color:#38bdf8; margin-right:0; }
+        .quicknav { background:#1e293b; padding:15px; border-radius:6px; margin-bottom:30px; border:1px solid #334155; line-height:2.25; }
+        .quicknav strong { color:#38bdf8; display:block; margin-bottom:5px; }
+        .quicknav a { color:#a5f3fc; text-decoration:none; margin-right:16px; white-space:nowrap; }
+        .quicknav a:hover { text-decoration:underline; }
+        .small { color:#94a3b8; font-size:9.5pt; }
+        .panel { background:#1e293b; border:1px solid #334155; border-radius:5px; padding:15px; margin:14px 0; }
+        kbd { border:1px solid #475569; padding:2px 6px; border-radius:4px; background:#1e293b; font-family:Consolas, monospace; }
+        .footer { border-top:1px solid #334155; margin-top:35px; padding-top:15px; color:#94a3b8; font-size:9.5pt; }
+        @media (max-width:720px) { body { padding:20px 14px; font-size:10pt; } h1 { font-size:21pt; } table { font-size:9pt; } td, th { padding:7px; } .quicknav a { display:inline-block; } pre { white-space:pre-wrap; overflow-wrap:anywhere; } }
+        @media print { body { padding:0; max-width:none; } .site-nav { display:none; } .quicknav { display:none; } a { text-decoration:none; } }
+
+.hero{background:linear-gradient(120deg,#12304b,#142135);border:1px solid #285278;border-radius:8px;padding:22px 24px;margin:16px 0 23px;}
+.hero h2{margin:0 0 8px;background:none;border:0;padding:0;color:#bae6fd;font-size:18pt;}
+.hero p{margin:0 0 8px;color:#dbeafe;}
+.gridcards{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin:16px 0 24px;}
+.gridcards .card{background:#18263b;border:1px solid #334155;border-radius:6px;padding:16px;}
+.gridcards .card h3{margin:0 0 7px;font-size:12pt;}
+.gridcards .card p{font-size:10.5pt;margin:0;color:#cbd5e1;}
+.gridcards .card a{text-decoration:none;}
+.kicker{color:#7dd3fc;font-size:9pt;letter-spacing:.1em;text-transform:uppercase;font-weight:700;}
+.lede{color:#cbd5e1;font-size:12pt;}
+code{overflow-wrap:anywhere;}
+nav.site-nav{position:relative}
+@media print{.hero{background:#1e293b !important}.gridcards{grid-template-columns:1fr 1fr;}}
+    .site-nav a:focus-visible, .quicknav a:focus-visible { outline: 2px solid #7dd3fc; outline-offset: 3px; }
+    td, th { overflow-wrap: anywhere; }
+  </style>
+</head>
+<body>
+<nav aria-label="ドキュメント" class="site-nav">
+<a class="brand" href="https://dptgames.github.io/">DPT Games</a>
+<a href="index.html">銃器システム</a>
+<a aria-current="page" class="active" href="demo_input.html">射撃場デモ</a>
+<a href="projectiles.html">弾体</a>
+<a href="../demo_input.html" lang="en">English</a>
+<a href="../ko/demo_input.html" lang="ko">한국어</a>
+</nav>
+<main>
+
+<h1 id="top">射撃場デモ</h1>
+<p class="subtitle">付属の銃器、弾薬プロファイル、移動する標的を試す</p>
+<div class="hero">
+<h2>射撃場を起動する</h2>
+<p>シーン <code>Firearms_DemoScene/Firearms_DemoScene.unity</code> を開き、プレイモードに入ります。初期状態では SMLE Mk III が選択されています。二連式ショットガンに切り替えると、シェルの装填と交換を試せます。.455 Service Revolver に切り替えると、シリンダーを開閉できます。</p>
+<p>デモが制御するのはカメラだけです。独自の移動処理や入力があるゲームでは、 <a href="index.html#integration">プレイヤーコントローラーを接続する</a>を参照してください。</p>
+</div>
+<nav aria-label="このページの内容" class="quicknav"><strong>このページの内容</strong>
+<a href="#controls">操作方法</a>
+<a href="#examples">付属の銃器を試す</a>
+<a href="#setup">デモのセットアップ</a>
+<a href="#inspector">カメラと HUD</a>
+<a href="#targets">標的</a>
+<a href="#input">入力の互換性</a>
+<a href="#limits">トラブルシューティング</a>
+</nav>
+<section aria-labelledby="controls"><h2 id="controls">デフォルトの操作</h2>
+<table class="compact"><thead><tr><th scope="col">入力</th><th scope="col">デモでの動作</th></tr>
+</thead><tbody>
+<tr><td><kbd>1</kbd>–<kbd>9</kbd></td><td>対応する銃器スロットを選択します。</td></tr>
+<tr><td>マウスホイール</td><td>有効な場合は銃器スロットを順に切り替えます。可変倍率の照準器を使用中は倍率を切り替えます。</td></tr>
+<tr><td>マウス移動 / 右クリック</td><td>視点移動 / 照準をのぞく（ADS）</td></tr>
+<tr><td>左クリック</td><td>発射するか、解除済みのカーソルを再度ロックします。Charged Shots が有効な場合は、長押しでチャージし、離すと発射します。</td></tr>
+<tr><td><kbd>R</kbd> / <kbd>B</kbd></td><td>リロード / アクションの作動</td></tr>
+<tr><td><kbd>V</kbd> / <kbd>F</kbd></td><td>銃剣の切替 / 短押しで突き、長押ししてドラッグ後に離すと薙ぎ払い</td></tr>
+<tr><td><kbd>Esc</kbd> / <kbd>H</kbd></td><td>カーソルのロック解除 / 操作ガイドの表示切替</td></tr>
+<tr><td><kbd>I</kbd></td><td>弾薬を確認</td></tr>
+<tr><td><kbd>G</kbd></td><td>セーフティの切替</td></tr>
+<tr><td><kbd>M</kbd></td><td>有効な射撃モードを順に切り替え（対応モデルのみ）</td></tr>
+<tr><td><kbd>P</kbd></td><td>支持具を展開または収納（対応モデルのみ）</td></tr>
+<tr><td><kbd>C</kbd></td><td>シリンダーを回転（対応モデルのみ）</td></tr>
+<tr><td><kbd>T</kbd></td><td>次の装填に使う弾薬プロファイルを切替</td></tr>
+<tr><td><kbd>L</kbd> / <kbd>K</kbd></td><td>アタッチされたランチャーを発射 / リロード（割り当て済みの場合）</td></tr>
+<tr><td><kbd>Backspace</kbd></td><td>デモの標的をリセット</td></tr>
+</tbody></table>
+</section>
+<section aria-labelledby="examples">
+<h2 id="examples">付属の銃器を試す</h2>
+<p>付属の射撃場では、 <kbd>1</kbd> で SMLE Mk III、 <kbd>2</kbd> で二連式ショットガン、 <kbd>3</kbd> で .455 Service Revolver、 <kbd>4</kbd> で MG08/15、 <kbd>5</kbd> で 39M Submachine Gun、 <kbd>6</kbd> で GP-35 を選択します。独自のシーンでは、そのシーンの <strong>Weapon Slots</strong>が使われます。</p>
+<div class="gridcards">
+<div class="card">
+<h3>SMLE Mk III</h3>
+<p>発射して、ボルトの動きと弾倉表示の更新を確認します。 <kbd>B</kbd> は準備ができていればアクションを作動させます。数回発射してからリロードし、クリップや単発の弾薬がどのように装填されるか確認します。</p>
+</div>
+<div class="card">
+<h3>二連式ショットガン</h3>
+<p>両方の銃身にシェルを装填した状態で、 <kbd>T</kbd> で別の弾薬タイプを選び、 <kbd>R</kbd> でシェルを交換します。このサンプルでは <strong>Replace Loaded Ammo On Reload</strong>が有効です。選択したタイプの予備シェルがあることを確認してください。</p>
+</div>
+<div class="card">
+<h3>.455 Service Revolver</h3>
+<p>入力 <kbd>B</kbd> でシリンダーを開き、 <kbd>C</kbd> で回転させます。再度 <kbd>B</kbd> を押すと閉じます。発射後、 <kbd>R</kbd> でリロードし、HUD で各薬室の状態を確認します。</p>
+</div>
+
+<div class="card"><h3>MG08/15</h3>
+<p>発射時やドラム交換時のベルトの動きを確認します。 <kbd>P</kbd> で支持具を切り替え、展開時と収納時の反動を比較します。熱モジュールがある場合は、ゲーム内で連続発射して蒸気の表示と冷却の挙動を確認できます。</p>
+</div>
+<div class="card"><h3>39M Submachine Gun</h3>
+<p>弾倉を交換し、 <kbd>M</kbd>で有効な射撃モードを切り替えます。弾倉ハウジングとセレクターの動きを確認します。</p>
+</div>
+<div class="card"><h3>GP-35</h3>
+<p>弾が残っている弾倉と空の弾倉の両方でリロードし、スライド、弾倉の排出、リロードアニメーションの違いを確認します。</p>
+</div></div>
+<p>リロード前に <kbd>T</kbd> を押して、 <strong>Selected</strong> と薬室の表示を比較します。選択したタイプは次回のリロードで使われ、薬室表示にはすでに装填された弾薬が表示されます。</p>
+</section>
+<section aria-labelledby="setup">
+<h2 id="setup">デモに別の銃器を追加する</h2>
+<ol>
+<li>銃器をシーンに配置します。銃器を切り替えても有効なままのコントローラーオブジェクトに、単一の <code>DPT_FirearmDemoInput</code> を追加するか、既存のコンポーネントを使います。</li>
+<li>カメラを <strong>View Camera</strong>に割り当てます。カメラは銃器の階層の外に配置し、独立したシーンオブジェクトにできます。未指定の場合、デモは Main Camera、次に有効なシーンカメラを探します。カメラが複数ある場合は使用するものを明示的に割り当てます。</li>
+<li>銃器が 1 つの場合は <strong>Firearm</strong>に割り当てます。複数を切り替える場合は、シーン上のインスタンスを <strong>Weapon Slots</strong> に追加し、表示名を設定します。個別に有効化できるよう、各銃器の階層は分けてください。</li>
+<li>0 始まりの <strong>Starting Weapon Index</strong>を設定します。ホイール操作を使う場合は <strong>Mouse Wheel Weapon Switch</strong> を有効にします。 <strong>Align Weapon Positions On Switch</strong> は、切替前の銃器の照準ルート位置を維持します。</li>
+<li>シーンを作り直す場合は、 <strong>Hud</strong> と任意の <strong>Player Binding</strong> を割り当てます。切替中も HUD を表示するには、銃器の階層の外に置きます。</li>
+</ol>
+<p>デモ UI や独自のボタンから、 <code>EquipWeapon(int index)</code>, <code>CycleWeapon(int direction)</code>, <code>CycleDemoAmmoType()</code> および <code>ResetTargets()</code> を呼び出すこともできます。</p>
+
+<p>照準ルート、銃口、腰だめ姿勢と ADS 姿勢の参照はスロットごとに任意で設定できます。 <strong>Override Camera Offsets</strong> や <strong>Override Forward Direction</strong> は銃器固有の値が必要な場合にだけ使います。銃器を切り替えると保留中の射撃とチャージが取り消されますが、弾薬状態は維持されます。</p>
+</section>
+<section aria-labelledby="inspector">
+<h2 id="inspector">カメラ、照準マーク、HUD</h2>
+<p>デモは <code>DPT_FirearmAim</code> を現在の銃器にバインドします。各銃器の腰だめ姿勢と ADS 姿勢のマーカーを割り当てるか、カメラオフセットを指定します。Aim コンポーネントに保存済みのマーカーがあれば、デモのマーカーより優先されます。</p>
+<table>
+<thead><tr><th scope="col">設定</th><th scope="col">用途</th></tr>
+</thead>
+<tbody>
+<tr><td><strong>Aim Root / Muzzle Point / View Direction Reference</strong></td><td>回転させる銃器ルートと、前方を決めるための参照を選びます。各スロットで個別に指定できます。</td></tr>
+<tr><td><strong>View Forward Mode</strong></td><td><strong>Root To Muzzle</strong> はルートから銃口へ向かう直線を使います。 <strong>Reference Forward</strong> は参照のローカル +Z を使います。 <strong>Root Forward</strong> はルートの +Z を使います。モデルが逆を向いている場合は <strong>Reverse View Direction</strong> を使用します。</td></tr>
+<tr><td><strong>Override Camera Offsets</strong></td><td>対象の姿勢にマーカーがない場合に、スロット固有の腰だめおよび ADS のオフセットを指定します。</td></tr>
+<tr><td><strong>Mouse Sensitivity / Aim Sensitivity Multiplier</strong></td><td>通常の視点移動と照準中それぞれのマウス感度を調整します。</td></tr>
+<tr><td><strong>Show Crosshair / Show Aim Debug Rays</strong></td><td>デモの照準マークを切り替えたり、シーンビューでカメラのレイや銃口の向きを確認したりします。</td></tr>
+<tr><td><strong>Show Controls Overlay / Capture Cursor On Start</strong></td><td>起動時に操作ガイドを表示するか、カーソルをロックするかを選択します。</td></tr>
+</tbody>
+</table>
+<p>銃器の <a href="index.html#aim">Aim Calibration</a> を使うと、プレハブモードで腰だめと ADS の姿勢を保存できます。 <a href="index.html#hud">HUD Feedback</a> はヒットマーカー、セーフティの点滅、弾薬表示の設定に使います。</p>
+
+<p>別々の姿勢を設定するには <strong>Reloading → Reload Pose</strong> と <strong>Reloading → Ammo Inspection</strong> を使います。対応する銃器では、 <kbd>I</kbd> で弾薬を確認できます。可変倍率照準器を装備している場合は、右クリックを押したままホイールを回して倍率を変更します。</p>
+</section>
+<section aria-labelledby="targets">
+<h2 id="targets">移動する標的</h2>
+<p><code>DPT_FirearmMovingTarget</code> は標的を初期位置から移動させ、最初のヒット後は物理演算に切り替えます。別の標的を追加するにはコライダーと Rigidbody を付けてから、 <strong>Move Speed</strong>, <strong>Move Distance</strong> および <strong>Impact Force</strong>を設定します。 <strong>Release Constraints On Hit</strong> を有効にすると、標的が転がるようになります。</p>
+<p>最初にヒットした際にエフェクトを再生するには、 <code>VFX_Impact_Sparks</code> を標的の <strong>Hit Effect Prefab</strong> に割り当てます。 <kbd>Backspace</kbd> で、再び狙えるようにシーン内で有効な標的をリセットします。</p>
+</section>
+<section aria-labelledby="input">
+<h2 id="input">入力の互換性</h2>
+<p>デモアセンブリをコンパイルするには <strong>Unity Input System</strong> パッケージが必要です。新しい Input System を使用するには、 <strong>Project Settings → Player → Active Input Handling</strong>で Input System または <strong>Both</strong> を選択します。従来の Input Manager だけを有効にしている場合は、 <code>Mouse X</code> と <code>Mouse Y</code>を含む従来のキーボード・マウス入力を読み取ります。従来の Input Manager を使用する場合も、アセンブリは Input System パッケージに依存します。</p>
+<div class="tip">ゲームプレイに組み込む場合は、自前の入力を <code>DPT_FirearmPlayerBinding</code> または <code>DPT_Firearm</code>へ渡してください。デモの入力コンポーネントはサンプルシーン向けです。</div>
+</section>
+<section aria-labelledby="limits">
+<h2 id="limits">トラブルシューティング</h2>
+<table>
+<thead><tr><th scope="col">症状</th><th scope="col">確認する点</th></tr>
+</thead>
+<tbody>
+<tr><td>視点移動や発射が反応しない。</td><td>ゲームビューをクリックしてカーソルをロックします。カメラ、銃器スロット、入力方式を確認してください。</td></tr>
+<tr><td>ショットガンをリロードしても同じシェルが入る。</td><td>選択したプロファイル、予備弾数、各薬室で優先される装填タイプを確認します。すべて装填済みの弾薬を入れ替えるには、交換を有効にします。</td></tr>
+<tr><td>銃器またはカメラが逆を向く。</td><td>View Forward Mode とその参照を確認します。シーンビューで銃口マーカーと保存した腰だめ／ADS の姿勢を確認してください。</td></tr>
+<tr><td>銃器が 1 つしか選択できない。</td><td>各スロットの参照が独立したシーン上の銃器になっているか、またコントローラーが切替対象の階層の外にあるかを確認します。</td></tr>
+<tr><td>HUD が空白、または切替時に消える。</td><td>HUD を切替対象の銃器階層の外に置き、常に有効になるようにします。コントローラーの HUD 参照と <a href="index.html#hud-layout">UI Toolkit のレイアウトおよびパネルのチェックリスト</a>を確認します。</td></tr>
+</tbody>
+</table>
+</section>
+</main>
+<footer class="footer">
+<p>DPT Games · Functional Firearms · <a href="mailto:support.dptgames@gmail.com">サポートに問い合わせる</a> · <a href="#top">ページ上部へ</a></p>
+</footer>
+</body>
+</html>
+

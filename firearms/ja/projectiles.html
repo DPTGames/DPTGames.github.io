@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+
+<html lang="ja">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<meta content="Unity で弾体、弾薬、着弾エフェクト、ダメージと表面反応を設定する手順です。" name="description"/>
+<title>弾体と着弾 | DPT Games Functional Firearms</title>
+<style>
+*, *::before, *::after { box-sizing: border-box; }
+        @page { size: A4; margin: 15mm 15mm; background-color: #0f172a; }
+        body {
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            color: #f8fafc;
+            background-color: #0f172a;
+            margin: 0; padding: 40px;
+            font-size: 11pt; line-height: 1.5;
+        }
+        h1, h2, h3, h4 { color: #38bdf8; margin-bottom: 10px; }
+        h1 { font-size: 26pt; border-bottom: 2px solid #1e293b; padding-bottom: 10px; margin-top: 0; color: #bae6fd; }
+        h2 { font-size: 16pt; background-color: #1e293b; padding: 8px 12px; border-left: 5px solid #38bdf8; page-break-after: avoid; margin-top: 25px; }
+        h3 { font-size: 13pt; page-break-after: avoid; color: #7dd3fc; margin-top: 20px; }
+        p { margin: 0 0 12px 0; }
+        table { width: 100%; border-collapse: collapse; margin: 15px 0; page-break-inside: auto; }
+        tr { page-break-inside: avoid; }
+        th, td { border: 1px solid #334155; padding: 10px; text-align: left; vertical-align: top; }
+        th { background-color: #1e293b; color: #7dd3fc; font-weight: bold; font-size: 10.5pt; }
+        td { background-color: #0f172a; }
+        td strong { color: #bae6fd; }
+        td code { font-size: 9.5pt; }
+        ul, ol { margin: 10px 0 15px 0; padding-left: 25px; }
+        li { margin-bottom: 6px; }
+        .subtitle { font-size: 14pt; color: #94a3b8; margin-bottom: 25px; font-style: italic; }
+        .note { background-color: #1e293b; border-left: 4px solid #10b981; padding: 12px; margin: 15px 0; page-break-inside: avoid; }
+        .warning { background-color: #1e293b; border-left: 4px solid #ef4444; padding: 12px; margin: 15px 0; page-break-inside: avoid; }
+        .perf { background-color: #0c1f12; border-left: 4px solid #4ade80; padding: 12px; margin: 15px 0; page-break-inside: avoid; }
+        .tip { background-color: #1a1a2e; border-left: 4px solid #a78bfa; padding: 12px; margin: 15px 0; page-break-inside: avoid; }
+        code, pre { font-family: 'Consolas', 'Courier New', monospace; background-color: #020617; color: #a5f3fc; border-radius: 4px; font-size: 10pt; }
+        code { padding: 2px 5px; }
+        pre { padding: 12px; margin: 10px 0; overflow-x: auto; line-height: 1.6; }
+        .badge {
+            display: inline-block;
+            background-color: #166534;
+            color: #4ade80;
+            font-size: 8.5pt;
+            font-weight: bold;
+            padding: 2px 8px;
+            border-radius: 3px;
+            letter-spacing: 0.05em;
+            vertical-align: middle;
+            margin-left: 6px;
+        }
+        .badge-blue { background-color: #1e3a5f; color: #7dd3fc; }
+        .badge-orange { background-color: #431407; color: #fb923c; }
+        .badge-purple { background-color: #2e1065; color: #c4b5fd; }
+        .state-arrow { color: #38bdf8; font-weight: bold; margin: 0 4px; }
+        .state-label {
+            display: inline-block;
+            background-color: #1e293b;
+            border: 1px solid #334155;
+            color: #bae6fd;
+            font-family: 'Consolas', monospace;
+            font-size: 9.5pt;
+            padding: 2px 8px;
+            border-radius: 3px;
+        }
+        .divider { border: none; border-top: 1px solid #1e293b; margin: 30px 0; }
+         .note a {
+        color: #38bdf8;
+        text-decoration: none; 
+        transition: color 0.2s ease-in-out;
+    }
+
+    .note a:hover {
+        color: #7dd3fc;
+        text-decoration: underline; 
+    }
+    
+        html { scroll-behavior: smooth; }
+        body { max-width: 1180px; margin: 0 auto; }
+        a { color: #38bdf8; }
+        .site-nav { display:flex; gap:14px; flex-wrap:wrap; align-items:center; background:#1e293b; padding:12px 15px; border-bottom:2px solid #38bdf8; margin-bottom:20px; border-radius:5px; justify-content:flex-start; }
+        .site-nav a { color:#e2e8f0; text-decoration:none; padding:4px 3px; }
+        .site-nav a:hover, .site-nav a.active { color:#7dd3fc; text-decoration:underline; }
+        .site-nav .brand { color:#38bdf8; margin-right:0; }
+        .quicknav { background:#1e293b; padding:15px; border-radius:6px; margin-bottom:30px; border:1px solid #334155; line-height:2.25; }
+        .quicknav strong { color:#38bdf8; display:block; margin-bottom:5px; }
+        .quicknav a { color:#a5f3fc; text-decoration:none; margin-right:16px; white-space:nowrap; }
+        .quicknav a:hover { text-decoration:underline; }
+        .small { color:#94a3b8; font-size:9.5pt; }
+        .panel { background:#1e293b; border:1px solid #334155; border-radius:5px; padding:15px; margin:14px 0; }
+        kbd { border:1px solid #475569; padding:2px 6px; border-radius:4px; background:#1e293b; font-family:Consolas, monospace; }
+        .footer { border-top:1px solid #334155; margin-top:35px; padding-top:15px; color:#94a3b8; font-size:9.5pt; }
+        @media (max-width:720px) { body { padding:20px 14px; font-size:10pt; } h1 { font-size:21pt; } table { font-size:9pt; } td, th { padding:7px; } .quicknav a { display:inline-block; } pre { white-space:pre-wrap; overflow-wrap:anywhere; } }
+        @media print { body { padding:0; max-width:none; } .site-nav { display:none; } .quicknav { display:none; } a { text-decoration:none; } }
+
+.hero{background:linear-gradient(120deg,#12304b,#142135);border:1px solid #285278;border-radius:8px;padding:22px 24px;margin:16px 0 23px;}
+.hero h2{margin:0 0 8px;background:none;border:0;padding:0;color:#bae6fd;font-size:18pt;}
+.hero p{margin:0 0 8px;color:#dbeafe;}
+.gridcards{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin:16px 0 24px;}
+.gridcards .card{background:#18263b;border:1px solid #334155;border-radius:6px;padding:16px;}
+.gridcards .card h3{margin:0 0 7px;font-size:12pt;}
+.gridcards .card p{font-size:10.5pt;margin:0;color:#cbd5e1;}
+.gridcards .card a{text-decoration:none;}
+.kicker{color:#7dd3fc;font-size:9pt;letter-spacing:.1em;text-transform:uppercase;font-weight:700;}
+.lede{color:#cbd5e1;font-size:12pt;}
+code{overflow-wrap:anywhere;}
+nav.site-nav{position:relative}
+@media print{.hero{background:#1e293b !important}.gridcards{grid-template-columns:1fr 1fr;}}
+    .site-nav a:focus-visible, .quicknav a:focus-visible { outline: 2px solid #7dd3fc; outline-offset: 3px; }
+    td, th { overflow-wrap: anywhere; }
+  </style>
+</head>
+<body>
+<nav aria-label="ドキュメント" class="site-nav">
+<a class="brand" href="https://dptgames.github.io/">DPT Games</a>
+<a href="index.html">銃器システム</a>
+<a href="demo_input.html">射撃場デモ</a>
+<a aria-current="page" class="active" href="projectiles.html">弾体</a>
+<a href="../projectiles.html" lang="en">English</a>
+<a href="../ko/projectiles.html" lang="ko">한국어</a>
+</nav>
+<main>
+
+<h1 id="top">弾体と着弾</h1>
+<p class="subtitle">射撃方式、弾薬プロファイルの上書き、表面の反応とダメージ</p>
+<div class="hero">
+<h2>射撃を設定する</h2>
+<p>装填した弾薬によって発射する弾体が決まります。弾体プレハブは射程、飛行、ダメージ、着弾エフェクトを制御します。複数の弾薬タイプで同じ弾体プレハブを使うことも、プロファイルごとに異なるものを指定することもできます。</p>
+</div>
+<nav aria-label="このページの内容" class="quicknav"><strong>このページの内容</strong>
+<a href="#setup">クイックセットアップ</a>
+<a href="#modes">射撃方式</a>
+<a href="#inspector">弾体の設定</a>
+<a href="#ammo-profiles">弾薬プロファイル</a><a href="#explosive-ammo">爆発性弾薬</a>
+<a href="#surfaces">表面ルール</a>
+<a href="#lifecycle">ライフサイクル</a>
+<a href="#effects">エフェクトとオーディオ</a>
+<a href="#damage">ダメージ</a>
+<a href="#shake">着弾時の揺れ</a>
+<a href="#api">スクリプト API</a>
+<a href="#perf">パフォーマンス</a>
+<a href="#troubleshoot">トラブルシューティング</a>
+</nav>
+<section aria-labelledby="setup">
+<h2 id="setup">クイックセットアップ</h2>
+<ol>
+<li>同梱の弾体（ <code>303_Bullet</code> や <code>Buckshot</code>）を複製します。または、新しいプレハブのルートに Rigidbody を付けて、 <code>DPT_FirearmProjectile</code> を追加します。</li>
+<li>設定の <strong>Shot Type</strong> を <strong>Hitscan</strong> または <strong>Swept Projectile</strong>に設定します。対象レイヤーと最大射程を確認してください。</li>
+<li>プレハブを銃器の <strong>Projectile Prefab</strong> へ割り当てます。特定の弾薬で別の弾体を使うには、弾薬プロファイルにある <strong>Projectile Prefab</strong> へ割り当てます。</li>
+<li>射撃場でテストします。標的がダメージを受けるようにするには、ヒットするオブジェクトまたはその親に対応する <a href="#damage">ダメージ受信コンポーネント</a> を追加します。</li>
+</ol>
+<div class="note">タブの <strong>Ammunition → Projectiles &amp; Impacts</strong> を開くと、既定の弾体と弾薬プロファイルで指定された上書きを確認できます。射撃方式の設定は弾薬プロファイルではなく弾体プレハブにあります。プロファイルごとに独立した設定が必要ならプレハブを複製します。同じタブの <strong>Compare Projectiles</strong> で並べて比較できます。</div>
+</section>
+<section aria-labelledby="modes">
+<h2 id="modes">Hitscan と Swept Projectile</h2>
+<table>
+<thead><tr><th scope="col">方式</th><th scope="col">画面上の見え方</th><th scope="col">ヒットの検出方法</th></tr>
+</thead>
+<tbody>
+<tr><td><strong>Hitscan</strong></td><td>即時ヒット。必要に応じてエフェクトを表示し、停止した表面には弾体の残骸を埋め込みます。</td><td>銃器は射線に沿って最初のヒットを検出します。接触時に弾体インスタンスを生成し、ダメージ、エフェクト、その後の表面反応を処理します。</td></tr>
+<tr><td><strong>Swept Projectile</strong></td><td>飛行する弾体が表示されます。重力と抗力を任意で設定できます。</td><td>物理演算ステップごとに弾体が進んだ距離をスイープし、その経路上のヒットを処理します。</td></tr>
+</tbody>
+</table>
+<p>射撃は銃口から始まります。拡散には装填済み弾薬のプロファイル値を使い、プロファイルがなければ銃器の既定値を使います。クロスヘア収束を有効にすると、拡散を適用する前の射撃方向を銃口からカメラの照準点に向けます。</p>
+
+<p>銃器ごとに命中精度を変更するには、 <a href="index.html#runtime-modifiers"><code>AccuracySpreadMultiplier</code></a>を使います。どちらの射撃方式でも、チャージ射撃はリリース時にダメージを調整します。 <a href="#explosive-ammo">時限信管</a> ではスイープ方式の飛行を使用します。</p>
+</section>
+<section aria-labelledby="inspector">
+<h2 id="inspector">弾体の設定</h2>
+<table>
+<thead><tr><th scope="col">項目</th><th scope="col">説明</th></tr>
+</thead>
+<tbody>
+<tr><td><strong>Damage</strong></td><td>弾体 1 個あたりの基礎ダメージです。装填済みの弾薬プロファイルの倍率と着弾時の速度によって実際の値が変わります。</td></tr>
+<tr><td><strong>Muzzle Velocity</strong></td><td>スイープ方式での飛行の初速で、表面ルールでも使われます。弾薬プロファイル側で倍率を指定できます。</td></tr>
+<tr><td><strong>Maximum Range</strong></td><td>最大移動距離（Unity のメートル単位）です。貫通や跳弾より前に移動した距離も上限に含まれます。</td></tr>
+<tr><td><strong>Collision Layers</strong></td><td>ヒット対象のレイヤーです。トリガーコライダーは無視します。</td></tr>
+<tr><td><strong>Use Gravity / Gravity Multiplier / Linear Drag</strong></td><td>重力は経路を曲げ、抗力は弾体を減速させます。Hitscan は直線状のレイを区間ごとに処理します。</td></tr>
+<tr><td><strong>Fallback Lifetime</strong></td><td>スイープ方式の弾体が飛び続けられる最長時間です。</td></tr>
+<tr><td><strong>Physics Impact Impulse</strong></td><td>接触時に非キネマティックな Rigidbody に加える任意の力です。残存速度の割合に応じて力積が変わります。</td></tr>
+</tbody>
+</table>
+<p>移動はスクリプトが制御し、弾体の Rigidbody をキネマティックにします。シーンビューでプレビューするには、銃器の <a href="index.html#aim">射程、弾道、またはダメージのギズモ</a>を有効にします。ギズモには経路上の障害物は反映されません。</p>
+</section>
+<section aria-labelledby="ammo-profiles">
+<h2 id="ammo-profiles">弾薬プロファイルの設定</h2>
+<p>メニューの <strong>Create &gt; DPT Games &gt; Firearms &gt; Ammunition Type</strong> でプロファイルを作成できます。または、 <a href="index.html#ammunition">Create Ammunition Profile</a>で銃器の設定を複製できます。</p>
+<table>
+<thead><tr><th scope="col">プロファイル項目</th><th scope="col">説明</th></tr>
+</thead>
+<tbody>
+<tr><td><strong>Display Name</strong></td><td>HUD に表示する名前です。空白の場合はアセット名を使用します。</td></tr>
+<tr><td><strong>Projectile Prefab</strong></td><td>任意の上書きです。空欄の場合は銃器側の弾体を使用します。</td></tr>
+<tr><td><strong>Projectile Count / Spread Degrees</strong></td><td>カートリッジまたはシェル 1 個につき生成する仮想弾体の数と、拡散コーンの半角です。</td></tr>
+<tr><td><strong>Damage Multiplier / Velocity Multiplier</strong></td><td>弾体のヒットごとのダメージと初速を倍率で調整します。</td></tr>
+<tr><td><strong>Live Round Prefab / Spent Casing Prefab / Loading Visual Prefab</strong></td><td>排出または個別装填に使う任意の表示モデルです。</td></tr>
+<tr><td><strong>Shot Sounds</strong></td><td>銃器側の発射音より優先される任意のクリップです。</td></tr>
+<tr><td><strong>Max Visual Impact Pellets / Max Audible Impact Pellets</strong></td><td>着弾エフェクトを生成したり着弾音を再生したりできるペレットの数です。0 を指定すると、そのカテゴリではすべてのペレットが対象になります。</td></tr>
+</tbody>
+</table>
+<p>予備弾はシェルまたはカートリッジの個数で数えます。シェルから何個のペレットが発射されても、シェル 1 個の装填で消費する予備弾は 1 つです。</p>
+</section>
+<section aria-labelledby="explosive-ammo"><h2 id="explosive-ammo">爆発性弾薬</h2>
+<p>メニューから <strong>DPT Games → Firearms → Explosion</strong> アセットを作成し、弾薬プロファイルの <strong>Explosive Ammo → Explosion</strong> に割り当てます。 <strong>On Impact</strong> では、どちらの弾体方式でも接触時に爆発します。 <strong>Timed Fuse</strong> はスイープ方式の弾体を使います。弾体が止まってもタイマーは進みます。Explosion アセットで爆発半径、ダメージ、影響対象のレイヤー、任意の遮蔽物レイヤーを設定します。エフェクト、サウンド、画面の揺れは任意です。プレイモードでプロファイルを装填し、ダメージ減衰と遮蔽物の挙動を確認します。爆発 1 回につき各受信コンポーネントがダメージを 1 回だけ受けることを確認してください。</p>
+<p><code>Detonated</code> と <code>onDetonate</code> で爆発位置を受け取り、ゲームプレイのエフェクトに使えます。遮蔽物マスクは任意です。各ダメージ受信コンポーネントは爆発 1 回につき 1 回だけ処理されます。</p>
+</section>
+<section aria-labelledby="surfaces">
+<h2 id="surfaces">表面ルール</h2>
+<p>弾体プレハブの <strong>Surface Interaction</strong> を設定するには、 <code>DPT_FirearmProjectile</code> コンポーネント内の同名項目を開きます。 <strong>Layer Rules</strong> は上から順に評価されます。特定のレイヤーのルールは汎用ルールより先に置いてください。対象の表面は <strong>Any</strong>, <strong>Horizontal Only</strong> または <strong>Vertical Only</strong> から選び、 <strong>Horizontal Dot Threshold</strong> でヒット法線を評価します。一致するルールがなければ既定の Stop になります。</p>
+<table>
+<thead><tr><th scope="col">反応</th><th scope="col">動作</th></tr>
+</thead>
+<tbody>
+<tr><td><strong>Stop</strong></td><td>ヒット位置で停止し、設定されていれば最後の着弾エフェクトを表示します。</td></tr>
+<tr><td><strong>Penetrate</strong></td><td>最小速度を満たし、最大厚さ以内に出口があればそのまま進みます。通過後は設定した割合の速度を維持します。</td></tr>
+<tr><td><strong>Ricochet</strong></td><td>速度と角度がルールの条件を満たせば、表面で反射します。角度は表面法線から測るため、値が大きいほど表面に沿った浅い接触が必要です。</td></tr>
+<tr><td><strong>Automatic</strong></td><td>条件を満たす場合はまず跳弾、次に貫通を試します。どちらも実行できなければ停止します。</td></tr>
+</tbody>
+</table>
+<p><strong>Max Penetrations</strong>, <strong>Max Ricochets</strong> および <strong>Maximum Contacts Per Step</strong> で、弾体ごとの衝突処理量を制限できます。貫通判定に失敗する場合はコライダーの形状と出口までの厚さを確認します。</p>
+</section>
+<section aria-labelledby="lifecycle">
+<h2 id="lifecycle">弾体のライフサイクルと残骸</h2>
+<p>飛行中のモデルには <strong>Normal Bullet Visual</strong> を、弾体停止時に残す任意のモデルには <strong>Deformed Bullet Visual</strong> を指定します。停止時にそのモデルを表示するには <strong>Show Deformed Bullet On Impact</strong> を有効にします。 <strong>Embed Depth</strong> は表面にモデルが埋まる深さです。 <strong>Lifetime After Impact</strong> は停止後に弾体がシーンに残る時間です。0 にすると着弾直後に弾体を削除します。</p>
+<p>接触ごとに個別のエフェクトや <code>Impacted</code> イベントを発生させられます。貫通や跳弾の後も進み続ける弾体では、停止または寿命切れまで通常の飛行モデルが使われます。</p>
+</section>
+<section aria-labelledby="effects">
+<h2 id="effects">着弾エフェクトとオーディオ</h2>
+<ul>
+<li><strong>Impact Effect Prefab</strong> はヒット位置に生成され、ヒットしたオブジェクトに追従します。砂煙、痕跡、または組み合わせたエフェクトに使用できます。 <strong>Impact Effect Lifetime</strong> はエフェクトがシーンに残る時間を制限します。</li>
+<li><strong>Override Impact Effect</strong> は表面ルールごとに代替エフェクトを指定します。上書きを有効にしてプレハブ欄を空にすると、該当する表面の既定エフェクトを無効にできます。</li>
+<li><strong>Spalling Effect Prefab</strong> は破片、砂煙、火花などのエフェクトを別途追加します。 <strong>Spalling Scale</strong> はエフェクトを元のサイズに対する倍率で調整します。</li>
+<li><strong>Impact Sounds</strong> と <strong>Impact Volume</strong> は既定のオーディオを制御します。表面ルールでクリップを置き換えたりミュートしたり、音量に倍率を適用できます。</li>
+<li>コンポーネント <strong>Impact</strong> を設定するには、 <code>DPT_FirearmProjectile</code>内の同名セクションで任意の <strong>Impact Audio Source</strong> を指定します。これにより、ヒット位置で再生するときにそのミキサールーティング、ピッチ、空間設定を使えます。未指定なら既定の 3D 再生になります。使用するクリップは <strong>Impact Sounds</strong> か <strong>Layer Rules</strong> のエントリで選びます。</li>
+</ul>
+<p>パッケージ付属の <code>VFX_Impact_Dust</code> と <code>VFX_Impact_Sparks</code> は <code>VFX</code>にあります。同梱の弾体は既定で砂煙を使い、射撃場では移動標的への最初のヒットに火花を使います。</p>
+</section>
+<section aria-labelledby="damage">
+<h2 id="damage">ダメージの連携</h2>
+<p>インターフェース <code>IDPT_FirearmDamageable</code> を、ヒットするオブジェクトまたはその親に実装します。弾体はダメージ量、ワールド座標の位置、方向、発生元の GameObject を渡します。ダメージにはプロファイルのダメージ倍率と初速に対する現在速度が反映されます。速度による倍率は基礎値の 100% が上限です。銃剣によるヒットにも同じ受信インターフェースが使われます。</p>
+<pre><code>using DPT.Firearms.Runtime;
+using UnityEngine;
+
+public sealed class ExampleDamageReceiver : MonoBehaviour, IDPT_FirearmDamageable
+{
+    [SerializeField] private float health = 100f;
+
+    public void ReceiveFirearmHit(float damage, Vector3 point, Vector3 direction, GameObject source)
+    {
+        health = Mathf.Max(0f, health - damage);
+    }
+}</code></pre>
+<p>インスペクターで体力システムに接続するには、 <code>DPT_FirearmDamageRelay</code>を追加します。ダメージ量を受けるコールバックは <strong>On Damage</strong> 、引数なしのコールバックは <strong>On Hit</strong> 、すべてのヒット情報を受ける C# イベントは <code>Hit</code> を使います。</p>
+
+<h3 id="detailed-hits">接触コライダーと弾薬プロファイルを取得する</h3>
+<p>インターフェース <code>IDPT_FirearmDetailedDamageable</code> を実装すると、 <code>DPT_FirearmHitInfo</code> を弾体または Hitscan の直接接触時に受け取れます。コライダー、法線、弾薬プロファイル、着弾速度、貫通数、跳弾数、ショット ID とペレット番号が含まれます。このインターフェースは <code>IDPT_FirearmDamageable</code>を継承します。爆発半径など、他の発生源に対応するには元のコールバックも実装してください。既存のリレーからは <code>DetailedHit</code> と <code>LastHitInfo</code>も利用できます。</p>
+<p><strong>インスペクターと C# のコールバック:</strong> ダメージリレーは、 <strong>On Detailed Hit</strong> でゲーム内の直接接触を通知し、C# では <code>DetailedHit</code> を通知します。同じ詳細接触に対して <strong>On Damage</strong> と <strong>On Hit</strong>も呼び出されます。同じヒットを二重計上しないよう、体力を更新するのはコールバック 1 つだけにしてください。 <code>HasDetailedHitInfo</code> を使うと、 <code>LastHitInfo</code> に詳細なヒットデータがあるか確認できます。</p>
+<p>インターフェース <code>IDPT_FirearmHitResponseProvider</code> を使うと、直接ダメージの適用前にカスタムのヒット反応を返せます。既定の反応は弾体の設定を変えません。カスタム反応ではダメージを拒否したり、貫通に上限を設けたりできます。貫通や跳弾を要求する場合も、一致する表面ルールとその制限を満たす必要があります。コールバック中にコライダーを移動・削除しないでください。</p>
+</section>
+<section aria-labelledby="shake">
+<h2 id="shake">弾体着弾時のカメラの揺れ</h2>
+<p>弾体プレハブで <strong>Impact Shake</strong> セクションを、 <code>DPT_FirearmProjectile</code>コンポーネント内で開きます。 <strong>Impact Shake Magnitude</strong>, <strong>Impact Shake Duration</strong> および <strong>Impact Shake Radius</strong>を設定します。強度を 0 にすると揺れが無効になります。揺れを適用する各カメラには <code>DPT_FirearmCameraShakeReceiver</code> を追加します。発射時に揺らすには、銃器で <a href="index.html#recoil">Recoil &amp; Firing Shake</a> を設定します。</p>
+</section>
+<section aria-labelledby="api">
+<h2 id="api">スクリプト API とイベント</h2>
+<table>
+<thead><tr><th scope="col">メンバー</th><th scope="col">用途</th></tr>
+</thead>
+<tbody>
+<tr><td><code>Initialize</code></td><td>生成した弾体の所有者と飛行方向を設定します。オーバーロードでは、ダメージと速度の倍率や、着弾音・エフェクト用のフラグも指定できます。通常の銃器の射撃からは自動で呼ばれます。</td></tr>
+<tr><td><code>Impacted</code></td><td>貫通の入口や跳弾を含む各ヒット位置を受け取ります。</td></tr>
+<tr><td><code>onImpact</code></td><td>弾体が表面で停止したときに発火する UnityEvent です。</td></tr>
+<tr><td><code>Velocity</code> / <code>HasImpacted</code></td><td>現在の弾体の状態を読み取ります。</td></tr>
+</tbody>
+</table>
+</section>
+<section aria-labelledby="perf">
+<h2 id="perf">パフォーマンス</h2>
+<p>ペレット数が多い場合は、弾薬プロファイルで着弾エフェクトとサウンドの対象ペレット数を制限します。長く表示する必要がなければ、着弾エフェクトと停止した弾体の寿命を短くします。衝突対象レイヤーは必要なものだけに絞り、1 回の射撃で複数回接触する表面には接触回数の上限を設定してください。</p>
+</section>
+<section aria-labelledby="troubleshoot">
+<h2 id="troubleshoot">トラブルシューティング</h2>
+<table>
+<thead><tr><th scope="col">症状</th><th scope="col">確認する点</th></tr>
+</thead>
+<tbody>
+<tr><td>ヒット時にエフェクトは出るが体力が減らない。</td><td>コライダーまたはその親にダメージ受信コンポーネントがあるか確認します。ダメージリレーを使う場合は、イベントを体力スクリプトに接続します。</td></tr>
+<tr><td>弾体が標的をすり抜ける、または当たらない。</td><td>コライダー、衝突レイヤー、射程、一致した表面ルールを確認します。</td></tr>
+<tr><td>貫通も跳弾も発生しない。</td><td>ルールの順番、上限、着弾時の速度、選んだ反応の角度や出口の条件を確認します。</td></tr>
+<tr><td>弾体を変更すると他の銃器にも反映される。</td><td>別々の設定を使う場合は弾体プレハブを複製し、銃器または弾薬プロファイルの参照を更新します。</td></tr>
+<tr><td>設定した射程より手前で射撃が止まる。</td><td>停止反応がある表面を確認します。Swept Projectile では Fallback Lifetime、重力、抗力も確認します。</td></tr>
+</tbody>
+</table>
+</section>
+</main>
+<footer class="footer">
+<p>DPT Games · Functional Firearms · <a href="mailto:support.dptgames@gmail.com">サポートに問い合わせる</a> · <a href="#top">ページ上部へ</a></p>
+</footer>
+</body>
+</html>
+

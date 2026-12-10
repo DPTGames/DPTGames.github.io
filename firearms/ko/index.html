@@ -1,0 +1,670 @@
+<!DOCTYPE html>
+
+<html lang="ko">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<meta content="DPT Games Functional Firearms의 Unity 무기 설정, 탄약, 절차적 작동 및 플레이어 연동 문서." name="description"/>
+<title>DPT Games Functional Firearms System</title>
+<style>
+*, *::before, *::after { box-sizing: border-box; }
+        @page { size: A4; margin: 15mm 15mm; background-color: #0f172a; }
+        body {
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            color: #f8fafc;
+            background-color: #0f172a;
+            margin: 0; padding: 40px;
+            font-size: 11pt; line-height: 1.5;
+        }
+        h1, h2, h3, h4 { color: #38bdf8; margin-bottom: 10px; }
+        h1 { font-size: 26pt; border-bottom: 2px solid #1e293b; padding-bottom: 10px; margin-top: 0; color: #bae6fd; }
+        h2 { font-size: 16pt; background-color: #1e293b; padding: 8px 12px; border-left: 5px solid #38bdf8; page-break-after: avoid; margin-top: 25px; }
+        h3 { font-size: 13pt; page-break-after: avoid; color: #7dd3fc; margin-top: 20px; }
+        p { margin: 0 0 12px 0; }
+        table { width: 100%; border-collapse: collapse; margin: 15px 0; page-break-inside: auto; }
+        tr { page-break-inside: avoid; }
+        th, td { border: 1px solid #334155; padding: 10px; text-align: left; vertical-align: top; }
+        th { background-color: #1e293b; color: #7dd3fc; font-weight: bold; font-size: 10.5pt; }
+        td { background-color: #0f172a; }
+        td strong { color: #bae6fd; }
+        td code { font-size: 9.5pt; }
+        ul, ol { margin: 10px 0 15px 0; padding-left: 25px; }
+        li { margin-bottom: 6px; }
+        .subtitle { font-size: 14pt; color: #94a3b8; margin-bottom: 25px; font-style: italic; }
+        .note { background-color: #1e293b; border-left: 4px solid #10b981; padding: 12px; margin: 15px 0; page-break-inside: avoid; }
+        .warning { background-color: #1e293b; border-left: 4px solid #ef4444; padding: 12px; margin: 15px 0; page-break-inside: avoid; }
+        .perf { background-color: #0c1f12; border-left: 4px solid #4ade80; padding: 12px; margin: 15px 0; page-break-inside: avoid; }
+        .tip { background-color: #1a1a2e; border-left: 4px solid #a78bfa; padding: 12px; margin: 15px 0; page-break-inside: avoid; }
+        code, pre { font-family: 'Consolas', 'Courier New', monospace; background-color: #020617; color: #a5f3fc; border-radius: 4px; font-size: 10pt; }
+        code { padding: 2px 5px; }
+        pre { padding: 12px; margin: 10px 0; overflow-x: auto; line-height: 1.6; }
+        .badge {
+            display: inline-block;
+            background-color: #166534;
+            color: #4ade80;
+            font-size: 8.5pt;
+            font-weight: bold;
+            padding: 2px 8px;
+            border-radius: 3px;
+            letter-spacing: 0.05em;
+            vertical-align: middle;
+            margin-left: 6px;
+        }
+        .badge-blue { background-color: #1e3a5f; color: #7dd3fc; }
+        .badge-orange { background-color: #431407; color: #fb923c; }
+        .badge-purple { background-color: #2e1065; color: #c4b5fd; }
+        .state-arrow { color: #38bdf8; font-weight: bold; margin: 0 4px; }
+        .state-label {
+            display: inline-block;
+            background-color: #1e293b;
+            border: 1px solid #334155;
+            color: #bae6fd;
+            font-family: 'Consolas', monospace;
+            font-size: 9.5pt;
+            padding: 2px 8px;
+            border-radius: 3px;
+        }
+        .divider { border: none; border-top: 1px solid #1e293b; margin: 30px 0; }
+         .note a {
+        color: #38bdf8;
+        text-decoration: none; 
+        transition: color 0.2s ease-in-out;
+    }
+
+    .note a:hover {
+        color: #7dd3fc;
+        text-decoration: underline; 
+    }
+    
+        html { scroll-behavior: smooth; }
+        body { max-width: 1180px; margin: 0 auto; }
+        a { color: #38bdf8; }
+        .site-nav { display:flex; gap:14px; flex-wrap:wrap; align-items:center; background:#1e293b; padding:12px 15px; border-bottom:2px solid #38bdf8; margin-bottom:20px; border-radius:5px; justify-content:flex-start; }
+        .site-nav a { color:#e2e8f0; text-decoration:none; padding:4px 3px; }
+        .site-nav a:hover, .site-nav a.active { color:#7dd3fc; text-decoration:underline; }
+        .site-nav .brand { color:#38bdf8; margin-right:0; }
+        .quicknav { background:#1e293b; padding:15px; border-radius:6px; margin-bottom:30px; border:1px solid #334155; line-height:2.25; }
+        .quicknav strong { color:#38bdf8; display:block; margin-bottom:5px; }
+        .quicknav a { color:#a5f3fc; text-decoration:none; margin-right:16px; white-space:nowrap; }
+        .quicknav a:hover { text-decoration:underline; }
+        .small { color:#94a3b8; font-size:9.5pt; }
+        .panel { background:#1e293b; border:1px solid #334155; border-radius:5px; padding:15px; margin:14px 0; }
+        kbd { border:1px solid #475569; padding:2px 6px; border-radius:4px; background:#1e293b; font-family:Consolas, monospace; }
+        .footer { border-top:1px solid #334155; margin-top:35px; padding-top:15px; color:#94a3b8; font-size:9.5pt; }
+        @media (max-width:720px) { body { padding:20px 14px; font-size:10pt; } h1 { font-size:21pt; } table { font-size:9pt; } td, th { padding:7px; } .quicknav a { display:inline-block; } pre { white-space:pre-wrap; overflow-wrap:anywhere; } }
+        @media print { body { padding:0; max-width:none; } .site-nav { display:none; } .quicknav { display:none; } a { text-decoration:none; } }
+
+.hero{background:linear-gradient(120deg,#12304b,#142135);border:1px solid #285278;border-radius:8px;padding:22px 24px;margin:16px 0 23px;}
+.hero h2{margin:0 0 8px;background:none;border:0;padding:0;color:#bae6fd;font-size:18pt;}
+.hero p{margin:0 0 8px;color:#dbeafe;}
+.gridcards{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin:16px 0 24px;}
+.gridcards .card{background:#18263b;border:1px solid #334155;border-radius:6px;padding:16px;}
+.gridcards .card h3{margin:0 0 7px;font-size:12pt;}
+.gridcards .card p{font-size:10.5pt;margin:0;color:#cbd5e1;}
+.gridcards .card a{text-decoration:none;}
+.kicker{color:#7dd3fc;font-size:9pt;letter-spacing:.1em;text-transform:uppercase;font-weight:700;}
+.lede{color:#cbd5e1;font-size:12pt;}
+code{overflow-wrap:anywhere;}
+nav.site-nav{position:relative}
+@media print{.hero{background:#1e293b !important}.gridcards{grid-template-columns:1fr 1fr;}}
+    .site-nav a:focus-visible, .quicknav a:focus-visible { outline: 2px solid #7dd3fc; outline-offset: 3px; }
+    td, th { overflow-wrap: anywhere; }
+  
+.inspector-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 16px; }
+.inspector-grid figure { margin: 0; background: #111c2e; border: 1px solid #334155; border-radius: 9px; overflow: hidden; }
+.inspector-image { display: block; background: #383838; border-bottom: 1px solid #334155; }
+.inspector-image img { display: block; width: 100%; height: auto; }
+.inspector-grid figcaption { padding: 11px 14px; }
+.inspector-grid figcaption > a { font-weight: bold; }
+.inspector-grid figcaption > span { display: block; color: #cbd5e1; margin-top: 4px; }
+.inspector-grid a:focus-visible { outline: 2px solid #7dd3fc; outline-offset: -3px; }
+@media print { .inspector-grid { grid-template-columns: 1fr 1fr; } .inspector-grid figure { break-inside: avoid; } }
+</style>
+</head>
+<body>
+<nav aria-label="문서" class="site-nav">
+<a class="brand" href="https://dptgames.github.io/">DPT Games</a>
+<a aria-current="page" class="active" href="index.html">무기 시스템</a>
+<a href="demo_input.html">사격장 데모</a>
+<a href="projectiles.html">투사체</a>
+<a href="../index.html" lang="en" hreflang="en">English</a>
+<a href="../ja/index.html" lang="ja" hreflang="ja">日本語</a>
+</nav>
+<main>
+
+<h1 id="top">DPT Games Functional Firearms System</h1>
+<p class="subtitle">Unity 6.3.27f2 이상 · Universal Render Pipeline(URP)</p>
+<div class="hero">
+<h2>무기 설정</h2>
+<p><code>DPT_Firearm</code>은 발사, 탄약, 재장전 상태를 관리합니다. 선택적 컴포넌트로 가동 부품, 장전 애니메이션, 조준 및 반동을 처리할 수 있습니다. 탄약 프로필에서 투사체를 선택하고 발사 동작을 설정합니다.</p>
+<p><a href="demo_input.html">사격장 데모</a>에서 준비된 프리팹을 시험하거나 <a href="#quick">빠른 시작</a>를 따라 직접 만든 모델을 설정하세요.</p>
+</div>
+<div class="gridcards">
+<div class="card"><h3><a href="demo_input.html">사격장 데모</a></h3>
+<p>조작, 무기 전환, 탄약 변경 및 표적 초기화를 설명합니다.</p>
+</div>
+<div class="card"><h3><a href="projectiles.html">투사체</a></h3>
+<p>발사 모드, 표면 규칙, 폭발 탄약, 피해와 충돌 효과를 설명합니다.</p>
+</div>
+</div>
+<nav aria-label="이 페이지의 내용" class="quicknav"><strong>이 페이지의 내용</strong>
+<a href="#quick">빠른 시작</a><a href="#inspector">무기 Inspector</a>
+<a href="#configuration">프리팹 설정</a>
+<a href="#ammunition">탄약</a>
+<a href="#loading">재장전</a>
+<a href="#advanced">절차적 작동</a>
+<a href="#controls-animation">안전장치 및 방아쇠</a>
+<a href="#bayonet">총검</a>
+<a href="#aim">조준 및 기즈모</a>
+<a href="#recoil">반동 및 흔들림</a>
+<a href="#effects">오디오 및 시각 효과</a>
+<a href="#integration">플레이어 바인딩 및 HUD</a>
+<a href="#events">이벤트 및 API</a>
+<a href="#architecture">어셈블리</a>
+<a href="#diagnostics">진단</a>
+<a href="#troubleshoot">문제 해결</a>
+<a href="#multi">다중 약실 설정</a></nav>
+<section aria-labelledby="quick"><h2 id="quick">빠른 시작</h2>
+<p>패키지와 공통 에디터 종속성인 DPT Core를 임포트하고 URP가 활성화되어 있는지 확인합니다. 사격장 데모를 임포트할 때 Unity Input System 패키지를 설치합니다. 데모가 입력에 반응하지 않는다면 <a href="demo_input.html#input">입력 호환성</a>를 참고하세요. <code>Assets/DPTGames/Firearms/Firearms_DemoScene</code>에서 <code>Firearms_DemoScene.unity</code>를 열고 Play Mode에서 샘플을 시험합니다.</p>
+<ol>
+<li>준비된 프리팹을 선택하거나 임포트한 모델의 루트에 <code>DPT_Firearm</code>을 추가합니다. 처음 설정할 때는 <strong>Setup</strong>을 열고 <strong>Auto Setup Firearm</strong>을 클릭합니다.</li>
+<li><strong>Weapon Configuration</strong>에서 작동 방식, 탄약 장전 방식 및 발사 모드를 확인합니다. 필요하면 <strong>Optional Features</strong>에서 모듈을 추가합니다.</li>
+<li><strong>Ammunition</strong>에서 투사체를 지정하고 <strong>Projectiles &amp; Impacts</strong>의 총구 마커를 확인합니다. 총구의 로컬 +Z가 발사 방향을 향해야 합니다. 총구와 탄피 배출 위치를 개별적으로 참조하려면 <strong>Chambers</strong>를 사용합니다.</li>
+<li>시작 탄 수와 예비탄을 설정합니다. <strong>Reloading</strong>과 <strong>Mechanism</strong>을 확인하여 선택한 작동 방식과 탄 공급 방식에 맞는지 확인하세요.</li>
+<li><strong>Setup Diagnostics</strong>에서 문제 항목을 클릭하면 해당 설정으로 이동합니다. Play Mode에서 Inspector의 조작 기능을 사용한 뒤 <strong>Runtime State</strong>를 펼쳐 약실, 탄창, 예비탄을 확인합니다.</li>
+</ol>
+</section>
+<section aria-labelledby="inspector"><h2 id="inspector">무기 Inspector</h2>
+<p>Inspector는 관련 설정을 탭별로 묶습니다. 재정의와 대체 설정은 탭 아래의 <strong>Show Advanced Settings</strong>를 켜서 표시합니다.</p>
+<div class="inspector-grid">
+<figure><a aria-label="설정 Inspector 스크린샷 원본 크기로 열기" class="inspector-image" href="../images/inspector-setup.webp"><img alt="Unity 무기 Inspector: SMLE Mk III의 자동 설정과 무기 구성." decoding="async" height="570" loading="lazy" src="../images/inspector-setup.webp" width="716"/></a><figcaption><a href="#configuration">Setup</a><span>SMLE Mk III의 자동 설정 및 무기 구성.</span></figcaption></figure>
+<figure><a aria-label="탄약 Inspector 스크린샷 원본 크기로 열기" class="inspector-image" href="../images/inspector-ammunition.webp"><img alt="Unity 무기 Inspector: 더블 배럴 샷건의 프로필 및 투사체 참조." decoding="async" height="773" loading="lazy" src="../images/inspector-ammunition.webp" width="716"/></a><figcaption><a href="#ammunition">Ammunition</a><span>더블 배럴 샷건의 프로필 및 투사체 참조.</span></figcaption></figure>
+<figure><a aria-label="재장전 Inspector 스크린샷 원본 크기로 열기" class="inspector-image" href="../images/inspector-reloading.webp"><img alt="Unity 무기 Inspector: MG08/15의 재장전과 탄띠 공급 설정." decoding="async" height="725" loading="lazy" src="../images/inspector-reloading.webp" width="716"/></a><figcaption><a href="#loading">Reloading</a><span>MG08/15의 장전 및 탄띠 공급 설정.</span></figcaption></figure>
+<figure><a aria-label="작동부 Inspector 스크린샷 원본 크기로 열기" class="inspector-image" href="../images/inspector-mechanism.webp"><img alt="Unity 무기 Inspector: 실린더가 옆으로 열리는 리볼버의 절차적 작동 조작부." decoding="async" height="725" loading="lazy" src="../images/inspector-mechanism.webp" width="716"/></a><figcaption><a href="#advanced">Mechanism</a><span>실린더가 옆으로 열리는 리볼버의 절차적 작동 설정.</span></figcaption></figure>
+<figure><a aria-label="조작 Inspector 스크린샷 원본 크기로 열기" class="inspector-image" href="../images/inspector-handling.webp"><img alt="Unity 무기 Inspector: GP-35의 조준 및 ADS 설정." decoding="async" height="761" loading="lazy" src="../images/inspector-handling.webp" width="716"/></a><figcaption><a href="#aim">Handling</a><span>GP-35의 조준 및 ADS 설정.</span></figcaption></figure>
+<figure><a aria-label="오디오 및 효과 Inspector 스크린샷 원본 크기로 열기" class="inspector-image" href="../images/inspector-audio-fx.webp"><img alt="Unity 무기 Inspector: MG08/15의 총구 효과, 증기 및 과열." decoding="async" height="735" loading="lazy" src="../images/inspector-audio-fx.webp" width="716"/></a><figcaption><a href="#effects">Audio &amp; FX</a><span>MG08/15의 총구 효과, 증기 및 과열.</span></figcaption></figure>
+</div></section>
+<section aria-labelledby="configuration"><h2 id="configuration">프리팹 설정 및 발사</h2>
+<table class="compact"><thead><tr><th scope="col">Inspector 섹션</th><th scope="col">주요 설정</th><th scope="col">설명</th></tr>
+</thead><tbody>
+<tr><td>Setup → Firing</td><td>Rounds Per Minute, Burst Size, Enable Charged Shots, Require Held Trigger Until Shot</td><td>Weapon Configuration에서 일반 Fire Mode를 선택합니다. 충전 발사는 선택 기능이며 누른 뒤 놓는 입력을 사용합니다.</td></tr>
+<tr><td>Ammunition</td><td>Magazine Capacity, Starting Magazine Rounds, Start Chambered, Starting Ammo Profile, Ammo Reserves</td><td>탄창 안의 탄과 약실에 장전된 탄은 별도로 계산합니다. 다중 약실의 초기 상태는 약실마다 정합니다.</td></tr>
+<tr><td>Reloading</td><td>Reload Type, Automatic Reload, Automatic Reload Delay, Reload Pose, Ammo Inspection</td><td>탄약 확인은 일반 재장전과 별개입니다. 선택적 탄창 및 탄띠 모듈도 여기에 표시됩니다.</td></tr>
+<tr><td>Magazine Display</td><td>Magazine Round Visuals, Magazine Follower, Follower Empty Offset</td><td>탄창 안의 상태를 시각적으로 표시하는 선택 기능입니다. 주로 탄창 급탄 방식에 사용합니다.</td></tr>
+<tr><td>Procedural Action</td><td>Action Type 및 각 작동 방식의 애니메이션 매개변수</td><td>설정은 별도 컴포넌트에 저장되지만 이 Inspector에서 편집합니다.</td></tr>
+<tr><td>Projectiles &amp; Impacts</td><td>Muzzle Point, Projectile Prefab, 프리팹별 시뮬레이션 모드</td><td>탄약 프로필에서 투사체뿐 아니라 산탄 개수와 탄 퍼짐을 재정의할 수 있습니다.</td></tr>
+<tr><td>Casing Ejection</td><td>Spent Casing Prefab, Live Round Prefab, 배출 물리, 수명 및 방향</td><td>탄피 프로필 프리팹이 무기 수준의 대체 설정보다 우선할 수 있습니다.</td></tr>
+<tr><td>Audio &amp; FX → Audio</td><td>전용 소스, 전체 및 범주별 볼륨, 피치 재정의, Detached Shot Audio</td><td>물리적인 탄창 교체에 별도 음향을 사용하는 경우, 재장전 소리와 탄창 소리가 서로 중복 재생되지 않습니다.</td></tr>
+<tr><td>Mechanism → Safety &amp; Fire Selector / Trigger Animation</td><td>안전장치 전용, 통합 선택 레버 또는 개별 조작 방식, 포즈 캡처 및 방아쇠 오프셋</td><td>활성화할 모드와 각 선택 레버 포즈를 설정합니다.</td></tr>
+<tr><td>Recoil &amp; Firing Shake</td><td>무기 및 카메라 반동 대상, 펼친 상태의 배율, 발사 흔들림</td><td>선택적 모듈인 <code>DPT_FirearmRecoil</code>이 필요합니다.</td></tr>
+<tr><td>Events / Runtime State</td><td>UnityEvent, Play Mode 탄약 선택 및 무기 상태</td><td>플레이 중 런타임 설정과 테스트 동작을 사용할 수 있습니다.</td></tr>
+<tr><td>Mechanism → Mechanical Action</td><td>Moving Parts, 타이밍, 이벤트 및 펼치기 동작</td><td>선택적 가동 부품 모듈입니다. 개별 포즈를 미리 보거나 캡처할 수 있습니다.</td></tr>
+<tr><td>Handling → Aim &amp; ADS</td><td>카메라 보정 및 조준</td><td>무기별 카메라/시점 설정입니다.</td></tr>
+<tr><td>Handling → Bayonet</td><td>선택적 총검 외형 및 움직임</td><td>찌르기와 휘두르기 연출 및 접촉 동작을 설정합니다.</td></tr>
+</tbody></table>
+<h3>Inspector 작업 순서</h3>
+<p>메인 Inspector의 탭은 Setup, Ammunition, Reloading, Mechanism, Handling 및 Audio &amp; FX입니다. Weapon Configuration에서 작동 방식, 급탄, 일반 발사 모드를 정합니다. Optional Features에서 관련 컴포넌트를 추가하거나 설정을 표시합니다. Show Advanced Settings로 재정의 및 대체 설정을 표시합니다. 링크로 원하는 설정으로 이동하고 Scene 뷰 미리 보기로 확인하세요.</p>
+<h3 id="auto-setup">신규 및 임포트 모델의 자동 설정</h3>
+<ol>
+<li>무기 인스턴스 하나를 선택하거나 Prefab Mode에서 엽니다. <strong>Setup → Auto Setup Firearm</strong>을 실행합니다. Auto Setup은 이름이 지정된 조작부와 조준기·총구 마커, 가동 부품, 탄창 시각 요소 및 임포트한 클립을 찾습니다. 비어 있는 참조를 채우고 각 가동 부품의 기본 애니메이션을 제안합니다.</li>
+<li>제안된 <strong>Model Forward</strong>를 확인합니다. 기존 총구 마커가 우선합니다. 익숙하지 않은 모델에서 Auto Detect는 식별할 수 있는 부품과 모델 형태로 전방을 추정합니다. <strong>Estimate Missing Aim Poses</strong>가 켜져 있으면 Auto Setup이 이름이 지정된 조준기나 조준선을 바탕으로 ADS 포즈를 추정합니다. 해당 참조가 없으면 무기 본체를 사용합니다. 생성된 <code>Muzzle_Point_Review</code>, <code>ADS_Camera_Pose_Review</code>, <code>Hip_Camera_Pose_Review</code>를 확인합니다. 원하는 축을 선택하고 <strong>Rebuild Review Markers</strong>를 사용하여 마커의 추정 위치를 갱신합니다. 저장한 마커는 Scene 뷰에서 계속 편집할 수 있습니다.</li>
+<li>제안된 작동 방식, 급탄, 발사 모드, 발사 속도 및 탄 용량을 검토합니다. <strong>Auto Setup Options</strong>에서 <strong>Suggest Configuration</strong>을 켜 두면 <strong>Auto Setup Category</strong>가 사용됩니다. 게임 프리셋에는 30발 완전 자동 소총, 6약실 리볼버, 2약실 더블 배럴이 있습니다. 펌프 프리셋은 Manual Cycling 및 개별 장전을 사용합니다. 모든 값을 변경할 수 있으며, Auto Setup은 기존 탄창 설정과 약실 구성을 유지합니다.</li>
+<li>지원되는 리그는 <strong>Review Imported Animation</strong>을 사용합니다. 빈 소리 슬롯에 기본 클립을 넣으려면 <strong>Use Package Sound Defaults</strong>를 켭니다. What Changed와 What to Review를 확인하고 Play Mode에서 결과를 시험합니다.</li>
+</ol>
+<p>특정 모델 계열의 인식을 개선하려면 Project 창에서 <strong>Create → DPT Games → Firearms → Auto Setup Aliases</strong>를 선택합니다. 별칭과 범주를 추가하세요. <strong>Source Folder</strong>는 일반적인 별칭의 적용 범위를 임포트 폴더 하나로 제한합니다. <strong>Ammunition Capacity</strong>에 양수를 입력하면 해당 모델의 기본 용량이 됩니다. Auto Setup이 모델을 식별하지 못하면 직접 범주를 고릅니다.</p>
+<h3 id="lod">프리팹 LOD 그룹 통합</h3>
+<p>Edit Mode에서 <strong>Setup → Prefab Setup → Consolidate LOD Groups</strong>를 엽니다. 도구는 무기의 고정 Renderer를 루트 그룹 하나로 통합합니다. 여러 레벨에서 같은 Renderer를 의도적으로 공유하는 경우를 포함해 기존의 LOD 인덱스는 그대로 유지됩니다. LOD에 배정되지 않은 고정 Renderer는 LOD0에서만 표시됩니다. 활성 및 비활성 LOD 그룹이 섞여 있다면 따로 처리해야 합니다. 분리 가능한 부품과 자식 무기는 자체 그룹을 유지합니다. 통합 후 전환 임계값, 페이드 설정, 탄약과 분리 부품의 가시성을 확인합니다.</p>
+<p>Unity가 지원하는 경우 제거 오버라이드는 중첩 프리팹과 FBX 링크를 유지합니다. Unity가 제거를 거부하면 이름이 표시된 중첩 인스턴스에만 <strong>Unpack This Instance</strong>를 제안할 수 있습니다. 취소하면 원래 그룹이 복원됩니다. 선택한 씬 인스턴스에 무기 루트 언팩이 필요하다면 Prefab Mode에서 다시 시도하세요. 저장하기 전에 전환을 확인하고 Undo 및 Redo로 통합 결과를 검토하세요.</p>
+<h3>방아쇠 해제와 지연 애니메이션</h3>
+<p><strong>Require Held Trigger Until Shot</strong>은 기본적으로 꺼져 있습니다. 반자동 모드에서는 짧게 클릭하더라도 발사 전 애니메이션이 완료된 뒤 발사될 수 있습니다. 자동 모드에서는 입력을 놓으면 새 발사가 시작되지 않지만 이미 대기 중인 발사는 완료될 수 있습니다. 점사도 남은 발사를 마칠 수 있습니다. 이 옵션을 켜면 입력 해제 시 대기 중인 발사를 취소합니다. 발사 취소, 재장전 또는 무기 비활성화는 여전히 발사 순서를 중단합니다. 지연 애니메이션이 있는 무기에서 짧은 클릭으로 설정을 시험하세요.</p>
+<h3 id="charged-shots">충전 발사</h3>
+<p><strong>Setup → Firing → Enable Charged Shots</strong>를 켭니다. 입력을 누르고 있는 동안 충전되며, 놓으면 한 번 발사됩니다. 기본 설정에서는 완전 충전까지 <strong>1초</strong>가 걸리며 <strong>일반 피해의 2배</strong>를 가합니다. 피해는 충전량에 따라 연속적으로 변하며 장전 탄약 및 장착 부품의 배율과 결합됩니다. 히트스캔, 스윕 투사체 및 폭발 피해는 입력을 놓는 순간의 피해 배율을 사용합니다.</p>
+<ul>
+<li><strong>Shot Charge Duration</strong>은 완전히 충전될 때까지의 시간을 정합니다. 완전히 충전되면 입력을 놓을 때까지 발사 준비 상태를 유지합니다.</li>
+<li><strong>Minimum Shot Charge</strong>는 0~1 범위의 최소 충전 비율입니다. 이 값보다 낮을 때 입력을 놓으면 충전이 취소되고 탄약은 소모되지 않습니다. 0이면 짧게 눌러 일반 피해로 발사할 수 있습니다.</li>
+<li><strong>Full Charge Damage Multiplier</strong>는 최대 피해 배율입니다. 충전 발사에도 일반 발사 간격과 발사 전 애니메이션이 적용됩니다.</li>
+</ul>
+<p>Play Mode Controls의 <strong>Hold Trigger</strong>와 <strong>Release Trigger</strong>로 시험합니다. 제공 HUD는 현재 충전 비율을 표시합니다. 안전장치, 재장전, 작동부 순환 및 무기 넣기는 충전을 취소합니다.</p>
+<h3 id="modular-parts">탈착식 부품과 가변 배율 조준경</h3>
+<ol>
+<li><strong>Setup → Optional Features → Modular Parts</strong>를 열고 <strong>Enable Modular Parts</strong>를 켭니다. 고유한 슬롯 ID와 탈착 모델 밖에 전용 자식 소켓을 추가합니다. 부품의 루트에 <strong>Firearm Attachment</strong>를 추가합니다. 특정 슬롯 전용 부품은 <strong>Compatible Slot</strong>을 설정합니다. 무기에 이미 장착된 부품은 소켓의 직계 자식이어야 하며 슬롯의 <strong>Part</strong> 필드에 지정되어야 합니다.</li>
+<li>Play Mode에서 Modular Parts의 <strong>Attach</strong> 및 <strong>Detach</strong>를 사용하거나 무기의 <code>TryAttach</code>와 <code>TryDetach</code>를 호출합니다. 장착하면 기존 씬 인스턴스가 소켓에 맞춰집니다. 분리하면 현재 월드 위치와 회전을 유지한 인스턴스를 반환하므로 인벤토리나 컨트롤러에서 처리할 수 있습니다.</li>
+<li>필요에 따라 피해, 사거리, 퍼짐, 투사체 속도, 발사 볼륨 및 반동 배율을 정합니다. 부품은 발사 클립을 제공하거나 총구 섬광을 숨길 수 있습니다. 각 발사는 현재 장착된 부품을 사용합니다. 투사체가 비행한 뒤에는 해당 발사의 설정이 변경되지 않습니다. 접히는 부품은 <strong>Mechanical Action</strong>으로 피벗을 애니메이션하고, 접힌 상태에서 배율이 다르면 <code>SetAlternateState</code>를 호출합니다.</li>
+<li>광학 부품의 <strong>Zoom Steps</strong>를 오름차순으로 정합니다(예: 1, 2, 4). Aim 컨트롤러가 원근 카메라의 확대를 처리하도록 하려면 <strong>Control Field Of View</strong>를 활성화합니다. 데모에서는 조준을 유지한 채 마우스 휠을 돌립니다. 커스텀 컨트롤러에서는 <code>TryStepScopeZoom</code>을 호출하거나 <code>ScopeZoomMultiplier</code>를 읽어 직접 적용할 수 있습니다.</li>
+</ol>
+<p><strong>Handling → Aim &amp; ADS</strong>에서 <strong>Capture Hip Pose</strong>와 <strong>Capture ADS Pose</strong>로 커스텀 시점을 보정합니다. <strong>Align ADS to Muzzle Line</strong>은 ADS 마커를 지정된 보정점을 향하도록 회전합니다. Aim 컴포넌트가 카메라 위치와 회전을 제어한다면 <strong>Follow Weapon</strong>, 플레이어 컨트롤러가 제어한다면 <strong>External Camera</strong>를 사용합니다.</p>
+<h3 id="condition">상태 및 작동 불량</h3>
+<p><strong>Setup → Optional Features</strong>에서 <strong>Condition &amp; Reliability</strong>를 추가하고 초기 내구도, 오염도 및 발사당 변화량을 설정합니다. 기본 작동 불량 확률을 지정하고 마모, 오염 및 열에 따라 높일 수 있습니다. Play Mode에서 <strong>Runtime State</strong>를 확인합니다. 사격장 데모에서는 <kbd>B</kbd>로 작동 불량을 해소합니다. 게임에서 정비 기능을 구현할 때 <code>DPT_FirearmCondition.Clean()</code> 및 <code>Repair()</code>를 사용합니다.</p>
+</section>
+<section aria-labelledby="ammunition"><h2 id="ammunition">탄약 및 탄약 프로필</h2>
+<p><strong>Ammunition → Use Ammo Types</strong>를 켜면 <code>DPT_FirearmAmmoType</code> ScriptableObject 에셋을 사용할 수 있습니다. <strong>Create → DPT Games → Firearms → Ammunition Type</strong>으로 각 프로필을 만들고 투사체 프리팹을 지정합니다. 표준탄, 대체 탄종, 산탄 또는 슬러그를 프로필로 구성할 수 있습니다.</p>
+<table class="compact"><thead><tr><th scope="col">필드</th><th scope="col">의미</th></tr>
+</thead><tbody>
+<tr><td><strong>Starting Ammo Profile</strong>(고급 보기에서는 Default Ammo Type)</td><td>무기의 초기 선택입니다. 약실에 별도 재정의가 없으면 처음 장전되는 탄약에도 적용됩니다.</td></tr>
+<tr><td><strong>Ammo Reserves</strong></td><td>탄약 프로필별 별도 예비탄 수량입니다. 재장전에 사용할 탄종을 각각 추가합니다. 기본 탄종에도 예비탄이 필요하다면 예비탄 항목을 추가해야 합니다.</td></tr>
+<tr><td><strong>Starting Rounds</strong>(예비탄 항목)</td><td>해당 프로필의 예비 카트리지 또는 샷건 셸 수입니다. 산탄 셸 한 발은 산탄 알갱이가 9개여도 탄약 1발로 계산합니다.</td></tr>
+<tr><td><strong>Unlimited Reserve</strong></td><td>재장전할 때 예비탄이 줄어들지 않습니다.</td></tr>
+<tr><td><strong>Chamber Starting/Preferred Ammo Type</strong></td><td>다중 약실의 선택적 재정의입니다. 예를 들어 샷건의 총열마다 다른 프로필을 지정할 수 있습니다. 약실별 재장전 선호 유형이 있으면 해당 약실에서 무기의 현재 선택보다 우선할 수 있습니다.</td></tr>
+<tr><td><strong>Fallback Projectile Prefab</strong></td><td>현재 선택된 탄약 프로필에 별도 투사체 프리팹이 없을 때 사용합니다.</td></tr>
+</tbody></table>
+<div class="panel"><strong>예: SMLE Mk III</strong>
+<table class="compact"><tbody><tr><td>Use Ammo Types</td><td>활성화</td></tr>
+<tr><td>Default Ammo Type</td><td>.303 표준 프로필</td></tr>
+<tr><td>Ammo Reserves / Element 0</td><td>.303 표준 프로필(예: 예비탄 50발)</td></tr>
+<tr><td>Starting Magazine Rounds / Start Chambered</td><td>원하는 초기 상태 및 전체 탄약 구성에 맞춰 설정합니다.</td></tr>
+<tr><td>Reload Type</td><td>Stripper Clips</td></tr>
+</tbody></table>
+</div>
+<h3>다음 재장전에 사용할 탄약 전환</h3>
+<p>Play Mode에서 <strong>Runtime State</strong>를 열어 <strong>Select Reload Ammo</strong>를 선택하거나 <strong>Next Reload Ammo Type</strong>을 사용합니다. 선택은 앞으로 장전할 탄에만 영향을 줍니다. 이미 탄창이나 약실에 있는 탄은 바뀌지 않습니다. 약실별 Preferred Reload Ammo Type이 이 선택을 재정의할 수 있습니다.</p>
+<p>예비탄이 있는 다른 적격 탄종이 없으면 순환 버튼이 비활성화됩니다. 예비탄이 남은 프로필이 하나뿐이면 탄종을 순환해도 선택이 바뀌지 않습니다. 직접 선택 필드에서는 예비탄이 없는 할당 프로필을 선택할 수 있지만, 실제로 장전하려면 예비탄을 보충하거나 Unlimited Reserve를 활성화해야 합니다.</p>
+<div class="warning"><strong>프로필 문제 해결:</strong> 표준 카트리지의 <strong>Projectile Count = 9</strong>라면 탄 한 발에서 투사체가 아홉 개 발사될 수 있습니다. 일반적인 단일 탄두 .303 탄약은 1로 설정하세요. 산탄처럼 실제 게임에서 여러 투사체를 내보내도록 만든 셸에만 1보다 큰 값을 사용합니다.</div><p>게임 내 탄도 설정은 <a href="projectiles.html#ammo-profiles">탄약 프로필 설정</a>를, 총열과 실린더 설정은 <a href="#multi">다중 약실 설정</a>을 참고하세요.</p>
+</section>
+<section aria-labelledby="loading"><h2 id="loading">재장전 및 탄약 확인</h2>
+<table class="compact"><thead><tr><th scope="col">Reload Type</th><th scope="col">예상 동작</th></tr>
+</thead><tbody>
+<tr><td>Full Magazine</td><td>탄창 단위로 재장전합니다.</td></tr>
+<tr><td>Individual Rounds</td><td>설정한 타이밍에 탄을 한 발씩 삽입합니다.</td></tr>
+<tr><td>Stripper Clips</td><td>장전 클립의 탄을 옮깁니다. SMLE의 Rounds Per Load는 일반적으로 5입니다. 소량의 빈자리는 선택적으로 탄을 한 발씩 보충할 수 있습니다.</td></tr>
+<tr><td>Single Chamber</td><td>직접 접근 가능한 약실 하나를 장전합니다. 보통 절차적 꺾임 동작을 선택적으로 사용합니다.</td></tr>
+<tr><td>Multi Chamber</td><td>샷건 총열 또는 리볼버 실린더의 개별 약실을 장전합니다. <code>DPT_FirearmMultiChamber</code>를 사용합니다.</td></tr>
+</tbody></table>
+<p>업그레이드나 장비로 타이밍을 조정하려면 <a href="#runtime-modifiers">런타임 능력치 배율</a>와 그 재장전 적용 범위 설명을 참고하세요.</p>
+<h3>재장전 포즈 및 탄약 확인</h3>
+<p>Reloading 탭에는 재장전 포즈와 탄약 확인 포즈가 따로 있습니다. <strong>Reload Pose</strong>는 일반 재장전 중 무기의 위치와 회전을 변경합니다. <strong>Ammo Inspection</strong>은 탄을 교체하지 않고 무기를 따로 확인하는 기능입니다. 두 포즈는 <code>DPT_FirearmAim</code>으로 무기별 저장이 가능합니다. Aim 컴포넌트가 없으면 Add Reload Pose 또는 Add Inspection Pose를 사용합니다.</p>
+<table class="compact"><thead><tr><th scope="col">Ammo Inspection Action</th><th scope="col">표시 동작</th></tr>
+</thead><tbody><tr><td>Automatic</td><td>먼저 호환되는 장착 탄창 확인을 선택하고, 없으면 절차적인 작동부 동작을 선택합니다. 둘 다 없으면 포즈만 사용합니다.</td></tr>
+<tr><td>Pose Only</td><td>확인 포즈로 이동하여 기구를 움직이지 않고 포즈를 유지합니다.</td></tr>
+<tr><td>Open Action</td><td>지원되는 경우 기존 절차적 확인 동작을 사용합니다.</td></tr>
+<tr><td>Check Magazine</td><td>탄창을 잠시 빼고 다시 삽입합니다. 새 탄창을 생성하지 않고 탄 수를 변경하지도 않습니다.</td></tr>
+</tbody></table>
+<p><strong>Inspect When Fully Loaded</strong>를 켜면 완전히 장전된 상태에서 재장전 입력으로 탄약을 확인할 수 있습니다. <strong>Fully Loaded Inspection Hold Duration</strong>은 기본 2초이며 전용 확인 동작의 포즈 유지 시간도 제어합니다. 데모에서는 탄 수와 관계없이 <kbd>I</kbd>로 확인을 요청합니다. 스크립트에서는 <code>InspectAmmo()</code>를 호출합니다.</p>
+<ol><li>확인 동작을 선택하고 <strong>Use Inspection Pose</strong>를 켭니다.</li>
+<li>Inspection Position Offset과 Inspection Rotation Offset을 설정합니다. 진입 및 복귀 시간과 보간을 조정합니다.</li>
+<li>Preview Pose와 Scene 뷰 핸들을 사용해 카메라 기준으로 포즈를 검토합니다. 프리팹을 저장하거나 Play Mode에 들어가기 전에 미리 보기를 중지합니다.</li>
+<li>Check Magazine에서는 Inspection Magazine Offset, Rotation 및 Move Duration을 조정합니다. 확인을 마친 뒤 장착 탄창은 원래 위치와 회전으로 돌아갑니다.</li>
+<li>완전히 장전된 상태에서 <kbd>I</kbd>와 Reload로 확인 동작을 시험합니다. 일반 재장전 포즈가 별도로 유지되는지 확인합니다.</li>
+</ol>
+<div class="note"><strong>호환성:</strong> 기존 구성에서는 확인 포즈를 활성화하기 전에는 꺼져 있습니다. Animator만 사용하는 모든 무기에 공통으로 적용되는 내장 절차적 확인 동작은 없습니다. Open Action은 기존 작동부 컨트롤러를 사용합니다. 무기별로 서로 다른 탄약 상태에서 시험하세요. 데모는 확인 포즈를 자동 적용하지만 자체 컨트롤러를 사용하는 경우 포즈를 직접 적용해야 합니다.</div><h3>장전 클립 및 개별 탄 삽입 연출</h3>
+<p>SMLE의 클립 장전을 표시하려면 <strong>Loading Visual Root</strong>, 선택 사항인 <strong>Loading Device</strong>, <strong>Loading Contents</strong>를 지정합니다. 절차적 Bolt Action 설정은 가이드 이동, 삽입 동작 및 개별 탄 표시를 제어합니다. <strong>Allow Single Round Top Off With Clips</strong>는 클립 전체가 들어갈 공간이 없을 때 탄을 한 발씩 보충하도록 합니다. 별도 <strong>Single Round Loading Visual</strong>에는 기존 씬 오브젝트 또는 재사용 가능한 프리팹을 지정할 수 있습니다.</p>
+<p>탄창에 장전하는 모션과 약실로 급탄하는 모션은 서로 다릅니다. 클립 외형은 탄창에 탄을 넣는 모습을 표현합니다. <strong>Animate Cartridge Feeding</strong>은 볼트가 닫히는 동안 보이는 탄창 속 탄 하나를 약실로 옮깁니다. 탄과 탄창 팔로어가 예상대로 움직이도록 Magazine Round Visuals를 <strong>아래에서 위로</strong> 정렬하세요.</p>
+<h3 id="launchers">독립형 및 부착형 발사기</h3>
+<p>부착형 발사기는 독립된 탄약, 총구 및 재장전 설정을 가진 별도 <code>DPT_Firearm</code>을 사용합니다. 부착하려면 발사기를 본체의 자식으로 두고 <strong>Setup → Attached Launcher</strong>에 지정합니다. 본체 또는 Player Binding에서 <code>FireLauncher()</code>와 <code>ReloadLauncher()</code>를 호출합니다. 데모는 <kbd>L</kbd>과 <kbd>K</kbd>를 사용합니다. 본체와 발사기의 안전장치 상태를 시험하고 재장전이 발사기의 예비탄에 적용되는지 확인하세요.</p>
+<h3 id="animator">Animator로 구동하는 재장전</h3>
+<p><strong>Mechanism → Animator Integration</strong>의 <strong>Animator</strong>와 <strong>Use Animator Triggers</strong>로 <code>Fire</code>, <code>DryFire</code>, <code>Reload</code> 및 <code>Cycle</code>을 보냅니다. 애니메이션 이벤트로 재장전하려면 지원하는 재장전 모드에서 <strong>Reload Uses Animation Events</strong>를 켭니다. 클립을 자식에서 재생한다면 Animator와 같은 오브젝트에 <code>DPT_FirearmReloadAnimationRelay</code>를 추가합니다.</p>
+<table>
+<thead><tr><th scope="col">애니메이션 이벤트</th><th scope="col">호출 시점</th></tr>
+</thead>
+<tbody>
+<tr><td><code>OpenReloadAction</code></td><td>필요한 경우 작동부가 열리는 지점에서 호출합니다.</td></tr>
+<tr><td><code>InsertReloadRoundAnimationEvent</code></td><td>개별 탄을 삽입할 때 각각 호출합니다.</td></tr>
+<tr><td><code>BeginReloadChargerAnimationEvent</code>, <code>InsertReloadChargerAnimationEvent</code>, <code>EjectReloadCharger</code></td><td>클립의 해당 애니메이션 단계마다 호출합니다.</td></tr>
+<tr><td><code>CompleteReload</code> / <code>CancelReload</code></td><td>재장전을 마치거나 중단된 애니메이션에서 빠져나옵니다.</td></tr>
+</tbody>
+</table>
+<div class="tip"><strong>재장전을 제어하는 방식은 하나만 선택합니다.</strong> 절차적 작동이 재장전을 처리한다면 <strong>Reload Uses Animation Events</strong>를 끕니다. Multi Chamber의 경우 약실 그룹과 절차적 작동을 직접 설정합니다.</div>
+</section>
+<section aria-labelledby="advanced">
+<h2 id="advanced">절차적 작동</h2>
+<p>필요하면 <strong>Procedural Action</strong>을 추가하고 <strong>Mechanism → Procedural Action</strong>에서 설정합니다. <strong>Setup → Weapon Configuration</strong>에서 정한 작동 방식과 급탄에 맞는 기구를 선택합니다.</p>
+<table>
+<thead><tr><th scope="col">Action Type</th><th scope="col">호환 설정</th></tr>
+</thead>
+<tbody>
+<tr><td><strong>Bolt Action</strong></td><td><strong>Full Magazine</strong>, <strong>Individual Rounds</strong> 또는 <strong>Stripper Clips</strong>.</td></tr>
+<tr><td><strong>Break Action</strong></td><td><strong>Single Chamber</strong> 또는 <strong>Action Kind</strong>가 <strong>Double Barrel</strong>인 <strong>Multi Chamber</strong>.</td></tr>
+<tr><td><strong>Revolver</strong></td><td><strong>Action Kind</strong>가 <strong>Revolver</strong>인 <strong>Multi Chamber</strong>.</td></tr>
+</tbody>
+</table>
+<h3 id="bolt">Bolt Action</h3>
+<ol>
+<li>움직이는 <strong>Bolt Transform</strong>을 닫힌 포즈 상태에서 지정합니다. SMLE 방식 발사 사이클에는 <strong>Manual Action</strong>을 활성화합니다. 발사 후 자동으로 사이클을 돌리려면 <strong>Auto Cycle After Shot</strong>을 설정합니다.</li>
+<li><strong>Bolt Movement</strong>에서 <strong>Initial Slide</strong>, <strong>Open Angle</strong>, <strong>Extraction Slide</strong> 및 <strong>Closing Slide</strong>를 조정합니다. 각 값은 휴지 상태 기준 오프셋입니다. 임포트된 축이 반대라면 <strong>Invert Bolt Travel Z</strong> 및 <strong>Invert Bolt Rotation Z</strong>로 이동과 회전을 따로 반전할 수 있습니다.</li>
+<li>단계별 시간과 <strong>Spent Case Ejection Point</strong>를 정합니다. 이 값은 탄피를 배출하기 전 추출 단계에서 볼트가 얼마나 이동할지 정합니다.</li>
+<li>탄 시각 요소를 지정하고 <strong>Animate Cartridge Extraction</strong> 또는 <strong>Animate Cartridge Feeding</strong>을 사용합니다. 약실의 탄과 탄피를 무기 안에 배치하고 탄창의 탄 표시 목록을 설정합니다.</li>
+</ol>
+<h4>클립 및 개별 장전</h4>
+<p><strong>Loading Visuals</strong>에서 기존 비활성 <strong>Loading Visual Root</strong>를 지정합니다. <strong>Animate Reload</strong>를 켜 절차적 볼트가 이 오브젝트를 움직이도록 합니다. <strong>Reload Animation</strong>에서 가이드 이동량, 삽입 이동량, 단계별 시간 및 장전 사이의 지연 시간을 정합니다.</p>
+<table>
+<thead><tr><th scope="col">Loading Visual Mode</th><th scope="col">계층 구조</th></tr>
+</thead>
+<tbody>
+<tr><td><strong>Whole Object</strong></td><td>장전에 사용하는 전체 계층 구조를 함께 움직입니다.</td></tr>
+<tr><td><strong>Contents Only</strong></td><td>루트 아래에 <strong>Loading Device</strong>와 <strong>Loading Contents</strong>를 배치합니다. Loading Contents의 각 자식 오브젝트에 보이는 탄을 한 발씩 둡니다.</td></tr>
+<tr><td><strong>Individual Rounds</strong></td><td>카트리지 하나의 외형을 사용합니다. 클립으로 다 채우지 못하는 탄을 보충할 때 <strong>Single Round Loading Visual</strong> 또는 실탄 프리팹을 사용합니다. 탄약 프로필에 별도 장전 외형을 지정할 수 있습니다.</td></tr>
+</tbody>
+</table>
+<p>애니메이션 대상에 물리 컴포넌트가 있다면 <strong>Disable Loading Physics</strong>를 사용합니다. <strong>Reload Closing Speed Multiplier</strong>는 장전 후 닫히는 속도를 조정합니다. <strong>Reload Closing Sound Override</strong>로 해당 단계에 별도 클립과 소스를 지정할 수 있습니다.</p>
+<h3 id="break-action">Break Action</h3>
+<p><strong>Hinge Pivot</strong>을 지정하고 로컬 <strong>Hinge Axis</strong>, 열리는 각도 및 지속 시간을 설정합니다. 움직이는 총열 및 약실 마커를 힌지 어셈블리의 자식으로 둡니다. <strong>Single Chamber</strong>에서 삽입 동작을 표시하려면 <strong>Loading Cartridge Visual</strong>과 시작 및 끝 포즈를 지정합니다.</p>
+<p>더블 배럴은 <strong>Multi Chamber Ammunition</strong>에서 약실마다 참조를 지정합니다. <strong>Opening Lever</strong>는 총열이 열리기 전에 레버를 움직입니다. <strong>Extractor Pivot</strong>은 추출 중에 움직일 수 있습니다. <strong>Ejection Fraction</strong>, <strong>Post Ejection Load Delay</strong>, <strong>Per Cartridge Duration</strong> 및 <strong>Between Cartridges Delay</strong>로 셸의 동작 순서를 제어합니다. <strong>Eject Existing Case Objects</strong>는 표시 중인 탄피 또는 탄을 배출하고 이후 장전을 위해 숨겨진 약실 외형을 다시 생성합니다.</p>
+<div class="tip">작동부가 열린 상태에서 각 셸의 끝 마커를 확인하세요. 장전 완료 포즈와 일치하도록 정렬하고 같은 가동 어셈블리 아래에 둡니다.</div>
+<h3 id="revolver">Revolver</h3>
+<p><strong>Revolver Action</strong>에서 <strong>Swing Out</strong>, <strong>Top Break</strong>, <strong>Loading Gate</strong> 중 하나를 선택합니다. 열리는 피벗은 <strong>Action Pivot</strong>, 약실 위치를 순환하는 피벗은 <strong>Cylinder Pivot</strong>으로 지정합니다. 열림과 인덱싱의 로컬 축을 각각 조정합니다. <strong>Reverse Indexing</strong>은 애니메이션 방향을 뒤집습니다.</p>
+<p><strong>Extractor Rod</strong>로 추출을 애니메이션합니다. 약실마다 다른 경로가 필요하면 슬롯별 장전 마커를 설정합니다. <strong>Use Speedloader</strong>는 실린더에 실탄이 없는 Swing Out 또는 Top Break 재장전에 사용합니다. Loading Gate 방식은 실린더를 돌리며 탄을 한 발씩 삽입합니다. 재장전 중 탄피 배출 후 멈추는 시간은 <strong>Post Ejection Load Delay</strong>로 조절합니다.</p>
+<p><strong>Swing Out</strong>에서 <strong>Enable Cylinder Spin</strong>을 켜면 실린더가 열린 동안 수동으로 돌릴 수 있습니다. <strong>Cylinder Rotation</strong>에서 <strong>Cylinder Spin Duration</strong>과 <strong>Cylinder Spin Turns</strong>를 정합니다. <a href="demo_input.html#controls">사격장 데모</a>에서는 <kbd>C</kbd>를 누르면 실린더가 회전합니다.</p>
+<div class="note">무기가 시작할 때 기구는 현재 닫힘 포즈를 저장합니다. Play Mode에서는 테스트용으로 <strong>Capture Current Closed Pose</strong>를 사용할 수 있습니다. 캡처하기 전에 작동부를 닫고 정렬합니다.</div>
+<h3>더블 배럴 해제 레버</h3>
+<p><strong>Opening Lever → Release Lever</strong>에 샷건 해제 레버의 피벗을 지정합니다. <strong>Release Lever Axis</strong>, <strong>Release Lever Angle</strong>, <strong>Engage Duration</strong>, <strong>Return Delay</strong> 및 <strong>Return Duration</strong>을 조정합니다. 레버는 총열이 열리기 전에 잠금을 풀고 힌지가 움직이는 동안 원위치로 돌아옵니다. 레버의 소리는 힌지 열림 소리와 별도로 지정할 수 있습니다.</p>
+<h3>더블 배럴 순차 재장전</h3>
+<p><strong>Reload Animation</strong>의 <strong>Per Cartridge Duration</strong>은 셸이 <strong>Loading Start Point</strong>에서 <strong>Loading End Point</strong>까지 이동하는 시간을 제어합니다. 첫 셸의 삽입이 끝난 뒤 다음 셸이 움직입니다. <strong>Between Cartridges Delay</strong>는 셸 사이의 대기 시간이며 <strong>Post Ejection Load Delay</strong>는 쓴 셸을 배출한 뒤 새 셸이 나타나기 전까지의 대기 시간입니다.</p>
+<p>각 약실의 Loading End Point는 움직이지 않는 목적지 마커여야 합니다. 목적지가 움직이는 셸 자체에 있다면 컨트롤러가 삽입 중 목표가 같이 움직이지 않도록 모션 시작 전 월드 포즈를 캡처합니다.</p>
+<h3 id="mechanical">가동 부품 및 지지대 전개</h3>
+<p><strong>Mechanism → Mechanical Action → Moving Parts</strong>에서 절차적 움직임이 필요한 시각 요소의 Transform을 추가합니다. 각 항목에 대상, 이벤트 또는 트리거, 위치·회전·스케일 오프셋, 타이밍 및 소리 큐를 저장합니다. 나중에 찾아 편집하기 쉽도록 각 항목에 이름을 지정하세요.</p>
+<table class="compact"><thead><tr><th scope="col">설정</th><th scope="col">용도</th></tr>
+</thead><tbody><tr><td>Movement Behaviour</td><td>Complete Cycle은 전진과 복귀를 모두 재생합니다. Separate Triggers는 두 방향을 서로 다른 이벤트로 작동시킵니다.</td></tr>
+<tr><td>Timing Mode</td><td>Automatic RPM은 발사 간격의 백분율로 타이밍을 나타냅니다. Manual은 고정된 초 단위를 사용합니다.</td></tr>
+<tr><td>Shot Timing</td><td>Before, After 또는 Split으로 시뮬레이션된 발사를 기준으로 시각 애니메이션을 언제 재생할지 정합니다.</td></tr>
+<tr><td>Part Audio</td><td>독립된 전진 및 복귀 클립, 큐 백분율, 볼륨 및 소스 라우팅입니다.</td></tr>
+<tr><td>Preview Pose</td><td>저장한 오프셋을 실시간으로 확인합니다. 위치, 회전 및 스케일 핸들로 오프셋을 갱신합니다.</td></tr>
+<tr><td>Edit &amp; Capture</td><td>Scene 뷰에서 임시 포즈를 조정합니다. Capture Pose는 오프셋을 확정하고 휴지 Transform을 복원합니다. Cancel Capture는 편집 내용을 버립니다.</td></tr>
+</tbody></table>
+<p>스케일은 휴지 스케일에 대한 비율입니다. 회전을 캡처하면 부품이 몇 바퀴를 돌았는지가 아니라 최종 방향을 저장합니다. 부품이 한 바퀴를 넘어 회전한다면 회전값을 직접 입력하세요. 한 번에 미리 볼 수 있는 포즈는 하나입니다.</p>
+<p>선택적 전개 설정에는 전개 상태의 무기 포즈, 카메라 포즈 마커, 표면 감지 및 전개 중 플레이어 시점의 이동 제한이 포함됩니다. 데모에서는 <kbd>P</kbd>로 전개 여부를 전환합니다. Play Mode에서 지지대의 외형과 카메라 위치를 확인합니다.</p>
+<h3>무기 이벤트에서 임포트 애니메이션 재생</h3>
+<p>Auto Setup 중 호환 Animator 또는 레거시 Animation에 인식 가능한 클립이 있으면 <strong>Use Event Clips</strong>를 선택합니다. <strong>Mechanism → Animator Integration</strong>과 생성된 <strong>Imported Animation</strong> 컴포넌트를 검토합니다. 수동 설정은 해당 컴포넌트에 소스 및 발사, 빈 격발, 재장전, 작동부 순환 클립을 지정한 뒤 <strong>Refresh Clip Bindings</strong>를 클릭합니다.</p>
+<p>지원되는 Transform 및 스킨 메시 블렌드 셰이프 클립은 해당 이벤트가 발생할 때 한 번 재생됩니다. 이후 애니메이션한 속성이 이전 값으로 돌아갑니다. 이 모듈이 활성화된 동안 Play Mode에서 기존 애니메이션 재생기가 일시 정지됩니다. 기존 이벤트 기반 컨트롤러에는 <strong>Animator Triggers</strong>를 사용하고, 클립과 절차적 움직임을 함께 쓰려면 대상을 분리합니다. 무기 인스턴스에서 대기 상태, 재생, 재장전 취소를 확인하세요.</p>
+<p>발사로 트리거되는 새 기본 애니메이션은 발사 속도가 빠르면 그 속도에 맞춰 조정됩니다. 느린 경우 짧은 고정 시간을 사용합니다. 기존 모션은 원래 타이밍을 유지합니다. 생성된 슬라이드 또는 볼트 모션을 발사 전 가동 부품과 함께 Play Mode에서 확인합니다.</p>
+<h3 id="magazine">탈착식 탄창 및 탄띠 연출</h3>
+<p><strong>Reloading → Detachable Magazine</strong>에서 탄 수만 변경하는 대신 탄창을 교체하는 애니메이션을 추가합니다. 장착된 탄창과 선택 사항인 교체 프리팹 및 장착 마커를 지정합니다. 교체 프리팹이 비어 있으면 이전 탄창을 복제합니다. 설정된 재장전 지속 시간은 교체 동작의 최소 시간입니다.</p>
+<p>Magazine Ejection 및 Magazine Insertion에서 탄창이 어떻게, 언제 움직이는지, 어디에 생성되는지, 어떻게 정렬되고 물리 효과가 적용되는지 설정합니다. 교체 탄창은 이전 탄창이 경로에서 벗어날 때까지 기다립니다. 선택적 정렬 기능으로 접근과 최종 삽입을 분리할 수 있습니다. 새 무기에서는 Auto Setup이 탄창 크기와 모델 방향을 바탕으로 아래쪽에서 삽입할 경로를 추정합니다. 기존 구성은 <strong>Insertion Start Offset</strong> 또는 지정된 <strong>Insertion Spawn Point</strong>를 확인하세요. 위쪽 삽입 방식과 드럼 외형은 각각 검토하세요. 버린 탄창이 씬에 남는 시간은 설정할 수 있으며 0이면 계속 남습니다. 데모에서 탄창 경로가 겹치지 않는지, 외형의 계층 구성이 올바른지 확인하세요.</p>
+<p>선택적 탄띠 애니메이션에 <strong>Reloading → Belt Feed</strong>를 사용합니다. 모듈은 장전·빈 탄띠 경로, 기준 탄 위치 정렬, 사용한 탄띠 물리 및 선택적 분리 링크 연출을 지원합니다. 두 모듈이 같은 드럼을 관리한다면 드럼 표시 설정이 충돌하지 않도록 합니다. Belt Feed는 Full Magazine 재장전 모드를 사용합니다. Cartridge Transfer는 Mechanism 아래에 별도로 제공되는 선택적 연출 모듈입니다.</p>
+<div class="tip">모든 무기에 이 모듈이 필요한 것은 아닙니다. 작동하는 프리팹에서 시작하여 시각 참조를 하나씩 바꿉니다. 구성을 복제하기 전에 재장전 완료, 취소 및 무기 전환을 시험합니다.</div></section>
+<section aria-labelledby="multi"><h2 id="multi">다중 약실 설정</h2>
+<ol>
+<li><code>DPT_Firearm</code>에서 <strong>Reload Type = Multi Chamber</strong>로 설정합니다.</li>
+<li><code>DPT_FirearmMultiChamber</code>를 추가합니다. <strong>Action Kind</strong>를 Double Barrel 또는 Revolver로 정하고 약실 수 및 시작 탄약을 설정합니다.</li>
+<li>약실마다 <strong>Muzzle Point</strong>, 선택적 <strong>Ejection Point</strong>, <strong>Live Round Visual</strong>, 선택적 <strong>Spent Case Visual</strong> 및 선택적 <strong>Loading Start Point</strong>/<strong>Loading End Point</strong>를 지정합니다.</li>
+<li>탄약 프로필을 사용하는 경우 약실별 <strong>Starting Ammo Type</strong>과 <strong>Preferred Reload Ammo Type</strong>을 선택적으로 설정합니다.</li>
+<li>공통 <strong>Procedural Action</strong>은 더블 배럴에서 Break Action, 리볼버에서 Revolver로 설정합니다.</li>
+<li>더블 배럴에서는 발사 순서와 선택 사항인 <strong>Fire Both Barrels</strong>를 설정합니다. 프로필이 꺼져 있으면 총열당 투사체 수를 공통 설정으로 지정합니다. 프로필이 켜져 있으면 장전된 프로필의 투사체 수를 사용합니다.</li>
+</ol>
+<h3>더블 배럴 탄피 배출</h3>
+<p><strong>Eject Existing Case Objects</strong>를 켜면 샷건이 씬에 있는 좌우 셸을 떼어 내 물리적으로 배출할 수 있습니다. 배출된 오브젝트에는 중력과 비운동학적(non-kinematic) Rigidbody가 적용됩니다. 교체 약실의 외형은 이후 재장전을 위해 저장됩니다. 이 약실 외형을 만들기 위해 탄약 프로필의 일반 탄피 프리팹을 인스턴스화할 필요는 없습니다.</p>
+<p>물리 탄피 충돌음에는 <code>DPT_FirearmCasingImpactAudio</code>, 탄피에 속한 활성 <code>AudioSource</code> 및 충돌 물리가 필요합니다. Impact Source가 다른 오브젝트를 참조하면 해당 탄피의 AudioSource로 바꾸세요. 적절한 최소 충돌 속도와 레이어 마스크를 설정합니다.</p>
+<div class="note"><strong>샷건 설정:</strong> 좌우 약실에 개별 씬 오브젝트와 총구 마커를 사용합니다. 각 약실의 Live Round Visual에 해당 셸 오브젝트를 지정합니다. 두 셸은 한 발씩 장전됩니다. 아래의 SMLE 중첩 탄두·탄피 구성은 <em>별개의</em> 방식으로, 샷건의 약실 로직을 변경할 필요는 없습니다.</div></section>
+<section aria-labelledby="chamber"><h2 id="chamber">약실 실탄과 사용한 탄피 외형</h2>
+<p>SMLE처럼 탄창으로 급탄하는 모델은 완성된 탄 하나에 탄두와 탄피가 자식으로 들어 있을 수 있습니다. 완성된 탄 안의 탄피 자식을 참조할 수 있으므로 탄피 메시를 따로 복제하지 않아도 됩니다.</p>
+<pre><code>303_Round_Chambered
+├── SM_Bullet_01
+└── SM_BulletCase_01</code></pre>
+<table class="compact"><thead><tr><th scope="col">Inspector 필드</th><th scope="col">SMLE 참조</th></tr>
+</thead><tbody>
+<tr><td><strong>Chambered Round Visual</strong></td><td>부모 오브젝트 <code>303_Round_Chambered</code></td></tr>
+<tr><td><strong>Chambered Casing Visual</strong></td><td>같은 완성 탄 아래의 자식 <code>SM_BulletCase_01</code></td></tr>
+</tbody></table>
+<table class="compact"><thead><tr><th scope="col">약실 상태</th><th scope="col">탄두 메시</th><th scope="col">탄피 메시</th></tr>
+</thead><tbody>
+<tr><td>실탄</td><td>표시</td><td>표시</td></tr>
+<tr><td>발사 후, 추출 전</td><td>숨김</td><td>표시</td></tr>
+<tr><td>사용한 탄피 추출 중</td><td>숨김</td><td>추출될 때까지 표시</td></tr>
+<tr><td>빈 약실</td><td>숨김</td><td>숨김</td></tr>
+<tr><td>새 탄 장전 / 완전 장전 상태의 탄약 확인</td><td>표시</td><td>표시</td></tr>
+</tbody></table>
+<p>컨트롤러가 완성 탄의 자식에 탄피 외형이 있는 것을 감지합니다. 발사 후에는 탄두 Renderer만 숨기고 부모 오브젝트를 활성 상태로 유지해 사용한 탄피를 추출할 수 있게 합니다. 카트리지와 사용한 탄피가 별도의 GameObject인 기존 설정도 지원합니다. 두 시각 요소 필드에 완전히 동일한 GameObject를 지정하지 마세요.</p>
+<p>발사 시 가동 부품으로 구동되는 자동 사이클이라면 <strong>Mechanism → Mechanical Action → Moving Parts</strong>의 발사 후 슬라이드 또는 볼트에서 <strong>Synchronise Chamber Visuals</strong>를 활성화합니다. 탄피를 배출하고 약실을 표시할 시점을 슬라이드 또는 볼트 움직임에 맞는 백분율로 정합니다. 외형 컨트롤러를 조합하기 전에 탄 이동과 약실 제어를 어느 쪽이 맡는지 확인하세요.</p>
+</section>
+<section aria-labelledby="controls-animation"><h2 id="controls-animation">안전장치 및 방아쇠 애니메이션</h2>
+<h3>안전장치와 발사 모드 선택 레버</h3>
+<ol>
+<li><strong>Mechanism → Safety &amp; Fire Selector</strong>에서 레버 또는 피벗을 <strong>Safety Switch Transform</strong>에 지정합니다. Edit Mode에서 안전장치가 해제된 포즈에 둡니다.</li>
+<li><strong>Safety Engaged Position</strong> 또는 <strong>Safety Engaged Rotation</strong>을 그 휴지 포즈 기준 로컬 오프셋으로 정합니다. 둘 다 설정해도 됩니다.</li>
+<li><strong>Safety Engage Duration</strong>과 <strong>Safety Disengage Duration</strong>을 설정합니다. 두 값 모두 0 이상이어야 합니다. 0이면 즉시 움직이며 상한은 없습니다.</li>
+<li>필요하면 <strong>Smooth Safety Motion</strong>을 켜고 <strong>Safety Engage Sounds</strong> / <strong>Safety Disengage Sounds</strong>를 지정합니다.</li>
+<li><code>SetSafety(bool)</code>, <code>ToggleSafety()</code> 또는 Play Mode의 Inspector 변경 기능을 사용합니다. 레버는 상태를 따라 움직이며 전환 도중 다시 바꾸더라도 부드럽게 반대로 움직입니다.</li>
+</ol>
+<p>애니메이션 레버를 지정하지 않아도 안전장치는 발사를 막습니다. 초기 상태가 안전이라면 활성화 시 레버가 안전 포즈로 이동합니다. SMLE의 스위치 Transform에는 실제 힌지 또는 새로 만든 적절한 피벗을 지정해야 합니다. 이름만으로 자동 선택되지는 않습니다.</p>
+<p><strong>Mechanism → Safety &amp; Fire Selector</strong>에서 Safety Only, Combined Selector 또는 Separate Controls를 선택합니다. 사용할 발사 모드를 활성화하고 각각의 선택 레버 포즈를 구성합니다. 포즈 미리 보기 또는 캡처 기능으로 최종 로컬 Transform을 설정합니다. 데모에서 안전장치는 <kbd>G</kbd>, 사용 가능한 발사 모드의 순환은 <kbd>M</kbd>입니다.</p>
+<h3>방아쇠 애니메이션</h3>
+<p><strong>Trigger Transform</strong>, 당길 때의 위치 및 회전 오프셋, 당기는 시간 및 복귀 시간을 지정합니다. 더블 배럴 무기의 경우 <strong>Trigger 1 Transform</strong>과 <strong>Trigger 2 Transform</strong>을 각각 지정할 수 있습니다. Trigger 2를 비우면 두 총열에 모두 Trigger 1을 사용합니다. 오프셋은 각 피벗의 로컬 축을 기준으로 합니다.</p>
+</section>
+<section aria-labelledby="bayonet"><h2 id="bayonet">총검</h2>
+<p>선택 기능인 총검 모듈로 플레이어가 총검을 장착 또는 제거하고 절차적 찌르기 및 휘두르기를 재생할 수 있습니다. <strong>Handling → Bayonet</strong>에서 구성하고 <strong>Audio &amp; FX → Bayonet Audio &amp; FX</strong>에서 오디오 및 효과를 정합니다. 데모는 공격 포즈를 현재 무기 조준 포즈 위에 겹쳐 일반 조준과 카메라 움직임이 독립적으로 유지되도록 합니다.</p>
+<p><kbd>F</kbd>를 짧게 누르면 찌르기를 재생합니다. F를 누른 채 마우스를 움직인 후 놓으면 해당 방향으로 휘두릅니다. 마우스를 움직인 양에 따라 동작이 결정되며, 움직임이 작으면 찌르기로 처리합니다. Swipe Roll Angle로 모델 방향을 보정합니다. 키를 누르고 있을 때도 시점을 움직이려면 Demo Input의 <strong>Freeze Look During Bayonet Gesture</strong>를 끕니다. 기본값은 켜짐이며 제스처를 입력하는 동안 시점이 고정됩니다. <kbd>V</kbd>는 부착된 외형의 표시를 전환합니다.</p>
+<p>데모 컨트롤러는 어느 무기가 장착되어 있든 해당 총검 입력을 처리합니다. 이 컨트롤러에는 별도 Bayonet Demo Input 컴포넌트가 필요하지 않습니다. 커스텀 설정에서 동일 입력을 처리하는 독립 핸들러를 중복으로 두지 마세요.</p>
+</section>
+<section aria-labelledby="aim">
+<h2 id="aim">조준, ADS 보정 및 씬 기즈모</h2>
+<table>
+<thead><tr><th scope="col">카메라 모드</th><th scope="col">사용 시점</th></tr>
+</thead>
+<tbody>
+<tr><td><strong>External Camera</strong></td><td>FPS 컨트롤러가 카메라를 움직일 때 사용합니다. Aim은 조준점 수렴, 감도 및 선택적 시야각 보간을 계속 제공할 수 있습니다.</td></tr>
+<tr><td><strong>Follow Weapon</strong></td><td>Aim 컴포넌트가 무기의 비조준 포즈와 ADS 포즈 사이에서 카메라 위치를 정할 때 사용합니다. 조준 루트는 카메라 계층 밖에 두세요.</td></tr>
+</tbody>
+</table>
+<ol>
+<li>무기의 <strong>Handling → Aim &amp; ADS</strong>를 열고 필요하면 <strong>Aim</strong> 컴포넌트를 추가합니다.</li>
+<li>Edit Mode의 <strong>Capture From</strong>에서 <strong>Scene View</strong> 또는 <strong>Assigned View Camera</strong>를 선택합니다. 화면에 무기를 배치한 뒤 <strong>Capture Hip Pose</strong> 또는 <strong>Capture ADS Pose</strong>를 클릭합니다. 캡처된 Transform은 무기 아래에서 계속 편집할 수 있습니다.</li>
+<li><strong>Calibration Distance (m)</strong>를 정한 뒤 <strong>Align ADS to Muzzle Line</strong>을 클릭하면 그 거리의 총구 방향으로 ADS 포즈가 회전합니다.</li>
+<li>투사체가 총구에서 시작하여 카메라의 조준 대상을 향하게 하려면 <strong>Converge Shots To Crosshair</strong>를 켭니다. <strong>Aiming Range</strong>, <strong>Aim Layers</strong> 및 <strong>Ignored Hierarchy</strong>로 카메라가 조준할 수 있는 오브젝트를 제어합니다.</li>
+</ol>
+<p>Scene 뷰에서 <strong>Gizmos</strong>를 켜고 무기 또는 Aim 오브젝트를 선택합니다. <strong>Setup → Show Advanced Settings → Scene Gizmos</strong>에서 부품 마커, 비조준 및 ADS 포즈, 보정 대상, 퍼짐, 사거리, 궤적 및 거리에 따른 피해 감소를 제어합니다. 퍼짐과 사거리는 기본값으로 켜져 있습니다. 총구를 화면에 맞춰 안내선을 확인하세요. <strong>Preview Distance</strong>로 안내선을 줄이고 <strong>Label Size</strong>로 텍스트 크기를 조절할 수 있습니다. 미리 보기는 경로를 막는 오브젝트를 반영하지 않습니다.</p>
+</section>
+<section aria-labelledby="recoil"><h2 id="recoil">반동 및 발사 흔들림</h2>
+<p><code>DPT_FirearmRecoil</code> 설정은 <strong>Handling → Recoil &amp; Firing Shake</strong>에서 엽니다. 필요하면 <strong>Setup → Optional Features</strong>에서 추가합니다.</p>
+<ul>
+<li><strong>Primary Recoil Settings</strong>는 무기 피벗의 반동을 제어합니다. <strong>Camera Recoil Settings</strong>에는 별도의 대상, 튕기는 오프셋 및 복귀가 있습니다. 전용 피벗을 쓰면 이동이나 조준 스크립트와 충돌하지 않습니다.</li>
+<li><strong>Firing Screen Shake Settings</strong>는 발사 흔들림의 강도, 지속 시간 및 반경을 정합니다. 이 효과를 받을 각 카메라 또는 리그에 <code>DPT_FirearmCameraShakeReceiver</code>를 추가합니다. <a href="projectiles.html#shake">투사체 충돌 흔들림</a>은 투사체에 따로 설정합니다.</li>
+<li><strong>Deployed Recoil</strong>은 무기 전개 시 무기 반동, 카메라 반동 및 발사 흔들림에 개별 배율을 적용합니다. MG08/15에서 전개 상태와 접은 상태를 시험해 보세요.</li>
+</ul>
+</section>
+<section aria-labelledby="effects"><h2 id="effects">오디오, 효과 및 과열</h2>
+<p>무기 루트의 AudioSource는 선택 사항입니다. <strong>Audio &amp; FX → Audio</strong>는 공통 대체 소스와 다른 GameObject의 전용 소스를 지원합니다. 전용 소스가 지정돼 있으면 이를 사용하고, 없으면 사용 가능한 공통 소스를 사용합니다.</p>
+<table class="compact"><thead><tr><th scope="col">필드</th><th scope="col">오디오</th></tr>
+</thead><tbody>
+<tr><td><strong>Audio Source</strong></td><td>선택적 공통 대체 소스</td></tr>
+<tr><td><strong>Shot Audio Source</strong></td><td>발사음 및 적용 가능한 탄약 프로필 사운드 재정의</td></tr>
+<tr><td><strong>Reload Audio Source</strong></td><td>재장전 시작 클립</td></tr>
+<tr><td><strong>Action Audio Source</strong></td><td>볼트, 꺾임 동작, 리볼버, 안전 레버의 기계음</td></tr>
+<tr><td><strong>Empty Audio Source</strong></td><td>빈 격발 클릭음</td></tr>
+<tr><td><strong>Trigger Audio Source</strong></td><td>방아쇠를 당기는 소리입니다. 대체로 작동음 소스 또는 공통 소스를 사용합니다.</td></tr>
+<tr><td><strong>Bayonet Audio Source</strong></td><td>총검음 전용 소스(선택 사항)입니다.</td></tr>
+</tbody></table>
+<h3>작동 단계별 개별 클립</h3>
+<p><strong>Audio &amp; FX → Audio → Action Audio</strong>에서 <strong>Action Opening Sounds</strong>와 <strong>Action Closing Sounds</strong>를 개별 지정합니다. 각 소리는 해당 움직임이 시작될 때 재생됩니다. 길이가 다른 재장전, 확인 포즈 유지 또는 셸 삽입을 하나의 긴 녹음으로 처리하지 않아도 됩니다.</p>
+<p>열림 또는 닫힘 소리를 지정하지 않았다면 호환성을 위해 <strong>Action Sounds</strong>를 대체 소스로 사용할 수 있습니다. 다만 볼트 방식에서는 닫힘 클립이 설정되지 않은 기존 소총에 원하지 않는 공통 닫힘 소리가 자동으로 추가되지 않도록 합니다.</p>
+<table class="compact"><thead><tr><th scope="col">Mechanism</th><th scope="col">추가 사운드 옵션</th></tr>
+</thead><tbody>
+<tr><td>Bolt Action</td><td>선택 사항인 <strong>Reload Bolt Close Sounds</strong>와 소스 재정의는 해당 재장전의 닫힘 단계에서 우선합니다.</td></tr>
+<tr><td>Single Break Action</td><td>기구별 Opening Sounds, Closing Sounds, Ejection Sounds 및 Action Audio Source입니다.</td></tr>
+<tr><td>Double-Barrel Break Action</td><td>기구별 Opening Sounds, Closing Sounds 및 별도의 Release Lever Sounds입니다.</td></tr>
+<tr><td>Revolver</td><td>설정된 실린더 또는 장전 기구에 공통 열림/닫힘 클립을 사용합니다.</td></tr>
+</tbody></table>
+<p>이 클립들은 완전 장전 상태의 확인 동작에도 적용됩니다(열림 소리 → 완전히 열린 상태 유지 → 닫힘 소리). 안전장치 켜기 및 끄기 클릭음은 <strong>Mechanism → Safety &amp; Fire Selector</strong>에서 설정합니다. 재정의가 필요 없다면 클립 목록을 비워 둡니다.</p>
+<div class="tip"><strong>오디오 설정:</strong> 하나의 긴 재장전 녹음 대신 짧은 열림 및 닫힘 클립을 사용합니다. 물리적으로 배출되는 탄피의 경우 <code>DPT_FirearmCasingImpactAudio</code>가 무기의 Action Audio와 별도로 탄피 충돌음을 처리합니다.</div>
+<h3>볼륨 및 피치</h3>
+<p><strong>Sound Volume</strong>은 전체 볼륨의 배율입니다. 각 범주 볼륨은 독립적이며 선택된 소스 자체의 볼륨에 곱합니다. 범주 볼륨을 0으로 설정하면 음소거됩니다. Pitch Settings는 공통 기본 피치와 변동 폭, 선택적 범주별 재정의를 제공합니다.</p>
+<p>가동 부품은 Moving Parts Volume 외에 전진 및 복귀 볼륨도 따로 설정할 수 있습니다. 가동 부품으로 등록된 탄창 해제 클릭음은 같은 Reload Audio Source를 사용하더라도 Magazine Ejection Volume의 영향을 받지 않습니다.</p>
+<h3>전체 재장전 녹음과 개별 탄창 소리</h3>
+<p>물리적 탄창 교체에서는 Reload Audio의 <strong>Use Separate Magazine Sounds</strong>를 선택해 배출 및 삽입 소리를 각각의 시각 이벤트에서 재생합니다. 그 교체 동작의 전체 재장전 녹음은 재생되지 않습니다. Magazine Ejection Volume 및 Magazine Insertion Volume이 각 클립을 제어합니다. 대신 전체 녹음을 쓸 때는 선택적 <strong>Match Reload Audio Duration</strong>으로 추정 교체 시간에 맞춰 재생 속도를 조정합니다. 이미 기계음이 포함된 녹음의 개별 소리는 탄창 제어로 음소거할 수 없습니다.</p>
+<h3>Detached Shot Audio</h3>
+<p>Audio &amp; FX → Audio에서 기본값으로 켜져 있습니다. 발사음은 처음 소리가 난 위치의 독립된 씬 오브젝트를 통해 재생됩니다. 무기를 비활성화하거나 제거해도 소리는 끝까지 재생됩니다. 겹쳐 재생되는 발사음은 각각의 피치를 유지합니다. 시스템은 사용 가능한 오디오 이미터를 재사용하고 2초간 비활성 상태이면 제거합니다. 씬을 언로드하면 그 씬의 이미터도 함께 사라집니다. 별도의 프리팹 컴포넌트는 필요하지 않습니다.</p>
+<p>이미터는 소스 볼륨, 믹서 라우팅, 공간 매개변수 및 지원되는 커스텀 커브를 복사합니다. AudioMixer 효과는 유지되지만 원본 GameObject에 있는 오디오 필터 컴포넌트는 복사되지 않습니다. 재장전음과 기계음은 각각에 지정된 AudioSource에서 계속 재생됩니다. 일반 오디오 재생 방식으로 돌아가려면 Detached Shot Audio를 끕니다.</p>
+<h3 id="overheating">과열 및 시각 피드백</h3>
+<p><strong>Setup → Optional Features</strong>에서 <strong>Overheating</strong>을 추가하고 <strong>Audio &amp; FX → Overheating</strong>에서 설정합니다. 발사당 발열량, 냉각 시작 지연 및 냉각 속도를 정합니다. 회복 임계값은 과열 임계값보다 낮아야 합니다. <strong>Lock Firing When Overheated</strong>를 켜면 선택적 발사 제한을 사용합니다.</p>
+<p>증기 또는 연기에는 Play On Awake를 끈 루프 방식의 <strong>Heat Particles</strong>를 지정합니다. 효과가 시작할 발열량과 최대 생성률을 정합니다. <strong>Heat Events</strong>의 <strong>On Heat Changed</strong>를 연결하여 0~1로 정규화된 발열값으로 효과나 경고를 갱신합니다. MG08/15 예제에서 발열과 냉각을 확인합니다.</p>
+</section>
+<section aria-labelledby="integration">
+<h2 id="integration">플레이어 컨트롤러 연결</h2>
+<ol>
+<li>플레이어 또는 씬에 <code>UI/Firearm_Player_Binding.prefab</code>을 추가하고 <strong>View Camera</strong>에 플레이어 카메라를 지정합니다. 조준 설정은 <strong>External Camera</strong>를 사용합니다. 카메라의 위치와 회전은 FPS 컨트롤러에 맡기세요. 컨트롤러가 확대도 처리한다면 <strong>Control Field Of View</strong>를 끕니다.</li>
+<li><code>UI/Firearm_HUD.prefab</code>을 추가하고 바인딩의 <strong>Hud</strong> 필드에 <strong>Firearm HUD</strong> 컴포넌트를 지정합니다. 고정 무기라면 <strong>Initial Firearm</strong>을 정하고, 플레이어가 장착 시 바뀌는 무기라면 현재 씬 무기로 <code>EquipFirearm</code>을 호출합니다.</li>
+<li>입력을 누를 때 <code>TriggerDown</code>, 놓을 때 <code>TriggerUp</code>을 호출합니다. ADS 버튼 상태를 <code>SetAiming</code>에 전달합니다. 플레이어가 무기를 넣을 때 <code>Unequip</code>을 호출합니다.</li>
+</ol>
+<pre><code>using DPT.Firearms.Runtime;
+using DPT.Firearms.UI;
+using UnityEngine;
+
+public sealed class ExampleWeaponInput : MonoBehaviour
+{
+    [SerializeField] private DPT_FirearmPlayerBinding binding;
+
+    public void Equip(DPT_Firearm sceneWeapon) =&gt; binding.EquipFirearm(sceneWeapon);
+    public void PressFire() =&gt; binding.TriggerDown();
+    public void ReleaseFire() =&gt; binding.TriggerUp();
+    public void Aim(bool held) =&gt; binding.SetAiming(held);
+    public void Reload() =&gt; binding.Reload();
+    public void Cycle() =&gt; binding.CycleAction();
+    public void Safety() =&gt; binding.ToggleSafety();
+    public void NextAmmoType() =&gt; binding.CycleAmmoType();
+    public void Holster() =&gt; binding.Unequip();
+}</code></pre>
+<h3 id="hud">HUD 피드백</h3>
+<p>HUD는 무기 이름, 안전장치, 사용 가능 탄, 예비탄, 약실 및 작동부 상태를 표시합니다. <strong>Selected</strong> 행은 다음 재장전에 사용할 탄종을 보여 줍니다. 탄창 급탄 무기에서 <code>10 / 10 +1</code>은 탄창에 10발, 약실에 1발이 있다는 뜻입니다. 다중 약실 무기는 실탄의 합계 및 약실별 상태를 표시합니다.</p>
+<p><strong>Safety Flash Duration</strong> 및 <strong>Safety Flash Color</strong>는 방아쇠가 차단되었을 때의 경고를 조정합니다. <strong>Enable Hit Feedback</strong>은 명중 표시와 선택적 확인 클립을 제어합니다. 소리 확인에는 <strong>Hit Feedback Sound</strong>를 지정합니다. 그래픽을 바꾸려면 HUD의 UI Toolkit 레이아웃에서 <code>hit-marker</code> 요소를 수정하거나 교체합니다. 투사체가 피해 수신기에 0보다 큰 피해를 가한 명중을 등록해야 피드백이 표시됩니다.</p>
+<h4 id="hud-layout">UI Toolkit HUD 설정 및 문제 해결</h4>
+<ol>
+<li>무기 전환 시 비활성화되는 무기 계층 밖의 활성 오브젝트에 <strong>Firearm HUD</strong>를 유지합니다. 플레이어 바인딩이나 사격장 컨트롤러에 연결하고 Play Mode에서 활성 씬 무기에 바인딩되었는지 확인합니다.</li>
+<li><strong>UI Document</strong>가 활성화되어 있고 런타임 패널에 연결되어 있는지 확인합니다. 커스텀 HUD에는 <strong>Panel Settings</strong>를 명시적으로 지정합니다. 커스텀 패널 설정을 지정하지 않으면 HUD는 <code>Resources</code> 폴더의 <code>DPT_FirearmHudTheme.tss</code>를 불러옵니다.</li>
+<li>커스텀 UXML을 <strong>Layout</strong>에 지정합니다. 비워 두면 <code>Resources</code>에서 <code>DPT_FirearmHud.uxml</code>을 불러옵니다. 레이아웃 변경 시 <code>hud-panel</code>, <code>weapon-label</code>, <code>supply-value</code>, <code>reserve-value</code> 등 정해진 요소 이름을 유지하세요. 글꼴 및 스타일은 TextMeshPro 필수 에셋을 임포트하지 않고도 UI Toolkit에서 구성할 수 있습니다.</li>
+</ol>
+
+<p>제공 HUD는 UI Toolkit을 사용합니다. 기능을 켜면 충전 발사 진행률도 표시합니다. 기존 카메라의 제어를 유지하려면 <strong>External Camera</strong>를 사용하고 자체 컨트롤러에서 확대를 처리할 때 <strong>Control Field Of View</strong>를 끕니다. 바인딩의 <code>TryStepScopeZoom</code>을 호출해 확대 입력을 활성 조준기로 전달합니다.</p>
+</section>
+<section aria-labelledby="events"><h2 id="events">이벤트 및 스크립팅 API</h2>
+<p>입력 시스템, 애니메이션 이벤트, 커스텀 인벤토리 또는 플레이어 컨트롤러에서 무기를 제어할 수 있습니다. 다음은 사용할 수 있는 공개 메서드의 일부입니다.</p>
+<pre><code>using DPT.Firearms.Runtime;
+using UnityEngine;
+
+public sealed class ExampleFirearmInput : MonoBehaviour
+{
+    [SerializeField] private DPT_Firearm firearm;
+
+    public void TriggerDown() =&gt; firearm.TriggerDown();
+    public void TriggerUp() =&gt; firearm.TriggerUp();
+    public void Reload() =&gt; firearm.Reload();
+    public void EngageSafety() =&gt; firearm.SetSafety(true);
+    public void DisengageSafety() =&gt; firearm.SetSafety(false);
+    public void ToggleSafety() =&gt; firearm.ToggleSafety();
+}</code></pre>
+<table class="compact"><thead><tr><th scope="col">멤버</th><th scope="col">용도</th></tr>
+</thead><tbody>
+<tr><td><code>Fire()</code>, <code>TriggerDown()</code>, <code>TriggerUp()</code></td><td>Fire는 기본 단발 발사를 요청합니다. TriggerDown과 TriggerUp은 충전을 포함한 설정된 방아쇠 입력을 구동합니다.</td></tr>
+<tr><td><code>UsesChargedShots</code>, <code>IsChargingShot</code>, <code>ShotChargeProgress</code></td><td>사용자 UI나 효과에 쓸 수 있도록 충전 기능이 활성화되었는지, 충전 중인지, 현재 정규화된 충전량이 얼마인지 읽습니다.</td></tr>
+<tr><td><code>GetAttachedPart(string)</code>, <code>TryAttach(string, DPT_FirearmAttachment)</code>, <code>TryDetach(string, out DPT_FirearmAttachment, Transform)</code></td><td>런타임 모듈 부품 슬롯을 조회하거나 변경합니다. 분리 후의 목적지는 선택 사항입니다.</td></tr>
+<tr><td><code>FireLauncher()</code>, <code>ReloadLauncher()</code></td><td>지정된 자식 발사기에 요청을 전달합니다.</td></tr>
+<tr><td><code>DPT_FirearmAim.TryStepScopeZoom(int)</code>, <code>ScopeZoomMultiplier</code></td><td>조준 연출에 사용할 활성 조준기의 현재 확대 단계를 읽거나 변경합니다.</td></tr>
+<tr><td><code>AccuracySpreadMultiplier</code>, <code>ReloadTimeMultiplier</code></td><td>인스턴스별 런타임 탄 퍼짐과 지원되는 재장전 타이밍 배율을 읽거나 설정합니다. 기본값은 모두 1입니다. 적용 범위와 한도는 <a href="#runtime-modifiers">런타임 능력치 배율</a>를 참고하세요.</td></tr>
+<tr><td><code>Reload()</code>, <code>CompleteReload()</code>, <code>CancelReload()</code></td><td>재장전을 시작, 완료 또는 취소합니다.</td></tr>
+<tr><td><code>BeginCycle()</code>, <code>EjectChamber()</code>, <code>ChamberNextRound()</code>, <code>EndCycle()</code></td><td>탄창 기반 수동 작동의 순서입니다. 절차적 작동을 지원합니다.</td></tr>
+<tr><td><code>SetSafety(bool)</code>, <code>ToggleSafety()</code></td><td>안전장치 로직 및 선택적 스위치 애니메이션입니다.</td></tr>
+<tr><td><code>SelectAmmoType(DPT_FirearmAmmoType)</code>, <code>CycleAmmoType()</code></td><td>다음 재장전에 사용할 탄약 프로필을 선택합니다. 이미 장전된 탄은 바뀌지 않습니다.</td></tr>
+<tr><td><code>AddReserveAmmo(DPT_FirearmAmmoType, int)</code></td><td>런타임에 프로필별 예비탄을 추가합니다.</td></tr>
+<tr><td><code>SetBayonetEquipped(bool)</code>, <code>ToggleBayonet()</code>, <code>AttackBayonet()</code></td><td>선택적 총검 상태 및 공격 기능입니다.</td></tr>
+<tr><td><code>DPT_FirearmDemoInput.EquipWeapon(int)</code> / <code>CycleWeapon(int)</code></td><td>데모 전용 무기 선택입니다.</td></tr>
+<tr><td><code>onFire</code>, <code>onDryFire</code>, <code>onReloadStart</code>, <code>onReloadComplete</code></td><td>Inspector에서 사용하는 일반 UnityEvent입니다.</td></tr>
+<tr><td><code>onReloadActionOpened</code>, <code>onReloadRoundsInserted</code>, <code>onReloadChargerInserted</code>, <code>onReloadChargerEjected</code></td><td>재장전 단계 및 장전 클립 관련 이벤트입니다.</td></tr>
+<tr><td><code>onCycle</code>, <code>onEject</code>, <code>onChamber</code>, <code>onSpentCaseEjected</code>, <code>onLiveRoundEjected</code></td><td>작동부 및 약실 상태 전환입니다.</td></tr>
+<tr><td><code>onBayonetEquipped</code>, <code>onBayonetRemoved</code>, <code>onBayonetAttack</code>, <code>onBayonetSwipe</code>, <code>onBayonetHit</code></td><td>선택적 총검 이벤트입니다.</td></tr>
+<tr><td><code>InspectAmmo()</code>, <code>IsInspectingAmmo</code></td><td>재장전과 별개로 탄약 확인을 요청하거나 그 상태를 조회합니다.</td></tr>
+<tr><td><code>CancelFiring()</code></td><td>발사 순서를 명시적으로 중단합니다. 일반적인 방아쇠 해제와는 다릅니다.</td></tr>
+<tr><td><code>SetFireMode(FireMode)</code>, <code>CycleFireSelector()</code></td><td>지원하는 발사 모드를 바꾸거나 순환합니다.</td></tr>
+<tr><td><code>TryBayonetSwipe(Vector2)</code>, <code>TryBayonetSwipe(Vector2, Quaternion)</code></td><td>방향이 있는 시각적 휘두르기를 요청합니다. 두 번째 오버로드는 시점 회전을 받습니다.</td></tr>
+</tbody></table>
+<h3 id="runtime-modifiers">런타임 능력치 배율</h3>
+<p><code>DPT_Firearm</code>의 다음 공개 속성으로 장비 보너스, 캐릭터 기술, 특전, 난이도 조정 또는 일시적인 게임 효과를 구현할 수 있습니다. 무기 인스턴스마다 값이 있으며 장착 부품의 배율과 별개입니다. 둘 다 기본값은 <code>1f</code>입니다. 컨트롤러가 배율을 변경하지 않으면 기존 프리팹의 저장 설정을 유지합니다. 추가 컴포넌트나 부착 슬롯은 필요하지 않습니다.</p>
+<table class="compact"><thead><tr><th scope="col">속성</th><th scope="col">동작</th><th scope="col">예시</th></tr>
+</thead><tbody>
+<tr><td><code>AccuracySpreadMultiplier</code></td><td>활성 장착 부품의 퍼짐 배율과 함께 탄약 또는 기본 퍼짐, 이동 퍼짐 및 과열 퍼짐을 합친 값에 배율을 적용합니다. 값이 작을수록 퍼짐이 좁으며 음수는 0으로 보정됩니다.</td><td><code>0.75f</code> = 퍼짐 25% 감소, <code>1f</code> = 변경 없음, <code>1.5f</code> = 퍼짐 50% 증가. 0이면 각도에 따른 퍼짐이 사라집니다.</td></tr>
+<tr><td><code>ReloadTimeMultiplier</code></td><td>발사 속도가 아니라 지원하는 재장전 시간에 배율을 적용합니다. 값이 작으면 해당 단계가 빨라집니다. 유한한 값은 최소 <code>0.01f</code>로 보정됩니다.</td><td><code>0.8f</code> = 지원하는 재장전 시간 20% 감소, <code>1f</code> = 변경 없음, <code>1.25f</code> = 25% 증가.</td></tr>
+</tbody></table>
+<p>유한하지 않은 값(NaN 또는 무한대)은 두 배율 모두 <code>1f</code>로 재설정합니다. 배율 조정이나 추가 퍼짐이 적용될 때, 정확도 관련 최종 퍼짐 반각은 0~89도로 제한됩니다. 배율은 투사체 피해, 속도, 반동을 변경하지 않습니다.</p>
+<pre><code>using DPT.Firearms.Runtime;
+using UnityEngine;
+
+public sealed class ExampleWeaponStats : MonoBehaviour
+{
+    [SerializeField] private DPT_Firearm firearm;
+
+    public void ApplyUpgrades(int accuracyLevel, int reloadLevel)
+    {
+        firearm.AccuracySpreadMultiplier =
+            Mathf.Pow(0.87f, Mathf.Max(0, accuracyLevel));
+        firearm.ReloadTimeMultiplier =
+            Mathf.Pow(0.9f, Mathf.Max(0, reloadLevel));
+    }
+
+    public void ResetModifiers()
+    {
+        firearm.AccuracySpreadMultiplier = 1f;
+        firearm.ReloadTimeMultiplier = 1f;
+    }
+}</code></pre>
+<p>장비나 기술 레벨이 바뀔 때마다 원래 값에서 배율을 다시 계산하고 그 결과를 직접 지정합니다. 현재 값에 계속 곱하면 같은 업그레이드가 중복 적용될 수 있습니다. 무기 인스턴스의 생성 또는 장착 시 저장된 진행 값을 각 인스턴스에 적용합니다. 가능하면 재장전 중이 아닐 때 배율을 바꾸세요.</p>
+<h4>재장전 시간 적용 범위</h4>
+<p>런타임 배율은 <code>ReloadDuration</code>, <code>IndividualRoundDuration</code>, <code>LoadingInsertDuration</code> 및 탄창의 잉여 탄을 배출하는 간격에 적용됩니다. Detachable Magazine 모듈도 배출 이동 시간, 최소 배출 지연 및 삽입 속도를 조정하고 그 시간을 전체 소요 시간의 추정에 사용합니다. 시간 배율이 작아지면 삽입 속도는 그에 비례해 빨라집니다.</p>
+<div class="warning"><strong>재장전 시간의 한계:</strong> 볼트, 단일·더블 배럴 및 리볼버의 개별 절차적 애니메이션 단계, 커버 모션, 탄띠 삽입, 조준·재장전 포즈 모두에 재장전 배율이 적용되는 것은 아닙니다. 임포트된 클립과 커스텀 Animator 구동 재장전도 독립 타이밍을 사용할 수 있습니다. 물리적 경로 확인은 계속 적용되며 탄창 교체 시간이 늘어날 수 있습니다. 화면에 보이는 전체 재장전 시간은 배율만으로 예측한 시간과 다를 수 있습니다. 게임의 재장전 속도 업그레이드에 배율을 적용하기 전에 기구를 시험하세요.</div>
+<p>같은 무기와 같은 시작 탄약 상태에서 기본값 <code>1f</code>를 시험한 뒤 더 낮은 배율을 시험합니다. 재장전 완료 여부, 시각적 정렬, 오디오 동기화 및 탄약 수를 확인합니다. 두 속성을 1f로 되돌리면 게임플레이 배율이 제거됩니다.</p>
+</section>
+<section aria-labelledby="architecture"><h2 id="architecture">컴포넌트 및 어셈블리</h2>
+<table class="compact"><thead><tr><th scope="col">컴포넌트 / 에셋</th><th scope="col">역할</th></tr>
+</thead><tbody>
+<tr><td><code>DPT_Firearm</code></td><td>핵심 무기 컴포넌트입니다. 발사 모드 및 충전 발사, 탄약 수량, 재장전 순서, 안전장치, 모듈식 부품 슬롯, 효과 및 이벤트를 관리합니다.</td></tr>
+<tr><td><code>DPT_FirearmProceduralAction</code></td><td>지원하는 작동 방식의 통합 기구 모듈입니다. 설정은 메인 무기 Inspector에 표시됩니다.</td></tr>
+<tr><td><code>DPT_FirearmMultiChamber</code></td><td>더블 배럴 샷건과 리볼버의 개별 약실 상태를 관리합니다. 총열별 총구 및 탄 참조도 포함됩니다.</td></tr>
+<tr><td><code>DPT_FirearmAmmoType</code></td><td>투사체 선택과 산탄 개수, 퍼짐 및 탄도 재정의 등 탄종별 속성을 지정하는 ScriptableObject 프로필입니다.</td></tr>
+<tr><td><code>DPT_FirearmProjectile</code></td><td>히트스캔 또는 스윕 투사체 시뮬레이션 및 접촉 처리를 담당합니다. 투사체 프리팹에서 구성하며, 선택된 시뮬레이션 모드를 무기 Inspector에서도 편집할 수 있습니다.</td></tr>
+<tr><td><a href="projectiles.html#surfaces">Surface Interaction</a></td><td>투사체 컴포넌트에서 접촉 동작 및 효과를 위에서부터 검사하는 규칙입니다.</td></tr>
+<tr><td><code>DPT_FirearmRecoil</code></td><td>선택적 절차적 무기·카메라 반동 및 발사 흔들림을 전달합니다. 설정은 <code>DPT_Firearm</code>의 Recoil &amp; Firing Shake에 표시됩니다.</td></tr>
+<tr><td><code>DPT_FirearmCameraShakeReceiver</code></td><td>카메라 또는 리그에서 발사 흔들림을 받습니다. 투사체 충돌 흔들림은 별도입니다.</td></tr>
+<tr><td><code>DPT_FirearmCasingImpactAudio</code></td><td>물리적으로 배출된 탄피의 충돌음을 재생합니다. 탄피 오브젝트에 속한 활성 AudioSource를 지정하세요.</td></tr>
+<tr><td><code>DPT_FirearmDemoInput</code></td><td>데모의 선택적 카메라, 조준, 입력 및 무기 전환입니다. 게임 연동에 필수는 아닙니다.</td></tr>
+<tr><td><code>DPT_FirearmMechanicalAction</code></td><td>설정 가능한 Transform 애니메이션, 이동 트리거 및 선택적 전개 연출입니다.</td></tr>
+<tr><td><code>DPT_FirearmMagazineSwap</code></td><td>물리적인 탄창 교체 및 탄 수를 변경하지 않는 탄창 확인입니다.</td></tr>
+<tr><td><code>DPT_FirearmBeltFeed</code></td><td>애니메이션 탄띠와 사용한 탄띠의 외형입니다.</td></tr>
+<tr><td><code>DPT_FirearmCartridgeTransfer</code></td><td>호환 자동 기구를 위한 선택적 탄 급탄 및 배출구 연출입니다.</td></tr>
+<tr><td><code>DPT_FirearmAim</code></td><td>무기별 조준 보정, 재장전·탄약 확인 포즈 및 카메라 바인딩입니다.</td></tr>
+<tr><td><code>DPT_FirearmAttachment</code></td><td>탈착 가능한 모델 부품입니다. 발사 배율, 대체 상태 및 조준기 확대 단계를 선택적으로 지정할 수 있습니다.</td></tr>
+<tr><td><code>DPT_FirearmImportedAnimation</code></td><td>지원되는 임포트 시각 클립을 발사, 빈 격발, 재장전 및 작동부 순환 이벤트에서 재생합니다.</td></tr>
+<tr><td><code>DPT_FirearmExplosion</code> / <code>DPT_FirearmHeat</code></td><td>탄약별 폭발 설정 및 선택적 무기별 과열·냉각입니다.</td></tr>
+<tr><td><code>DPT_FirearmPlayerBinding</code> / <code>DPT_FirearmHud</code></td><td>선택적 커스텀 컨트롤러 바인딩과 탄약, 안전장치, 명중 및 충전을 표시하는 UI Toolkit 피드백입니다.</td></tr>
+<tr><td><code>DPT_FirearmShotAudio</code></td><td>런타임에 생성되며 재사용 및 회수가 자동으로 이루어지는 독립 발사음 이미터입니다. 무기 프리팹에 수동으로 추가하지 마세요.</td></tr>
+</tbody></table>
+<p><strong>어셈블리:</strong> <code>DPT.Firearms.Runtime</code>, <code>DPT.Firearms.Editor</code>, <code>DPT.Firearms.UI</code>, <code>DPT.Firearms.Demo.Runtime</code>. 런타임 코드는 에디터와 데모 어셈블리에서 독립되어 있습니다. 커스텀 무기 에디터는 <code>DPT.Core.Editor</code> UI 헬퍼를 사용합니다.</p>
+<div class="flowline"><code>Player/Demo Input</code> → <code>DPT_Firearm</code> → <code>Ammo Profile</code> → <code>Projectile Prefab</code> → <code>Impact/Surface Response</code><br/><code>DPT_Firearm</code> → <code>Procedural Action</code> + <code>Multi Chamber</code> + <code>Recoil</code> → 씬 시각 요소 및 효과</div></section>
+<section aria-labelledby="diagnostics"><h2 id="diagnostics">설정 진단</h2>
+<p><strong>Setup Diagnostics</strong>는 미지정 투사체, 누락된 총구 Transform, 호환되지 않는 작동/재장전 유형, 잘못된 약실 외형, 예비탄이 비어 있는 탄약 프로필 등을 찾아냅니다. 대부분의 진단 메시지는 클릭하면 관련 설정으로 이동하여 편집할 수 있습니다. 특정 에셋의 문제인 경우에는 그 에셋을 선택할 수 있습니다.</p>
+<p>별도의 <strong>Multi Chamber Ammunition</strong>, <strong>Procedural Action</strong> 또는 <strong>Recoil &amp; Firing Shake</strong> 컴포넌트를 선택한 경우 <strong>Open Firearm → …</strong> 버튼을 사용합니다. 선택한 섹션이 무기 Inspector 상단의 <strong>Focused Settings</strong> 영역에 표시됩니다. 기본 레이아웃으로 돌아가려면 <strong>Back to Full Inspector</strong>를 사용합니다.</p>
+<div class="note"><strong>진단은 실제 게임플레이가 아닌 에디터에서 구성을 검사합니다.</strong> 설정 경고를 해결한 뒤 Play Mode에서 발사, 작동부 순환, 재장전, 씬 전환 및 효과를 시험합니다.</div></section>
+<section aria-labelledby="troubleshoot"><h2 id="troubleshoot">문제 해결</h2>
+<table><thead><tr><th scope="col">증상</th><th scope="col">확인 사항</th></tr>
+</thead><tbody>
+<tr><td>Hitscan / Swept Projectile을 찾을 수 없습니다.</td><td>DPT Firearm의 <strong>Projectiles &amp; Impacts</strong>를 엽니다. 설정은 참조하는 <code>DPT_FirearmProjectile</code> 프리팹에 속합니다. 프로필을 켠 경우 서로 다른 투사체 프리팹이 인라인으로 표시됩니다.</td></tr>
+<tr><td>탄약 프로필로 발사는 되지만 재장전할 수 없습니다.</td><td>Default Ammo Type은 초기 선택을 정하지만 예비탄 수를 정하지는 않습니다. Ammo Reserves에 같은 프로필을 양의 탄 수로 추가하거나 Unlimited Reserve를 켭니다.</td></tr>
+<tr><td>Next Reload Ammo Type을 눌러도 아무 변화가 없습니다.</td><td>탄종을 순환하려면 재장전 가능한 예비탄을 가진 서로 다른 프로필이 최소 2개 필요합니다. 직접 선택은 Select Reload Ammo를 사용합니다. 이미 장전된 탄은 원래 유형을 유지합니다.</td></tr>
+<tr><td>완전히 장전된 무기에서 재장전을 눌러도 아무 동작이 없습니다.</td><td>Ammo Inspection에서 Inspect When Fully Loaded를 켭니다. 호환 동작을 선택하고 필요한 경우 확인 포즈를 설정한 뒤 I로 시험합니다.</td></tr>
+<tr><td>발사 후 바로 샷건 재장전이 시작됩니다.</td><td>Reloading → Automatic Reload Delay를 늘립니다. 이 값은 작동부의 Post Ejection Load Delay와 별개입니다.</td></tr>
+<tr><td>샷건 셸이 너무 빨리 보이거나 약실로 순간이동합니다.</td><td>Post Ejection Load Delay와 Per Cartridge Duration을 정합니다. 고정된 Loading Start/End Points를 지정합니다. 약실 외형 두 개와 순차 삽입 설정을 확인합니다.</td></tr>
+<tr><td>샷건에서 잘못된 기본 셸 프리팹이 배출됩니다.</td><td>Ammo Profile → Spent Casing Prefab이 무기의 대체 설정보다 우선할 수 있습니다. 현재 좌우 약실에 있는 실제 셸 오브젝트를 물리적으로 내보내려면 Eject Existing Case Objects를 사용합니다.</td></tr>
+<tr><td>SMLE에서 탄피 없이 탄두만 표시됩니다.</td><td>완성된 탄의 부모는 Chambered Round Visual에, 탄피 자식은 Chambered Casing Visual에 할당합니다. 중첩 외형 표시 문제를 피하기 위해 탄피 메시를 복제하지 마세요.</td></tr>
+<tr><td>샷건 탄피의 배출 후 충돌음이 없거나 비활성 소스 경고가 나타납니다.</td><td>셸에 있는 <code>DPT_FirearmCasingImpactAudio</code>의 Impact Source가 자체 활성 AudioSource를 참조하는지 확인합니다. 배출된 Rigidbody는 동적 상태로 전환되어야 하며 중력과 Collider가 필요합니다.</td></tr>
+<tr><td>무기에 로컬 AudioSource가 필수인 것처럼 보입니다.</td><td>현재 <code>DPT_Firearm</code>에는 로컬 AudioSource가 필요하지 않습니다. 필요한 경우 전용 사운드 소스를 지정합니다. Inspector가 계속 강제한다면 최신 런타임 스크립트가 설치되었는지, 다른 컴포넌트에서 요구하는지 확인합니다.</td></tr>
+<tr><td>열림과 닫힘 소리가 합쳐져 재생되거나 타이밍이 맞지 않습니다.</td><td>Action Opening Sounds 및 Action Closing Sounds를 사용합니다. 샷건의 Release Lever Sounds 및 Bolt Reload Closing Sounds 등 기구별 재정의를 지정한 경우 해당 소리가 우선됩니다.</td></tr>
+<tr><td>AudioClip 배열 편집 중 EndLayoutGroup 오류가 발생합니다.</td><td>AudioClip 목록 높이 수정이 적용된 호환 최신 에디터 스크립트를 설치합니다. 계속 오류가 발생하면 에디터 전체 스택 추적을 켜고 그 전에 나온 첫 예외를 확인합니다.</td></tr>
+<tr><td>작동부 컴포넌트에 Open Firearm만 표시됩니다.</td><td>정상 동작입니다. 구성이 DPT Firearm으로 통합되어 있습니다. 버튼을 클릭하면 해당 Focused Settings 섹션을 엽니다.</td></tr>
+<tr><td>두 무기가 동시에 데모 입력에 반응합니다.</td><td>계속 활성 상태인 <code>DPT_FirearmDemoInput</code> 컨트롤러를 하나만 유지합니다. 무기 프리팹의 중복 컴포넌트를 제거하고 Weapon Slots를 지정합니다.</td></tr>
+<tr><td>무기를 전환하면 카메라 또는 조작이 꺼집니다.</td><td>각 무기 계층 밖으로 카메라와 계속 활성 상태일 데모 컨트롤러를 옮깁니다. 전환 시 장착되지 않은 무기 GameObject가 비활성화됩니다.</td></tr>
+<tr><td>반동이나 카메라 흔들림이 없습니다.</td><td>반동 대상을 지정하고 해당 반동/흔들림 옵션을 켭니다. 표시할 카메라의 흔들림 수신기를 확인합니다. 발사 흔들림과 투사체 충돌 흔들림은 별도 시스템입니다.</td></tr>
+<tr><td>설정한 표면 반응이 Play Mode에서 나타나지 않습니다.</td><td>무기나 탄약 프로필이 참조하는 투사체 프리팹을 확인합니다. 해당 프리팹의 <code>DPT_FirearmProjectile</code> 컴포넌트가 <a href="projectiles.html#surfaces">Surface Interaction</a>을 관리합니다. 별도 표면 충돌 컴포넌트는 필요 없습니다.</td></tr>
+<tr><td>클래스나 에디터 타입을 찾을 수 없습니다.</td><td>어셈블리 참조와 <code>using DPT.Firearms.Runtime;</code>를 확인합니다. 에디터 UI는 DPT Core 에디터 헬퍼에 의존하지만 무기 런타임은 에디터 어셈블리에 의존하면 안 됩니다.</td></tr>
+<tr><td>탄약 확인 동작을 보기 어렵습니다.</td><td>Use Inspection Pose를 켜고 위치와 회전을 미리 봅니다. Reload Pose는 별도입니다.</td></tr>
+<tr><td>짧게 클릭하면 애니메이션은 재생되지만 발사되지 않습니다.</td><td>Setup → Firing에서 Require Held Trigger Until Shot을 확인합니다. 일반 클릭 발사 방식을 원한다면 끕니다. 발사 전 애니메이션의 타이밍과 안전장치 상태도 확인합니다.</td></tr>
+<tr><td>충전 발사가 되지 않습니다.</td><td>Hold Trigger와 Release Trigger를 사용하거나 두 입력 이벤트를 모두 전달합니다. Minimum Shot Charge, 약실과 안전장치의 상태, 이전 발사의 대기 시간이 끝났는지 확인합니다.</td></tr>
+<tr><td>임포트한 모델이 반대 방향을 조준합니다.</td><td>제작한 총구를 확인합니다. 자동 생성 포즈를 사용한다면 Model Forward를 선택하고 Rebuild Review Markers를 클릭해 씬의 미리 보기를 확인합니다.</td></tr>
+<tr><td>임포트된 리그가 대기 중에도 애니메이션을 반복합니다.</td><td>원본 컨트롤러의 진입 상태를 검토합니다. 호환 리그라면 Imported Animation에 이벤트 클립을 지정합니다. 같은 대상을 두 곳에서 제어하는지도 확인합니다.</td></tr>
+<tr><td>조준경 확대가 카메라에 반영되지 않습니다.</td><td>조준기가 장착되고 활성 상태이며 Zoom Steps가 있는지 확인합니다. Aim이 카메라 ADS 시야각을 제어해야 한다면 Control Field Of View를 켭니다.</td></tr>
+<tr><td>탄창 볼륨이 0인데 소리가 들립니다.</td><td>Moving Parts의 전진/복귀 볼륨, 전체 재장전 녹음 및 오디오 이벤트를 확인합니다. 같은 Reload Audio Source를 사용한다고 해서 동일한 범주 볼륨을 쓰는 것은 아닙니다.</td></tr>
+<tr><td>무기를 전환하면 발사음이 끊깁니다.</td><td>Detached Shot Audio를 켭니다. 소스와 믹서가 계속 들리는 상태인지, 씬이 언로드되지 않았는지 확인합니다.</td></tr>
+<tr><td>총검 제스처가 뜻하지 않게 시점을 움직입니다.</td><td>계속 활성 상태인 데모 컨트롤러에서 Freeze Look During Bayonet Gesture를 설정합니다. 현재 무기를 처리하는 입력 경로가 하나뿐인지 확인합니다.</td></tr>
+<tr><td>탄창 교체가 취소됩니다.</td><td>버린 탄창과의 여유 공간 및 삽입 정렬을 확인합니다. 필수 씬 참조를 살펴보고 진단 메시지에서 잘못된 설정을 찾습니다.</td></tr>
+<tr><td>미리 보기 후 예상과 다른 포즈가 남습니다.</td><td>Play Mode에 들어가거나 대상을 바꾸기 전에 활성 미리 보기를 중지하거나 캡처를 취소합니다. 휴지 포즈 및 저장된 오프셋을 확인합니다.</td></tr>
+</tbody></table>
+</section>
+</main>
+<footer class="footer">
+<p>DPT Games · Functional Firearms · <a href="mailto:support.dptgames@gmail.com">지원 문의</a> · <a href="#top">맨 위로</a></p>
+</footer>
+</body>
+</html>
+
