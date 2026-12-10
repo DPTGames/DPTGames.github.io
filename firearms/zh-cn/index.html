@@ -1,0 +1,672 @@
+<!DOCTYPE html>
+
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<meta content="DPT Games 功能型枪械系统中文文档：武器设置、弹药、程序化动作和玩家控制器集成。" name="description"/>
+<title>DPT Games Functional Firearms System 中文文档</title>
+<style>
+*, *::before, *::after { box-sizing: border-box; }
+        @page { size: A4; margin: 15mm 15mm; background-color: #0f172a; }
+        body {
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            color: #f8fafc;
+            background-color: #0f172a;
+            margin: 0; padding: 40px;
+            font-size: 11pt; line-height: 1.5;
+        }
+        h1, h2, h3, h4 { color: #38bdf8; margin-bottom: 10px; }
+        h1 { font-size: 26pt; border-bottom: 2px solid #1e293b; padding-bottom: 10px; margin-top: 0; color: #bae6fd; }
+        h2 { font-size: 16pt; background-color: #1e293b; padding: 8px 12px; border-left: 5px solid #38bdf8; page-break-after: avoid; margin-top: 25px; }
+        h3 { font-size: 13pt; page-break-after: avoid; color: #7dd3fc; margin-top: 20px; }
+        p { margin: 0 0 12px 0; }
+        table { width: 100%; border-collapse: collapse; margin: 15px 0; page-break-inside: auto; }
+        tr { page-break-inside: avoid; }
+        th, td { border: 1px solid #334155; padding: 10px; text-align: left; vertical-align: top; }
+        th { background-color: #1e293b; color: #7dd3fc; font-weight: bold; font-size: 10.5pt; }
+        td { background-color: #0f172a; }
+        td strong { color: #bae6fd; }
+        td code { font-size: 9.5pt; }
+        ul, ol { margin: 10px 0 15px 0; padding-left: 25px; }
+        li { margin-bottom: 6px; }
+        .subtitle { font-size: 14pt; color: #94a3b8; margin-bottom: 25px; font-style: italic; }
+        .note { background-color: #1e293b; border-left: 4px solid #10b981; padding: 12px; margin: 15px 0; page-break-inside: avoid; }
+        .warning { background-color: #1e293b; border-left: 4px solid #ef4444; padding: 12px; margin: 15px 0; page-break-inside: avoid; }
+        .perf { background-color: #0c1f12; border-left: 4px solid #4ade80; padding: 12px; margin: 15px 0; page-break-inside: avoid; }
+        .tip { background-color: #1a1a2e; border-left: 4px solid #a78bfa; padding: 12px; margin: 15px 0; page-break-inside: avoid; }
+        code, pre { font-family: 'Consolas', 'Courier New', monospace; background-color: #020617; color: #a5f3fc; border-radius: 4px; font-size: 10pt; }
+        code { padding: 2px 5px; }
+        pre { padding: 12px; margin: 10px 0; overflow-x: auto; line-height: 1.6; }
+        .badge {
+            display: inline-block;
+            background-color: #166534;
+            color: #4ade80;
+            font-size: 8.5pt;
+            font-weight: bold;
+            padding: 2px 8px;
+            border-radius: 3px;
+            letter-spacing: 0.05em;
+            vertical-align: middle;
+            margin-left: 6px;
+        }
+        .badge-blue { background-color: #1e3a5f; color: #7dd3fc; }
+        .badge-orange { background-color: #431407; color: #fb923c; }
+        .badge-purple { background-color: #2e1065; color: #c4b5fd; }
+        .state-arrow { color: #38bdf8; font-weight: bold; margin: 0 4px; }
+        .state-label {
+            display: inline-block;
+            background-color: #1e293b;
+            border: 1px solid #334155;
+            color: #bae6fd;
+            font-family: 'Consolas', monospace;
+            font-size: 9.5pt;
+            padding: 2px 8px;
+            border-radius: 3px;
+        }
+        .divider { border: none; border-top: 1px solid #1e293b; margin: 30px 0; }
+         .note a {
+        color: #38bdf8;
+        text-decoration: none; 
+        transition: color 0.2s ease-in-out;
+    }
+
+    .note a:hover {
+        color: #7dd3fc;
+        text-decoration: underline; 
+    }
+    
+        html { scroll-behavior: smooth; }
+        body { max-width: 1180px; margin: 0 auto; }
+        a { color: #38bdf8; }
+        .site-nav { display:flex; gap:14px; flex-wrap:wrap; align-items:center; background:#1e293b; padding:12px 15px; border-bottom:2px solid #38bdf8; margin-bottom:20px; border-radius:5px; justify-content:flex-start; }
+        .site-nav a { color:#e2e8f0; text-decoration:none; padding:4px 3px; }
+        .site-nav a:hover, .site-nav a.active { color:#7dd3fc; text-decoration:underline; }
+        .site-nav .brand { color:#38bdf8; margin-right:0; }
+        .quicknav { background:#1e293b; padding:15px; border-radius:6px; margin-bottom:30px; border:1px solid #334155; line-height:2.25; }
+        .quicknav strong { color:#38bdf8; display:block; margin-bottom:5px; }
+        .quicknav a { color:#a5f3fc; text-decoration:none; margin-right:16px; white-space:nowrap; }
+        .quicknav a:hover { text-decoration:underline; }
+        .small { color:#94a3b8; font-size:9.5pt; }
+        .panel { background:#1e293b; border:1px solid #334155; border-radius:5px; padding:15px; margin:14px 0; }
+        kbd { border:1px solid #475569; padding:2px 6px; border-radius:4px; background:#1e293b; font-family:Consolas, monospace; }
+        .footer { border-top:1px solid #334155; margin-top:35px; padding-top:15px; color:#94a3b8; font-size:9.5pt; }
+        @media (max-width:720px) { body { padding:20px 14px; font-size:10pt; } h1 { font-size:21pt; } table { font-size:9pt; } td, th { padding:7px; } .quicknav a { display:inline-block; } pre { white-space:pre-wrap; overflow-wrap:anywhere; } }
+        @media print { body { padding:0; max-width:none; } .site-nav { display:none; } .quicknav { display:none; } a { text-decoration:none; } }
+
+.hero{background:linear-gradient(120deg,#12304b,#142135);border:1px solid #285278;border-radius:8px;padding:22px 24px;margin:16px 0 23px;}
+.hero h2{margin:0 0 8px;background:none;border:0;padding:0;color:#bae6fd;font-size:18pt;}
+.hero p{margin:0 0 8px;color:#dbeafe;}
+.gridcards{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin:16px 0 24px;}
+.gridcards .card{background:#18263b;border:1px solid #334155;border-radius:6px;padding:16px;}
+.gridcards .card h3{margin:0 0 7px;font-size:12pt;}
+.gridcards .card p{font-size:10.5pt;margin:0;color:#cbd5e1;}
+.gridcards .card a{text-decoration:none;}
+.kicker{color:#7dd3fc;font-size:9pt;letter-spacing:.1em;text-transform:uppercase;font-weight:700;}
+.lede{color:#cbd5e1;font-size:12pt;}
+code{overflow-wrap:anywhere;}
+nav.site-nav{position:relative}
+@media print{.hero{background:#1e293b !important}.gridcards{grid-template-columns:1fr 1fr;}}
+    .site-nav a:focus-visible, .quicknav a:focus-visible { outline: 2px solid #7dd3fc; outline-offset: 3px; }
+    td, th { overflow-wrap: anywhere; }
+  
+.inspector-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 16px; }
+.inspector-grid figure { margin: 0; background: #111c2e; border: 1px solid #334155; border-radius: 9px; overflow: hidden; }
+.inspector-image { display: block; background: #383838; border-bottom: 1px solid #334155; }
+.inspector-image img { display: block; width: 100%; height: auto; }
+.inspector-grid figcaption { padding: 11px 14px; }
+.inspector-grid figcaption > a { font-weight: bold; }
+.inspector-grid figcaption > span { display: block; color: #cbd5e1; margin-top: 4px; }
+.inspector-grid a:focus-visible { outline: 2px solid #7dd3fc; outline-offset: -3px; }
+@media print { .inspector-grid { grid-template-columns: 1fr 1fr; } .inspector-grid figure { break-inside: avoid; } }
+</style>
+</head>
+<body>
+<nav aria-label="文档导航" class="site-nav">
+<a class="brand" href="https://dptgames.github.io/">DPT Games</a>
+<a aria-current="page" class="active" href="index.html">枪械系统</a>
+<a href="demo_input.html">靶场演示</a>
+<a href="projectiles.html">弹体</a>
+<a href="../index.html" lang="en" hreflang="en">English</a>
+<a href="../ja/index.html" lang="ja" hreflang="ja">日本語</a>
+<a href="../ko/index.html" lang="ko" hreflang="ko">한국어</a>
+</nav>
+<main>
+
+<h1 id="top">DPT Games Functional Firearms System（功能型枪械系统）</h1>
+<p class="subtitle">Unity 6.3.27f2 或更高版本 · 通用渲染管线 (URP)</p>
+<div class="hero">
+<h2>设置枪械</h2>
+<p><code>DPT_Firearm</code> 管理射击、弹药和装填状态。可选组件负责活动部件、装填动画、瞄准和后坐表现。使用弹药配置选择弹体并设置每次射击的行为。</p>
+<p>打开 <a href="demo_input.html">靶场演示</a> 试用现成的预制件，或按照 <a href="#quick">快速入门</a> 设置你自己的模型。</p>
+</div>
+<div class="gridcards">
+<div class="card"><h3><a href="demo_input.html">靶场演示</a></h3>
+<p>操作控制、切换武器、更换弹药和重置靶标。</p>
+</div>
+<div class="card"><h3><a href="projectiles.html">弹体</a></h3>
+<p>射击模式、表面规则、爆炸弹药、伤害和命中特效。</p>
+</div>
+</div>
+<nav aria-label="本页内容" class="quicknav"><strong>本页内容</strong>
+<a href="#quick">快速入门</a><a href="#inspector">枪械 Inspector</a>
+<a href="#configuration">预制件设置</a>
+<a href="#ammunition">弹药</a>
+<a href="#loading">装填</a>
+<a href="#advanced">程序化动作</a>
+<a href="#controls-animation">保险和扳机</a>
+<a href="#bayonet">刺刀</a>
+<a href="#aim">瞄准和 Gizmos</a>
+<a href="#recoil">后坐和抖动</a>
+<a href="#effects">音频和特效</a>
+<a href="#integration">玩家绑定和 HUD</a>
+<a href="#events">事件和 API</a>
+<a href="#architecture">程序集</a>
+<a href="#diagnostics">诊断</a>
+<a href="#troubleshoot">故障排查</a>
+<a href="#multi">多弹膛设置</a></nav>
+<section aria-labelledby="quick"><h2 id="quick">快速入门</h2>
+<p>导入此资源包及共享的 DPT Core 编辑器依赖项，并确保启用了 URP。导入靶场演示时，请安装 Unity Input System 包。如果靶场不响应输入，请参阅 <a href="demo_input.html#input">输入兼容性</a>。在
+<code>Assets/DPTGames/Firearms/Firearms_DemoScene</code>中，打开 <code>Firearms_DemoScene.unity</code> 并进入 Play Mode（播放模式）以试用示例。</p>
+<ol>
+<li>选择一个现成的预制件，或将 <code>DPT_Firearm</code> 添加到导入模型的根对象。首次设置时，打开 <strong>Setup</strong> 并点击 <strong>Auto Setup Firearm</strong>.</li>
+<li>检查 <strong>Weapon Configuration</strong> 中的动作类型、弹药装填方式和射击模式。按需从 <strong>Optional Features</strong> 添加模块。</li>
+<li>在 <strong>Ammunition</strong>中指定弹体，并在 <strong>Projectiles &amp; Impacts</strong>中检查枪口标记。它的局部 +Z 轴应朝向游戏内的射击方向。使用 <strong>Chambers</strong> 为各弹膛单独设置枪口和弹壳引用。</li>
+<li>设置初始弹量和储备弹量。检查 <strong>Reloading</strong> 和 <strong>Mechanism</strong> ，确认与所选动作和供弹类型一致。</li>
+<li>打开 <strong>Setup Diagnostics</strong> 并点击问题跳转到相应设置。进入 Play Mode 后，使用 Inspector 中的控件，展开 <strong>Runtime State</strong> 检查弹膛、弹匣和储备弹药。</li>
+</ol>
+</section>
+<section aria-labelledby="inspector"><h2 id="inspector">枪械 Inspector</h2>
+<p>Inspector 将相关设置按选项卡分组。点击选项卡下方的 <strong>Show Advanced Settings</strong> 可显示覆盖设置和回退设置。</p>
+<div class="inspector-grid">
+<figure><a aria-label="查看 设置选项卡的原尺寸 Inspector 截图" class="inspector-image" href="../images/inspector-setup.webp"><img alt="Unity 枪械 Inspector。SMLE Mk III 的自动设置和武器配置。" decoding="async" height="570" loading="lazy" src="../images/inspector-setup.webp" width="716"/></a><figcaption><a href="#configuration">Setup</a><span>SMLE Mk III 的自动设置和武器配置。</span></figcaption></figure>
+<figure><a aria-label="查看 弹药选项卡的原尺寸 Inspector 截图" class="inspector-image" href="../images/inspector-ammunition.webp"><img alt="Unity 枪械 Inspector。双管霰弹枪的配置及弹体引用。" decoding="async" height="773" loading="lazy" src="../images/inspector-ammunition.webp" width="716"/></a><figcaption><a href="#ammunition">Ammunition</a><span>双管霰弹枪的配置及弹体引用。</span></figcaption></figure>
+<figure><a aria-label="查看 装填选项卡的原尺寸 Inspector 截图" class="inspector-image" href="../images/inspector-reloading.webp"><img alt="Unity 枪械 Inspector。MG08/15 的装填及弹带供弹设置。" decoding="async" height="725" loading="lazy" src="../images/inspector-reloading.webp" width="716"/></a><figcaption><a href="#loading">Reloading</a><span>MG08/15 的装填及弹带供弹设置。</span></figcaption></figure>
+<figure><a aria-label="查看 机构选项卡的原尺寸 Inspector 截图" class="inspector-image" href="../images/inspector-mechanism.webp"><img alt="Unity 枪械 Inspector。外摆式转轮手枪的程序化动作控件。" decoding="async" height="725" loading="lazy" src="../images/inspector-mechanism.webp" width="716"/></a><figcaption><a href="#advanced">Mechanism</a><span>外摆式转轮手枪的程序化动作控件。</span></figcaption></figure>
+<figure><a aria-label="查看 操控选项卡的原尺寸 Inspector 截图" class="inspector-image" href="../images/inspector-handling.webp"><img alt="Unity 枪械 Inspector。GP-35 的瞄准及 ADS 设置。" decoding="async" height="761" loading="lazy" src="../images/inspector-handling.webp" width="716"/></a><figcaption><a href="#aim">Handling</a><span>GP-35 的瞄准及 ADS 设置。</span></figcaption></figure>
+<figure><a aria-label="查看 音频与特效选项卡的原尺寸 Inspector 截图" class="inspector-image" href="../images/inspector-audio-fx.webp"><img alt="Unity 枪械 Inspector。MG08/15 的枪口特效、蒸汽和过热表现。" decoding="async" height="735" loading="lazy" src="../images/inspector-audio-fx.webp" width="716"/></a><figcaption><a href="#effects">Audio &amp; FX</a><span>MG08/15 的枪口特效、蒸汽和过热表现。</span></figcaption></figure>
+</div></section>
+<section aria-labelledby="configuration"><h2 id="configuration">预制件设置与射击</h2>
+<table class="compact"><thead><tr><th scope="col">Inspector 区域</th><th scope="col">主要设置</th><th scope="col">备注</th></tr>
+</thead><tbody>
+<tr><td>Setup → Firing</td><td>Rounds Per Minute, Burst Size, Enable Charged Shots, Require Held Trigger Until Shot</td><td>在 Weapon Configuration 中选择标准的 Fire Mode（射击模式）。蓄力射击可选，通过按住再松开输入触发。</td></tr>
+<tr><td>Ammunition</td><td>Magazine Capacity, Starting Magazine Rounds, Start Chambered, Starting Ammo Profile, Ammo Reserves</td><td>弹匣内弹药和已入膛弹药分别管理。多弹膛的初始状态按弹膛单独设置。</td></tr>
+<tr><td>Reloading</td><td>Reload Type, Automatic Reload, Automatic Reload Delay, Reload Pose, Ammo Inspection</td><td>检视不影响正常装填。可选的弹匣和弹带模块显示在此处。</td></tr>
+<tr><td>Magazine Display</td><td>Magazine Round Visuals, Magazine Follower, Follower Empty Offset</td><td>可选的纯视觉弹匣状态，主要适用于弹匣供弹的预制件。</td></tr>
+<tr><td>Procedural Action</td><td>Action Type 及各机构专用的动画参数</td><td>尽管这些设置存储在独立组件上，仍可在当前 Inspector 中编辑。</td></tr>
+<tr><td>Projectiles &amp; Impacts</td><td>Muzzle Point、Projectile Prefab，以及各预制件的模拟模式</td><td>弹药配置可覆盖弹体、弹丸数和散布值。</td></tr>
+<tr><td>Casing Ejection</td><td>Spent Casing Prefab、Live Round Prefab，以及抛出物的物理效果、存续时间和方向</td><td>弹药配置指定的已用弹壳预制件可覆盖枪械级回退值。</td></tr>
+<tr><td>Audio &amp; FX → Audio</td><td>专用音源、总音量和分类音量、音高覆盖、Detached Shot Audio</td><td>若物理换匣使用独立音效，则不会同时播放独立装填音效与弹匣音效。</td></tr>
+<tr><td>Mechanism → Safety &amp; Fire Selector / Trigger Animation</td><td>仅保险、整合式选择器或独立控件，以及姿势捕获和扳机偏移</td><td>设置启用的模式及选择器在各模式下的姿势。</td></tr>
+<tr><td>Recoil &amp; Firing Shake</td><td>武器与摄像机后坐目标、架设状态乘数及射击抖动</td><td>需要可选的 <code>DPT_FirearmRecoil</code> 模块。</td></tr>
+<tr><td>Events / Runtime State</td><td>UnityEvents、播放模式的弹药选择和武器状态</td><td>播放期间可访问运行时设置和测试操作。</td></tr>
+<tr><td>Mechanism → Mechanical Action</td><td>活动部件、时序、事件和架设</td><td>可选的活动部件模块，可预览或捕获各个姿势。</td></tr>
+<tr><td>Handling → Aim &amp; ADS</td><td>摄像机校准和瞄准</td><td>按武器设置摄像机或视角。</td></tr>
+<tr><td>Handling → Bayonet</td><td>可选的刺刀外观和动作</td><td>设置刺击和横扫的表现及接触判定。</td></tr>
+</tbody></table>
+<h3>Inspector 操作流程</h3>
+<p>主 Inspector 分为 Setup、Ammunition、Reloading、Mechanism、Handling 和 Audio &amp; FX。通过 Weapon Configuration 设置动作、供弹和标准射击模式。Optional Features 可添加相应组件或显示其设置。Show Advanced Settings 可显示覆盖和回退设置。可用链接跳转到单项设置，也可在 Scene 视图预览检查。</p>
+<h3 id="auto-setup">对新模型和导入模型使用 Auto Setup</h3>
+<ol>
+<li>选择一个枪械实例，或在 Prefab Mode 中打开其预制件。运行 <strong>Setup → Auto Setup Firearm</strong>。Auto Setup 会查找已命名的控件、瞄具与枪口标记、活动部件、弹匣视觉对象和导入的动画片段。它会补全缺失引用，并为各活动部件建议基础动画。</li>
+<li>确认建议的 <strong>Model Forward</strong>。已有枪口标记优先。对于不熟悉的模型，Auto Detect 会根据可识别的部件和模型形状估算其前向。 <strong>Estimate Missing Aim Poses</strong> 启用后，Auto Setup 会根据命名的瞄具或瞄准线估算 ADS 姿势；若两者皆不可用，则以武器主体为准。请检查生成的 <code>Muzzle_Point_Review</code>, <code>ADS_Camera_Pose_Review</code> 及 <code>Hip_Camera_Pose_Review</code>。选择预期的轴，然后使用 <strong>Rebuild Review Markers</strong> 更新估算的标记位置。保存后的标记仍可在 Scene 视图编辑。</li>
+<li>检查建议的动作、供弹、射击模式、射速和弹药容量。在 <strong>Auto Setup Options</strong>中，保持 <strong>Suggest Configuration</strong> 启用，以使用 <strong>Auto Setup Category</strong>中可选择游戏预设，例如 30 发全自动突击步枪、六膛转轮手枪或双弹膛双管枪。泵动预设使用 Manual Cycling 和逐发装填。所有值均可修改。Auto Setup 会保留现有弹匣设置和弹膛配置。</li>
+<li>使用 <strong>Review Imported Animation</strong> 用于符合条件的绑定，并选择 <strong>Use Package Sound Defaults</strong> ，即可为没有指定音效的槽位分配初始音效。请查看 <strong>What Changed and What to Review（更改摘要及检查项）</strong> ，然后在 Play Mode 检查结果。</li>
+</ol>
+<p>如需改善对某一模型系列的识别，可在 Project 窗口选择 <strong>Create → DPT Games → Firearms → Auto Setup Aliases</strong> ，然后添加别名和分类。 <strong>Source Folder</strong> 可将通用别名限定到特定导入文件夹。将 <strong>Ammunition Capacity</strong> 设为正值可指定该模型的默认容量。如果 Auto Setup 无法识别模型，请手动选择其分类。</p>
+<h3 id="lod">合并预制件的 LOD Group</h3>
+<p>在 Edit Mode（编辑模式）中打开 <strong>Setup → Prefab Setup → Consolidate LOD Groups</strong>。工具会将枪械上固定的 Renderer 合并到根 LOD Group 中。保留已有 Renderer 的 LOD 索引，包括主动设为跨级共享的对象。未指定 LOD 的固定 Renderer 只出现在 LOD0 中。启用和禁用的 LOD Group 需要分别处理。可拆卸部件和子层级中的其他枪械保留各自的组。检查生成的切换阈值、渐变设置，以及弹药和独立零件是否正确显示。</p>
+<p>在 Unity 支持的情况下，移除覆盖会保留嵌套预制件和 FBX 的链接。如果 Unity 拒绝移除，则可以 <strong>Unpack This Instance</strong> 仅解包指定的嵌套实例。取消时会还原原有组。如果选中的场景实例必须解包枪械的根对象，请在 Prefab Mode 中打开枪械并重试。保存前检查过渡效果，可用 Undo 或 Redo 检查合并结果。</p>
+<h3>松开扳机与延迟动画</h3>
+<p><strong>Require Held Trigger Until Shot</strong> 默认关闭。半自动模式下，快速点击仍可完成射击前动画并触发射击。全自动模式下，松开扳机会阻止开始新的射击，但已排程的射击可完成。点射仍可完成余下射击。启用选项后，松开扳机将取消等待中的射击。取消射击、装填或禁用武器仍会中断序列。对于延迟动画，建议用短点击测试表现。</p>
+<h3 id="charged-shots">蓄力射击</h3>
+<p>启用 <strong>Setup → Firing → Enable Charged Shots</strong>。按住扳机蓄力，松开时射击一次。默认充满需要 <strong>1 秒</strong> ，造成 <strong>普通伤害的 2 倍</strong>。伤害随蓄力程度连续变化，并与已装填弹药及安装部件的修正叠加。Hitscan、扫掠弹体和爆炸伤害均使用松开扳机时的伤害乘数。</p>
+<ul>
+<li><strong>Shot Charge Duration</strong> 控制蓄满所需的时间。蓄满后会继续等待，直到你松开扳机。</li>
+<li><strong>Minimum Shot Charge</strong> 为 0 至 1 的比例。低于该值时松开会取消蓄力，且不消耗弹药。填 0 则可点击并造成普通伤害。</li>
+<li><strong>Full Charge Damage Multiplier</strong> 设置最高伤害倍率。松开触发蓄力射击时，仍遵循通常的射击冷却和射击前动画。</li>
+</ul>
+<p>使用以下方式测试： <strong>Hold Trigger</strong> 和 <strong>Release Trigger</strong> 。随附 HUD 显示当前百分比。切换保险、装填、循环动作或收起武器都会取消蓄力。</p>
+<h3 id="modular-parts">可拆卸部件和可变倍率瞄具</h3>
+<ol>
+<li>打开 <strong>Setup → Optional Features → Modular Parts</strong> 并启用 <strong>Enable Modular Parts</strong>。添加唯一的槽位 ID，并创建独立于可拆卸模型的子挂点。添加 <strong>Firearm Attachment</strong> 到部件的根对象。设置 <strong>Compatible Slot</strong> 以匹配特定槽位。预装零件应该是挂点的直接子对象，并分配给该槽位的 <strong>Part</strong> 字段。</li>
+<li>在 Play Mode 中，使用 <strong>Attach</strong> 与 <strong>Detach</strong> （位于 Modular Parts 中），或调用 <code>TryAttach</code> 和 <code>TryDetach</code> 。安装时，现有场景实例会对齐挂点。拆卸时返回该实例，保留其当前世界坐标和旋转，便于交给物品栏或控制器处理。</li>
+<li>按需设置伤害、射程、散布、弹体速度、射击音量和后坐乘数。部件可提供射击音效，也可以隐藏枪口闪光。每次新射击读取当前安装的部件；弹体飞行时，其设置不再变化。对于折叠部件，可通过 <strong>Mechanical Action</strong> 为其添加动画，并调用 <code>SetAlternateState</code> 在折叠状态使用不同的修正。</li>
+<li>在瞄具部件上设置 <strong>Zoom Steps</strong> ，按升序排列，例如 1、2 和 4。可启用 <strong>Control Field Of View</strong> 使 Aim 控制器管理透视摄像机的缩放。在演示中，按住瞄准后滚动鼠标滚轮。在自定义控制器中，调用 <code>TryStepScopeZoom</code> ，或读取 <code>ScopeZoomMultiplier</code> 自行应用。</li>
+</ol>
+<p>在 <strong>Handling → Aim &amp; ADS</strong>，使用 <strong>Capture Hip Pose</strong> 和 <strong>Capture ADS Pose</strong> 校准自定义视角。 <strong>Align ADS to Muzzle Line</strong> 将 ADS 标记转向配置的校准点。如果 Aim 组件负责摄像机位置和旋转，请使用 <strong>Follow Weapon</strong> ；若由玩家控制器管理，则使用 <strong>External Camera</strong>。</p>
+<h3 id="condition">枪械状态与卡壳</h3>
+<p>从 <strong>Setup → Optional Features</strong> 添加 <strong>Condition &amp; Reliability</strong>，设置初始耐久、污垢及每次射击的变化。可设置基础卡壳概率，并随磨损、污垢和热量增加。查看 <strong>Runtime State</strong> （Play Mode）。在靶场中按 <kbd>B</kbd> 以解除卡壳。游戏中的维护操作可通过 <code>DPT_FirearmCondition.Clean()</code> 并使用 <code>Repair()</code> 实现。</p>
+</section>
+<section aria-labelledby="ammunition"><h2 id="ammunition">弹药与弹药配置</h2>
+<p>启用 <strong>Ammunition → Use Ammo Types</strong> 以使用 <code>DPT_FirearmAmmoType</code> ScriptableObject 资源。通过 <strong>Create → DPT Games → Firearms → Ammunition Type</strong> 创建各配置，指定相应的弹体预制件。配置可表示标准弹药、备用弹药、霰弹或独头弹。</p>
+<table class="compact"><thead><tr><th scope="col">字段</th><th scope="col">说明</th></tr>
+</thead><tbody>
+<tr><td><strong>Starting Ammo Profile</strong> （高级视图中显示为 Default Ammo Type）</td><td>初始选择，包括未设置弹膛覆盖值时的预装弹药。</td></tr>
+<tr><td><strong>Ammo Reserves</strong></td><td>每种弹药配置分别设置储备量。添加所有可用于装填的弹药类型。若需要备用弹药，默认类型也应有一条储备记录。</td></tr>
+<tr><td><strong>Starting Rounds</strong> （储备弹药列表项）</td><td>该配置的备用子弹或霰弹数量。一发霰弹仍只算一发，不按九枚弹丸计数。</td></tr>
+<tr><td><strong>Unlimited Reserve</strong></td><td>装填不会减少储备量。</td></tr>
+<tr><td><strong>Chamber Starting/Preferred Ammo Type</strong></td><td>可选的多弹膛覆盖，例如为双管霰弹枪的两根枪管分别指定不同配置。某弹膛的首选装填类型可覆盖枪械当前所选类型。</td></tr>
+<tr><td><strong>Fallback Projectile Prefab</strong></td><td>当前弹药配置没有提供弹体预制件时使用。</td></tr>
+</tbody></table>
+<div class="panel"><strong>示例：SMLE Mk III</strong>
+<table class="compact"><tbody><tr><td>Use Ammo Types</td><td>启用</td></tr>
+<tr><td>Default Ammo Type</td><td>.303 标准配置</td></tr>
+<tr><td>Ammo Reserves / Element 0</td><td>.303 标准配置，例如备用 50 发</td></tr>
+<tr><td>Starting Magazine Rounds / Start Chambered</td><td>根据所需初始状态及整体弹药安排设置</td></tr>
+<tr><td>Reload Type</td><td>Stripper Clips</td></tr>
+</tbody></table>
+</div>
+<h3>切换后续装填使用的弹药</h3>
+<p>在 Play Mode 中打开 <strong>Runtime State</strong> 并选择 <strong>Select Reload Ammo</strong> ，也可使用 <strong>Next Reload Ammo Type</strong>。选择仅影响 <em>之后装填的弹药</em>，<strong>不会</strong>更改已在弹匣或弹膛内的弹药。弹膛专用的 Preferred Reload Ammo Type 可覆盖这一设置。</p>
+<p>如果储备中没有其他符合条件的弹药类型，循环切换按钮不可用。只有一个配置有储备时，循环切换不会更改选择。直接选择字段仍可选择已分配但没有储备的配置，不过必须补充储备或启用 Unlimited Reserve。</p>
+<div class="warning"><strong>弹药配置故障排查：</strong> 如果标准弹药配置了 <strong>Projectile Count = 9</strong>，每发可生成九个弹体。普通单弹头的 .303 弹药使用 1。只有霰弹等多弹丸弹药应将弹丸数设为大于 1。</div><p>使用 <a href="projectiles.html#ammo-profiles">Ammo Profile Settings</a> 查看弹道设置，参阅 <a href="#multi">多弹膛设置</a> 查看枪管和转轮的设置。</p>
+</section>
+<section aria-labelledby="loading"><h2 id="loading">装填与检视</h2>
+<table class="compact"><thead><tr><th scope="col">装填类型</th><th scope="col">预期行为</th></tr>
+</thead><tbody>
+<tr><td>Full Magazine</td><td>以弹匣为单位装填。</td></tr>
+<tr><td>Individual Rounds</td><td>按可调的时序逐发插入弹药。</td></tr>
+<tr><td>Stripper Clips</td><td>从桥夹转移弹药。SMLE 预设的 Rounds Per Load 通常为 5；可选的逐发补装用于填补不足一夹的余量。</td></tr>
+<tr><td>Single Chamber</td><td>为单个可直接访问的弹膛装填，通常搭配可选的折开式程序化动作。</td></tr>
+<tr><td>Multi Chamber</td><td>为双管枪或转轮手枪等多个独立弹膛装填。使用 <code>DPT_FirearmMultiChamber</code>.</td></tr>
+</tbody></table>
+<p>如需通过升级或装备调整时序，请参阅 <a href="#runtime-modifiers">运行时属性修正</a> 及其装填时序说明。</p>
+<h3>装填姿势和弹药检视</h3>
+<p>Reloading 选项卡分别提供装填和检视姿势设置。 <strong>Reload Pose</strong> 在正常装填期间改变武器的位置和旋转。 <strong>Ammo Inspection</strong> 允许玩家单独检视武器，不替换弹药。两种姿势均通过 <code>DPT_FirearmAim</code>保存在各武器上。如果缺少 Aim 组件，请使用 Add Reload Pose 或 Add Inspection Pose。</p>
+<table class="compact"><thead><tr><th scope="col">弹药检视动作</th><th scope="col">视觉表现</th></tr>
+</thead><tbody><tr><td>Automatic</td><td>优先选择兼容的已安装弹匣检视，其次选择程序化动作；否则仅使用姿势。</td></tr>
+<tr><td>Pose Only</td><td>进入并保持检视姿势，不驱动机构。</td></tr>
+<tr><td>Open Action</td><td>在支持的情况下使用已有的程序化检视动作。</td></tr>
+<tr><td>Check Magazine</td><td>暂时抽出并重新插入已安装弹匣，不生成替换件，也不更改弹量。</td></tr>
+</tbody></table>
+<p><strong>Inspect When Fully Loaded</strong> 允许玩家在弹药已满时按装填键检视弹药。 <strong>Fully Loaded Inspection Hold Duration</strong> 默认为两秒，也控制专用检视动作保持姿势的时长。在演示中， <kbd>I</kbd> 可在任何弹量下请求检视。若要从脚本检视弹药，请调用 <code>InspectAmmo()</code>.</p>
+<ol><li>选择检视动作，并启用 <strong>Use Inspection Pose</strong>.</li>
+<li>设置 Inspection Position Offset 和 Inspection Rotation Offset。调整进入、返回时长及平滑参数。</li>
+<li>通过 Preview Pose 和 Scene 视图手柄，参照摄像机检查姿势。保存预制件或进入 Play Mode 前，请停止预览。</li>
+<li>对于 Check Magazine，请调整 Inspection Magazine Offset、Rotation 和 Move Duration。结束后，已安装弹匣将恢复初始位置和旋转。</li>
+<li>使用下列方式测试检视： <kbd>I</kbd> ，并在弹药已满的武器上测试 Reload。确认普通装填姿势不受影响。</li>
+</ol>
+<div class="note"><strong>兼容性：</strong> 现有配置的检视姿势默认关闭，需手动启用。仅使用 Animator 的设置没有适用于所有武器的内置程序化检视动作。Open Action 使用现有动作控制器，请用你的武器和不同弹药状态测试。演示会自动应用检视姿势；自定义控制器需要自行应用。</div><h3>桥夹和逐发装填的视觉表现</h3>
+<p>对于 SMLE 的桥夹装填，指定 <strong>Loading Visual Root</strong>，可选的 <strong>Loading Device</strong> 和 <strong>Loading Contents</strong>。Bolt Action 的程序化设置控制导轨移动、弹药插入和单发弹药的显示方式。 <strong>Allow Single Round Top Off With Clips</strong> 允许在容不下整夹时逐发装填。单独的 <strong>Single Round Loading Visual</strong> 可以是现有场景对象，也可以是可重复使用的预制件。</p>
+<p>弹匣装填和送弹入膛是独立动画：桥夹视觉对象表现弹药装入弹匣，而 <strong>Animate Cartridge Feeding</strong> 在枪机闭合行程中将一发可见弹药从弹匣移入弹膛。排列 Magazine Round Visuals <strong>从下到上</strong> ，确保弹药和托弹板按预期移动。</p>
+<h3 id="launchers">独立发射器和附加发射器</h3>
+<p>附加发射器使用独立的 <code>DPT_Firearm</code> ，其弹药、枪口和装填设置各自独立。若作为附件，请将发射器设为主武器的子对象，并分配到 <strong>Setup → Attached Launcher</strong>。调用 <code>FireLauncher()</code> 和 <code>ReloadLauncher()</code> ，位于主武器或 Player Binding 上。演示使用 <kbd>L</kbd> 和 <kbd>K</kbd>。测试主武器和发射器的保险状态，确认装填影响的是发射器的储备弹药。</p>
+<h3 id="animator">由 Animator 驱动的装填</h3>
+<p>使用 <strong>Animator</strong> 和 <strong>Use Animator Triggers</strong> （位于 <strong>Mechanism → Animator Integration</strong>）发送 <code>Fire</code>, <code>DryFire</code>, <code>Reload</code> 和 <code>Cycle</code>。若通过动画事件装填，请在支持的装填模式中启用 <strong>Reload Uses Animation Events</strong> 。放置 <code>DPT_FirearmReloadAnimationRelay</code> ，如果动画在子对象上播放，请将其放在 Animator 旁边。</p>
+<table>
+<thead><tr><th scope="col">动画事件</th><th scope="col">调用时机</th></tr>
+</thead>
+<tbody>
+<tr><td><code>OpenReloadAction</code></td><td>在装填需要该阶段时，于机构打开的时点调用。</td></tr>
+<tr><td><code>InsertReloadRoundAnimationEvent</code></td><td>每次插入单发弹药时。</td></tr>
+<tr><td><code>BeginReloadChargerAnimationEvent</code>, <code>InsertReloadChargerAnimationEvent</code>, <code>EjectReloadCharger</code></td><td>在动画片段的对应阶段调用。</td></tr>
+<tr><td><code>CompleteReload</code> / <code>CancelReload</code></td><td>完成装填或退出被中断的动画。</td></tr>
+</tbody>
+</table>
+<div class="tip"><strong>只选择一种装填控制方式。</strong> 关闭 <strong>Reload Uses Animation Events</strong> ，当程序化动作负责装填时使用。对于 Multi Chamber，请直接设置弹膛组及程序化动作。</div>
+</section>
+<section aria-labelledby="advanced">
+<h2 id="advanced">程序化动作</h2>
+<p>添加 <strong>Procedural Action</strong> （按需添加），并在下方位置配置： <strong>Mechanism → Procedural Action</strong>。选择与动作和供弹方式相匹配的机构，见 <strong>Setup → Weapon Configuration</strong>.</p>
+<table>
+<thead><tr><th scope="col">动作类型</th><th scope="col">兼容设置</th></tr>
+</thead>
+<tbody>
+<tr><td><strong>Bolt Action</strong></td><td><strong>Full Magazine</strong>, <strong>Individual Rounds</strong> 或 <strong>Stripper Clips</strong>.</td></tr>
+<tr><td><strong>Break Action</strong></td><td><strong>Single Chamber</strong>，或 <strong>Multi Chamber</strong> 并使用 <strong>Action Kind</strong> 设为 <strong>Double Barrel</strong>.</td></tr>
+<tr><td><strong>Revolver</strong></td><td><strong>Multi Chamber</strong> 并使用 <strong>Action Kind</strong> 设为 <strong>Revolver</strong>.</td></tr>
+</tbody>
+</table>
+<h3 id="bolt">栓动机构（Bolt Action）</h3>
+<ol>
+<li>指定活动的 <strong>Bolt Transform</strong> ，以闭合姿势为起点。启用 <strong>Manual Action</strong> 以使用 SMLE 式的射击循环。设置 <strong>Auto Cycle After Shot</strong> ，如果希望射击后动作自动循环。</li>
+<li>在 <strong>Bolt Movement</strong>，调整 <strong>Initial Slide</strong>, <strong>Open Angle</strong>, <strong>Extraction Slide</strong> 和 <strong>Closing Slide</strong>。这些值是相对于静止姿势的偏移。 <strong>Invert Bolt Travel Z</strong> 和 <strong>Invert Bolt Rotation Z</strong> 可在导入轴向相反时独立反转平移和旋转。</li>
+<li>设置各阶段的时长及 <strong>Spent Case Ejection Point</strong>。它控制枪机在抛壳前经过多少抽壳行程。</li>
+<li>使用 <strong>Animate Cartridge Extraction</strong> 或 <strong>Animate Cartridge Feeding</strong> ，并分配弹药视觉对象。将已入膛弹药及其弹壳放到武器上，并列出需要显示的各发弹匣弹药。</li>
+</ol>
+<h4>桥夹和逐发装填</h4>
+<p>指定现有、未激活的 <strong>Loading Visual Root</strong> （位于 <strong>Loading Visuals</strong>）。让程序化枪机通过以下设置为其添加动画： <strong>Animate Reload</strong>。配置导轨和插入行程、阶段持续时间及各次装填之间的延迟，见 <strong>Reload Animation</strong>.</p>
+<table>
+<thead><tr><th scope="col">装填视觉模式</th><th scope="col">层级</th></tr>
+</thead>
+<tbody>
+<tr><td><strong>Whole Object</strong></td><td>移动整个装填对象层级。</td></tr>
+<tr><td><strong>Contents Only</strong></td><td>指定 <strong>Loading Device</strong> 和 <strong>Loading Contents</strong> ，放在根对象下。将每发可见弹药单独放在 <strong>Loading Contents</strong>.</td></tr>
+<tr><td><strong>Individual Rounds</strong></td><td>使用单发弹药视觉对象。若要在桥夹装填后补装，可用 <strong>Single Round Loading Visual</strong> 或实弹预制件。弹药配置可以提供自身的装填视觉对象。</td></tr>
+</tbody>
+</table>
+<p>使用 <strong>Disable Loading Physics</strong> ，如果参与动画的对象上包含物理组件。 <strong>Reload Closing Speed Multiplier</strong> 更改装填后的闭合方式。 <strong>Reload Closing Sound Override</strong> 可以为该阶段指定独立片段和音源。</p>
+<h3 id="break-action">折开式机构（Break Action）</h3>
+<p>指定 <strong>Hinge Pivot</strong> 并设置其局部 <strong>Hinge Axis</strong>、打开角度和持续时间。将活动枪管和弹膛标记设为铰接总成的子对象。对于 <strong>Single Chamber</strong>，指定 <strong>Loading Cartridge Visual</strong> 及其起始和终止姿势，以便显示插入过程。</p>
+<p>对于双管枪，在 <strong>Multi Chamber Ammunition</strong>. <strong>Opening Lever</strong> 会先移动解锁杆，再打开枪管。 <strong>Extractor Pivot</strong> 可在抽壳期间移动。 <strong>Ejection Fraction</strong>, <strong>Post Ejection Load Delay</strong>, <strong>Per Cartridge Duration</strong> 和 <strong>Between Cartridges Delay</strong> 控制弹药序列。 <strong>Eject Existing Case Objects</strong> 释放可见弹壳或弹药，并重新创建隐藏的弹膛视觉对象，供以后装填使用。</p>
+<div class="tip">在机构打开时检查每发霰弹的终点标记。将标记与霰弹完全就位后的姿势对齐，并保留在同一个活动总成下。</div>
+<h3 id="revolver">转轮手枪（Revolver）</h3>
+<p>选择 <strong>Swing Out</strong>, <strong>Top Break</strong> 或 <strong>Loading Gate</strong> （位于 <strong>Revolver Action</strong>）。指定 <strong>Action Pivot</strong> 用于开启，并指定 <strong>Cylinder Pivot</strong> 用于转轮分度。分别调整局部开启轴和分度轴。 <strong>Reverse Indexing</strong> 反转动画方向。</p>
+<p>使用 <strong>Extractor Rod</strong> 为抽壳添加动画。若各弹膛需要不同路径，可按槽位设置装填标记。 <strong>Use Speedloader</strong> 用于转轮中没有实弹时的外摆式或顶开式装填。Loading Gate 装填会逐膛转动转轮并逐发插入。设置 <strong>Post Ejection Load Delay</strong> 以在装填期间抛壳后增加停顿。</p>
+<p>对于 <strong>Swing Out</strong> 动作，开启 <strong>Enable Cylinder Spin</strong> 允许在转轮打开时手动旋转。设置 <strong>Cylinder Spin Duration</strong> 和 <strong>Cylinder Spin Turns</strong> （位于 <strong>Cylinder Rotation</strong>）。 <a href="demo_input.html#controls">靶场演示</a> 将转轮旋转绑定到 <kbd>C</kbd>.</p>
+<div class="note">武器启动时，机构会保存当前闭合姿势。 <strong>Capture Current Closed Pose</strong> 可在 Play Mode 中测试。捕获前请闭合机构并校准对齐。</div>
+<h3>双管解锁杆</h3>
+<p>将 <strong>Opening Lever → Release Lever</strong> 到霰弹枪解锁杆的枢轴，并调整 <strong>Release Lever Axis</strong>, <strong>Release Lever Angle</strong>, <strong>Engage Duration</strong>, <strong>Return Delay</strong> 和 <strong>Return Duration</strong>。枪管打开前先解锁杆件，铰链移动时杆件复位。可以独立于铰链打开音效提供杆件音效。</p>
+<h3>双管逐发装填</h3>
+<p>在 <strong>Reload Animation</strong>, <strong>Per Cartridge Duration</strong> 控制一发弹药的移动，从 <strong>Loading Start Point</strong> 到 <strong>Loading End Point</strong>。第一发霰弹完全插入后，才会开始插入下一发。 <strong>Between Cartridges Delay</strong> 是两发之间的停顿。 <strong>Post Ejection Load Delay</strong> 在抛出已用弹壳后、显示新弹药前暂停。</p>
+<p>每个弹膛的 Loading End Point 应是稳定的目标标记。如果将目标放在运动中的弹药上，控制器会在动作开始前捕获其世界姿势，防止插入期间目标随之移动。</p>
+<h3 id="mechanical">活动部件与架设</h3>
+<p>在 <strong>Mechanism → Mechanical Action → Moving Parts</strong>，为需要程序化移动的视觉 Transform 添加部件。每项独立保存目标、事件或触发器、位置、旋转和缩放偏移、时序及音效提示。为各项命名，便于日后查找。</p>
+<table class="compact"><thead><tr><th scope="col">控件</th><th scope="col">用途</th></tr>
+</thead><tbody><tr><td>Movement Behaviour</td><td>Complete Cycle 会运行正向和返回动画。Separate Triggers 允许用不同事件驱动两个方向。</td></tr>
+<tr><td>Timing Mode</td><td>Automatic RPM 以射击间隔的百分比表示时序。Manual 使用固定秒数。</td></tr>
+<tr><td>Shot Timing</td><td>Before、After 或 Split 决定视觉动画相对于模拟射击的发生时机。</td></tr>
+<tr><td>Part Audio</td><td>各自独立的正向和返回片段、提示百分比、音量及音源路由。</td></tr>
+<tr><td>Preview Pose</td><td>实时预览已保存偏移。位置、旋转和缩放手柄会更新偏移值。</td></tr>
+<tr><td>编辑与捕获</td><td>在 Scene 视图中调整临时姿势。Capture Pose 保存偏移并恢复静止 Transform；Cancel Capture 放弃修改。</td></tr>
+</tbody></table>
+<p>缩放相对于静止缩放表示。捕获旋转只保存最终朝向，不记录转动圈数。若部件需要旋转一整圈以上，请手动输入旋转值。每次只能激活一个姿势预览。</p>
+<p>可选架设设置提供架设姿势、摄像机姿势标记、表面检测和架设期间的视角范围。演示使用 <kbd>P</kbd>。请在 Play Mode 中检查支撑物和摄像机的位置。</p>
+<h3>在枪械事件上播放导入的动画</h3>
+<p>在 Auto Setup 期间选择 <strong>Use Event Clips</strong> ，前提是兼容的 Animator 或旧版 Animation 中包含可识别的片段。请检查 <strong>Mechanism → Animator Integration</strong> 及生成的 <strong>Imported Animation</strong> 组件。如需手动设置，请在该组件上指定动画来源及射击、空击、装填、循环动作的片段，然后点击 <strong>Refresh Clip Bindings</strong>.</p>
+<p>支持的 Transform 和蒙皮网格 Blend Shape 动画会在对应事件发生时播放一次，结束后，被动画驱动的属性会恢复原值。此模块启用时，原动画播放器在 Play Mode 会暂停。如果已有事件驱动的控制器，请使用 <strong>Animator Triggers</strong> ；如果结合片段和程序化动作，请使用独立的目标。在枪械实例上检查待机、播放和取消装填的表现。</p>
+<p>新建的射击触发示例动画会随较高射速缩短；较低射速则使用较短的固定时长。已有动画保留时序。请在 Play Mode 中检查生成的滑套或枪机动作，以及射击前的各活动部件。</p>
+<h3 id="magazine">可拆卸弹匣与弹带表现</h3>
+<p>在 <strong>Reloading → Detachable Magazine</strong>中添加弹匣模块，为换匣添加动画，而不只是更新弹量。分配已安装弹匣，并按需指定替换预制件和安装标记。如果不指定替换件，则克隆原弹匣。配置的装填时长是换匣所需的最短时间。</p>
+<p>Magazine Ejection 和 Magazine Insertion 用于设置弹匣怎么移动、何时移动、从哪里生成、如何对齐及应用物理效果。旧弹匣让出空间后才会插入替换件。可选的对齐设置将靠近和最终插入分开。设置新武器时，Auto Setup 会按弹匣尺寸和模型方向估算由下向上的插入路径。检查 <strong>Insertion Start Offset</strong> 或已分配的 <strong>Insertion Spawn Point</strong> ，适用于现有配置。上方供弹的弹匣和弹鼓请分别验证。可以设置弃置弹匣在场景中保留多久，填 0 则一直保留。在演示中测试是否有足够空间，并检查弹匣的视觉层级。</p>
+<p>使用 <strong>Reloading → Belt Feed</strong> 以使用可选的动画弹带。模块支持已装填和空弹带路径、锁定弹药引用对齐、用过的弹带物理效果，以及可选的解体式弹链视觉对象。若两个模块管理同一弹鼓，请避免可见性设置冲突。Belt Feed 要求 Full Magazine 装填模式。Cartridge Transfer 是 Mechanism 下单独的可选视觉模块。</p>
+<div class="tip">并非每把武器都需要这些模块。以能正常运行的预制件为起点，每次只改一个视觉引用。复制设置之前，测试装填完成、取消和切换。</div></section>
+<section aria-labelledby="multi"><h2 id="multi">多弹膛设置</h2>
+<ol>
+<li>在 <strong>Reload Type = Multi Chamber</strong> 上设置 <code>DPT_Firearm</code>.</li>
+<li>添加 <code>DPT_FirearmMultiChamber</code>。设置 <strong>Action Kind</strong> 设为 Double Barrel 或 Revolver，并设置弹膛数量及初始弹药。</li>
+<li>为每个弹膛指定 <strong>Muzzle Point</strong>，可选的 <strong>Ejection Point</strong>, <strong>Live Round Visual</strong>，可选的 <strong>Spent Case Visual</strong> 和可选的 <strong>Loading Start Point</strong>/<strong>Loading End Point</strong>.</li>
+<li>按需为各弹膛指定 <strong>Starting Ammo Type</strong> 和 <strong>Preferred Reload Ammo Type</strong> （使用弹药配置时）。</li>
+<li>设置统一的 <strong>Procedural Action</strong> ：双管枪用 Break Action，转轮手枪用 Revolver。</li>
+<li>对于双管枪，请设置射击顺序，并按需设置 <strong>Fire Both Barrels</strong>。若未启用配置，则使用各枪管共享的弹体数设置；启用后，弹体数量由已装填的弹药配置决定。</li>
+</ol>
+<h3>双管抛壳</h3>
+<p>启用 <strong>Eject Existing Case Objects</strong> 后，双管霰弹枪可直接分离场景中的左右弹壳以表现物理抛壳。被抛出的对象受重力影响，使用非运动学 Rigidbody。替换的弹膛视觉对象会保留供后续装填。此类弹膛视觉无需实例化弹药配置中的通用已用弹壳预制件。</p>
+<p>物理弹壳的碰撞音效需要 <code>DPT_FirearmCasingImpactAudio</code>、弹壳自身已启用的 <code>AudioSource</code> 和碰撞物理。如果 Impact Source 引用另一个对象，请改用该弹壳自己的 AudioSource。设置合适的最小碰撞速度和 Layer Mask。</p>
+<div class="note"><strong>霰弹枪设置：</strong> 为左右弹膛分别设置场景对象及枪口标记。给各弹膛的 Live Round Visual 指定实际的霰弹对象。两发弹药分别装填。下文的 SMLE 嵌套弹头和弹壳设置属于 <em>不同的</em> 流程，不需要修改霰弹枪的弹膛逻辑。</div></section>
+<section aria-labelledby="chamber"><h2 id="chamber">已入膛弹药与已用弹壳的视觉对象</h2>
+<p>对于 SMLE 等弹匣供弹的步枪，一个完整弹药对象可以将弹头和弹壳设为其子对象。枪械支持将子级弹壳直接指定为完整弹药内部的对象，无需复制弹壳网格。</p>
+<pre><code>303_Round_Chambered
+├── SM_Bullet_01
+└── SM_BulletCase_01</code></pre>
+<table class="compact"><thead><tr><th scope="col">Inspector 字段</th><th scope="col">SMLE 配置示例</th></tr>
+</thead><tbody>
+<tr><td><strong>Chambered Round Visual</strong></td><td>父对象 <code>303_Round_Chambered</code></td></tr>
+<tr><td><strong>Chambered Casing Visual</strong></td><td>子对象 <code>SM_BulletCase_01</code> ，它位于同一个完整弹药对象下</td></tr>
+</tbody></table>
+<table class="compact"><thead><tr><th scope="col">弹膛状态</th><th scope="col">弹头网格</th><th scope="col">弹壳网格</th></tr>
+</thead><tbody>
+<tr><td>实弹</td><td>可见</td><td>可见</td></tr>
+<tr><td>已射击、尚未抽壳</td><td>隐藏</td><td>可见</td></tr>
+<tr><td>正在抽出已用弹壳</td><td>隐藏</td><td>抽出前保持可见</td></tr>
+<tr><td>空膛</td><td>隐藏</td><td>隐藏</td></tr>
+<tr><td>新弹入膛或满弹检视</td><td>可见</td><td>可见</td></tr>
+</tbody></table>
+<p>控制器检测到弹壳视觉对象嵌套在完整弹药下时，射击后只隐藏弹头 Renderer，并保持父对象激活，以便之后抽出已用弹壳。仍支持完整弹药和已用弹壳作为独立 GameObject 的配置。请<strong>不要</strong> 将完全相同的 GameObject 分配给两个视觉字段。</p>
+<p>若射击时的活动部件驱动兼容的自动循环动作，可启用 <strong>Synchronise Chamber Visuals</strong> ，用于该处设置的射击后滑套或枪机： <strong>Mechanism → Mechanical Action → Moving Parts</strong>。设置抛壳和显示弹膛内容的百分比，使其与滑套或枪机运动一致。组合视觉控制器之前，请核对弹药转移与弹膛的控制归属。</p>
+</section>
+<section aria-labelledby="controls-animation"><h2 id="controls-animation">保险与扳机动画</h2>
+<h3>保险和射击模式选择器</h3>
+<ol>
+<li>在 <strong>Mechanism → Safety &amp; Fire Selector</strong>，将保险杆或枢轴指定到 <strong>Safety Switch Transform</strong>。在 Edit Mode 将该对象置于<em>关闭</em> 姿势。</li>
+<li>设置 <strong>Safety Engaged Position</strong> 和/或 <strong>Safety Engaged Rotation</strong> ，相对于静止姿势的局部偏移。</li>
+<li>配置 <strong>Safety Engage Duration</strong> 和 <strong>Safety Disengage Duration</strong>。两个值都必须大于或等于 0。填 0 则瞬间移动部件，不设上限。</li>
+<li>按需启用 <strong>Smooth Safety Motion</strong> 并指定 <strong>Safety Engage Sounds</strong> / <strong>Safety Disengage Sounds</strong>.</li>
+<li>使用 <code>SetSafety(bool)</code>, <code>ToggleSafety()</code> 或在 Play Mode 的 Inspector 中更改。杆件跟随状态；中途切换时平滑反向。</li>
+</ol>
+<p>即使没有指定动画杆件，保险也会阻止射击。若初始状态为已上保险，启用时杆件会移动到对应姿势。必须将 SMLE 的开关 Transform 分配给实际铰链或合适的新枢轴；不会按名称自动选择。</p>
+<p>在 <strong>Mechanism → Safety &amp; Fire Selector</strong>，选择 Safety Only、Combined Selector 或 Separate Controls。启用可用的射击模式，并配置对应的选择器姿势。使用姿势预览和捕获控件设置最终的局部 Transform。演示使用 <kbd>G</kbd> 用于切换保险； <kbd>M</kbd> 用于循环切换可用的射击模式。</p>
+<h3>扳机动画</h3>
+<p>指定 <strong>Trigger Transform</strong>、扣动时的位置和旋转偏移，以及独立的扣动和松开时长。双管武器可有 <strong>Trigger 1 Transform</strong> 和 <strong>Trigger 2 Transform</strong>；如果 Trigger 2 为空，两根枪管都会使用 Trigger 1。偏移使用各枢轴的局部坐标轴。</p>
+</section>
+<section aria-labelledby="bayonet"><h2 id="bayonet">刺刀</h2>
+<p>可选的刺刀模块让玩家装卸刺刀，并执行程序化刺击与横扫动画。请在 <strong>Handling → Bayonet</strong>，音效和特效位于 <strong>Audio &amp; FX → Bayonet Audio &amp; FX</strong>下设置。演示会将攻击姿势叠加到当前武器的瞄准姿势上，使普通瞄准与摄像机运动不受影响。</p>
+<p>点击 <kbd>F</kbd> 触发刺击。按住 <kbd>F</kbd>，移动鼠标并松开，即可执行相应方向的横扫。鼠标移动量决定攻击方式，小幅移动会触发刺击。使用 Swipe Roll Angle 校准模型朝向。若要在按键期间保留鼠标视角控制，请关闭 Demo Input 上的 <strong>Freeze Look During Bayonet Gesture</strong> 。默认开启，因此手势期间通常会冻结鼠标视角控制。 <kbd>V</kbd> 切换附加的视觉对象。</p>
+<p>演示控制器会为当前装备的武器处理刺刀输入，无需单独的 Bayonet Demo Input。自定义配置请避免重复的独立输入处理器。</p>
+</section>
+<section aria-labelledby="aim">
+<h2 id="aim">瞄准、ADS 校准与 Scene Gizmos</h2>
+<table>
+<thead><tr><th scope="col">摄像机模式</th><th scope="col">适用情形：</th></tr>
+</thead>
+<tbody>
+<tr><td><strong>External Camera</strong></td><td>由 FPS 控制器移动摄像机。Aim 仍可提供准星汇聚、灵敏度和可选的视野角度混合。</td></tr>
+<tr><td><strong>Follow Weapon</strong></td><td>由 Aim 组件在武器的腰射和 ADS 姿势之间定位摄像机。瞄准根对象不应位于摄像机的层级下。</td></tr>
+</tbody>
+</table>
+<ol>
+<li>打开 <strong>Handling → Aim &amp; ADS</strong> （在枪械上），如有需要，添加 <strong>Aim</strong> 组件。</li>
+<li>在 Edit Mode 中选择 <strong>Scene View</strong> 或 <strong>Assigned View Camera</strong> ，在 <strong>Capture From</strong>。将 Scene 视图聚焦到武器，然后点击 <strong>Capture Hip Pose</strong> 或 <strong>Capture ADS Pose</strong>。捕获的 Transform 仍可在武器层级中编辑。</li>
+<li>设置 <strong>Calibration Distance (m)</strong> 并点击 <strong>Align ADS to Muzzle Line</strong> ，在所设距离让 ADS 姿势朝枪口线旋转。</li>
+<li>启用 <strong>Converge Shots To Crosshair</strong> ，使模拟射击从枪口出发并指向摄像机选中的目标。通过 <strong>Aiming Range</strong>, <strong>Aim Layers</strong> 和 <strong>Ignored Hierarchy</strong> 控制摄像机能瞄准哪些对象。</li>
+</ol>
+<p>在 Scene 视图中开启 <strong>Gizmos</strong> ，位于 Scene 视图，并选中枪械或 Aim 对象。 <strong>Setup → Show Advanced Settings → Scene Gizmos</strong> 可控制零件标记、腰射和 ADS 姿势、校准目标、散布、射程、轨迹和伤害衰减。散布和射程默认显示。将 Scene 视图聚焦到枪口即可查看辅助线。使用 <strong>Preview Distance</strong> 缩短它们，并通过 <strong>Label Size</strong> 调整文字大小。预览不考虑遮挡物。</p>
+</section>
+<section aria-labelledby="recoil"><h2 id="recoil">后坐与射击抖动</h2>
+<p>Open <strong>Handling → Recoil &amp; Firing Shake</strong> ，用于 <code>DPT_FirearmRecoil</code>。按需通过 <strong>Setup → Optional Features</strong> 添加。</p>
+<ul>
+<li><strong>Primary Recoil Settings</strong> 控制武器枢轴的后坐。 <strong>Camera Recoil Settings</strong> 各有独立的目标、后坐偏移和恢复设置。使用专用枢轴，避免与移动或瞄准脚本争用。</li>
+<li><strong>Firing Screen Shake Settings</strong> 可设置射击抖动幅度、时长与半径。在每个应接收抖动的摄像机或摄像机架上放置 <code>DPT_FirearmCameraShakeReceiver</code> 。 <a href="projectiles.html#shake">弹体命中抖动</a> 在弹体上配置。</li>
+<li><strong>Deployed Recoil</strong> 在武器架设时，分别为武器后坐、摄像机后坐及射击抖动应用不同乘数。请在 MG08/15 上测试架设前后两种状态。</li>
+</ul>
+</section>
+<section aria-labelledby="effects"><h2 id="effects">音频、特效与过热</h2>
+<p>枪械根对象上的 AudioSource 是可选的。通过 <strong>Audio &amp; FX → Audio</strong>，系统既支持共享回退音源，也支持其他 GameObject 上的专用音源。优先使用已分配的专用音源，未分配时使用可用的共享音源。</p>
+<table class="compact"><thead><tr><th scope="col">字段</th><th scope="col">音频</th></tr>
+</thead><tbody>
+<tr><td><strong>Audio Source</strong></td><td>可选的共享回退音源</td></tr>
+<tr><td><strong>Shot Audio Source</strong></td><td>射击音效和适用的弹药配置音效覆盖</td></tr>
+<tr><td><strong>Reload Audio Source</strong></td><td>开始装填的片段</td></tr>
+<tr><td><strong>Action Audio Source</strong></td><td>枪机、折开机构、转轮和保险开关等机械音效</td></tr>
+<tr><td><strong>Empty Audio Source</strong></td><td>空击音效</td></tr>
+<tr><td><strong>Trigger Audio Source</strong></td><td>扣动扳机音效；回退到动作或共享音源。</td></tr>
+<tr><td><strong>Bayonet Audio Source</strong></td><td>可选的刺刀音效专用音源。</td></tr>
+</tbody></table>
+<h3>动作阶段的独立音效片段</h3>
+<p>在 <strong>Audio &amp; FX → Audio → Action Audio</strong>，分别指定 <strong>Action Opening Sounds</strong> 和 <strong>Action Closing Sounds</strong>。每段音效在对应运动开始时播放，无需使用一段长录音覆盖不同的装填时长、检视停顿或弹药插入时间。</p>
+<p><strong>Action Sounds</strong> 在未分配开启或闭合音效时保留为兼容性回退。对于未配置闭合音效的现有步枪，栓动机构不会擅自播放通用闭合音效。</p>
+<table class="compact"><thead><tr><th scope="col">机构</th><th scope="col">其他声音选项</th></tr>
+</thead><tbody>
+<tr><td>Bolt Action</td><td>可选的 <strong>Reload Bolt Close Sounds</strong> 及其音源覆盖在对应的装填闭合阶段优先使用。</td></tr>
+<tr><td>单管折开式机构</td><td>机构专用的 Opening Sounds、Closing Sounds、Ejection Sounds 和 Action Audio Source。</td></tr>
+<tr><td>双管折开式机构</td><td>机构专用的 Opening Sounds、Closing Sounds 和独立的 Release Lever Sounds。</td></tr>
+<tr><td>转轮手枪</td><td>为所配置的转轮或装填机构共享开启和闭合片段。</td></tr>
+</tbody></table>
+<p>这些片段也用于满弹时的检视：开启音效 → 保持完全开启 → 闭合音效。保险的开启和关闭音效在 <strong>Mechanism → Safety &amp; Fire Selector</strong>中设置。不需要覆盖时可将对应列表留空。</p>
+<div class="tip"><strong>音频设置：</strong> 建议使用短的开启和闭合片段，而不是整段装填录音。对于使用物理效果抛出的弹壳， <code>DPT_FirearmCasingImpactAudio</code> 会独立处理弹壳碰撞音效，不走武器的 Action Audio。</div>
+<h3>音量和音高</h3>
+<p><strong>Sound Volume</strong> 是总音量乘数。各类别音量相互独立，并与选中音源自身音量相乘。将类别音量设为 0 可静音。Pitch Settings 提供共享的基础音高、变化范围及可选的分类覆盖。</p>
+<p>除 Moving Parts Volume 外，活动部件还可设置独立的正向和返回音量。作为活动部件配置的弹匣释放音效不受 Magazine Ejection Volume 影响，即使它使用同一个 Reload Audio Source。</p>
+<h3>装填录音与独立弹匣音效</h3>
+<p>对于物理换匣，请在 <strong>Use Separate Magazine Sounds</strong> ，在各自的视觉事件发生时播放抛出和插入片段。这次换匣不再播放整段装填录音。Magazine Ejection Volume 和 Magazine Insertion Volume 分别控制这些片段的音量。改用完整录音时，可选的 <strong>Match Reload Audio Duration</strong> 会调整播放速度以匹配预计的换匣时长。已录进整段音效的机械声音无法通过单独的弹匣控件静音。</p>
+<h3>独立射击音效（Detached Shot Audio）</h3>
+<p>默认在 Audio &amp; FX → Audio 下启用。射击音效通过独立的场景对象在原位置播放，因此武器停用或销毁后仍可播完。重叠的射击各自保留独立音高。系统重用空闲音源对象，在两秒未使用后销毁。卸载场景会移除该场景的音源对象。无需添加额外预制件组件。</p>
+<p>独立音源会复制原音源的音量、混音器路由、空间参数及支持的自定义曲线。保留 AudioMixer 效果，但不会复制原 GameObject 上的音频滤波器。装填和机械动作等其他音效仍通过已分配的 AudioSource 播放。关闭 Detached Shot Audio 可恢复常规播放方式。</p>
+<h3 id="overheating">过热与视觉反馈</h3>
+<p>在 <strong>Overheating</strong> ，位于 <strong>Setup → Optional Features</strong> ，然后在 <strong>Audio &amp; FX → Overheating</strong>。设置每次射击的热量、冷却延迟和冷却速率。恢复阈值应低于过热阈值。 <strong>Lock Firing When Overheated</strong> 开启可选的射击限制。</p>
+<p>如需蒸汽或烟雾，分配一个循环播放的 <strong>Heat Particles</strong> ，并关闭 Play On Awake。设置开始产生粒子的热量及最大速率。连接 <strong>On Heat Changed</strong> （位于 <strong>Heat Events</strong>），使用 0 至 1 的归一化热量值更新特效或警告。在 MG08/15 示例中测试升温和恢复。</p>
+</section>
+<section aria-labelledby="integration">
+<h2 id="integration">连接玩家控制器</h2>
+<ol>
+<li>添加 <code>UI/Firearm_Player_Binding.prefab</code> 添加到玩家或场景，并将玩家摄像机分配给 <strong>View Camera</strong>。它的瞄准配置使用 <strong>External Camera</strong>。让 FPS 控制器管理摄像机位置和旋转，并关闭 <strong>Control Field Of View</strong> ，如果你的控制器也负责缩放。</li>
+<li>添加 <code>UI/Firearm_HUD.prefab</code> ，并将其 <strong>Firearm HUD</strong> 组件分配至播放器绑定的 <strong>Hud</strong> 字段。对于固定武器请指定 <strong>Initial Firearm</strong> ；或调用 <code>EquipFirearm</code> ，在玩家装备武器时传入当前激活的场景武器。</li>
+<li>调用 <code>TriggerDown</code> 用于按下， <code>TriggerUp</code> 用于松开。将 ADS 按钮状态传给 <code>SetAiming</code>。收起武器时调用 <code>Unequip</code> 。</li>
+</ol>
+<pre><code>using DPT.Firearms.Runtime;
+using DPT.Firearms.UI;
+using UnityEngine;
+
+public sealed class ExampleWeaponInput : MonoBehaviour
+{
+    [SerializeField] private DPT_FirearmPlayerBinding binding;
+
+    public void Equip(DPT_Firearm sceneWeapon) =&gt; binding.EquipFirearm(sceneWeapon);
+    public void PressFire() =&gt; binding.TriggerDown();
+    public void ReleaseFire() =&gt; binding.TriggerUp();
+    public void Aim(bool held) =&gt; binding.SetAiming(held);
+    public void Reload() =&gt; binding.Reload();
+    public void Cycle() =&gt; binding.CycleAction();
+    public void Safety() =&gt; binding.ToggleSafety();
+    public void NextAmmoType() =&gt; binding.CycleAmmoType();
+    public void Holster() =&gt; binding.Unequip();
+}</code></pre>
+<h3 id="hud">HUD 反馈</h3>
+<p>HUD 显示武器名称、保险、就绪弹量、储备弹药、弹膛和动作状态。 <strong>已选</strong> 一行显示下次装填将使用的弹药类型。对于弹匣供弹的武器， <code>10 / 10 +1</code> 表示弹匣中有 10 发、弹膛中有 1 发。多弹膛武器则显示实弹总数和各弹膛状态。</p>
+<p><strong>Safety Flash Duration</strong> 和 <strong>Safety Flash Color</strong> 用来调整扳机被阻止时的警告。 <strong>Enable Hit Feedback</strong> 控制命中标记及可选确认音效。若要播放确认音，请分配 <strong>Hit Feedback Sound</strong> 。若要自定义图标，可编辑或替换 HUD 的 UI Toolkit 布局中的 <code>hit-marker</code> 元素。弹体必须命中伤害接收器并造成正数伤害，才会显示反馈。</p>
+<h4 id="hud-layout">设置 UI Toolkit HUD 或排查其问题</h4>
+<ol>
+<li>将 <strong>Firearm HUD</strong> 放在一个激活对象上，且位于切换武器时会停用的所有武器层级之外。将它连接到玩家绑定或靶场控制器，在 Play Mode 确认当前场景武器已绑定。</li>
+<li>确认 <strong>UI Document</strong> 已启用并连接到运行时面板。自定义 HUD 请显式分配 <strong>Panel Settings</strong> 。如果未分配自定义面板设置，HUD 会加载 <code>DPT_FirearmHudTheme.tss</code> ，来自 <code>Resources</code> 文件夹。</li>
+<li>将自定义 UXML 指定给 <strong>Layout</strong>，或留空以加载 <code>DPT_FirearmHud.uxml</code> ，来自 <code>Resources</code>。修改布局时，请保留预期的元素名称，包括 <code>hud-panel</code>, <code>weapon-label</code>, <code>supply-value</code> 和 <code>reserve-value</code>。可直接在 UI Toolkit 中配置字体与样式，无需导入 TextMeshPro Essentials。</li>
+</ol>
+
+<p>随附 HUD 采用 UI Toolkit，启用蓄力时也会显示进度。如果希望继续由自己的摄像机控制器定位，请保留 <strong>External Camera</strong> ，并关闭 <strong>Control Field Of View</strong> （若由你的控制器管理缩放）。调用 <code>TryStepScopeZoom</code> ，把缩放输入传给当前瞄具。</p>
+</section>
+<section aria-labelledby="events"><h2 id="events">事件与脚本 API</h2>
+<p>可以从输入系统、动画事件、自定义物品栏或玩家控制器调用枪械。以下是部分可用的公共方法。</p>
+<pre><code>using DPT.Firearms.Runtime;
+using UnityEngine;
+
+public sealed class ExampleFirearmInput : MonoBehaviour
+{
+    [SerializeField] private DPT_Firearm firearm;
+
+    public void TriggerDown() =&gt; firearm.TriggerDown();
+    public void TriggerUp() =&gt; firearm.TriggerUp();
+    public void Reload() =&gt; firearm.Reload();
+    public void EngageSafety() =&gt; firearm.SetSafety(true);
+    public void DisengageSafety() =&gt; firearm.SetSafety(false);
+    public void ToggleSafety() =&gt; firearm.ToggleSafety();
+}</code></pre>
+<table class="compact"><thead><tr><th scope="col">成员</th><th scope="col">用途</th></tr>
+</thead><tbody>
+<tr><td><code>Fire()</code>, <code>TriggerDown()</code>, <code>TriggerUp()</code></td><td>Fire 请求一次基础单发射击。TriggerDown 和 TriggerUp 驱动已配置的扳机输入，包括蓄力。</td></tr>
+<tr><td><code>UsesChargedShots</code>, <code>IsChargingShot</code>, <code>ShotChargeProgress</code></td><td>读取蓄力是否启用、当前是否正在蓄力以及归一化蓄力值，供自定义 UI 或特效使用。</td></tr>
+<tr><td><code>GetAttachedPart(string)</code>, <code>TryAttach(string, DPT_FirearmAttachment)</code>, <code>TryDetach(string, out DPT_FirearmAttachment, Transform)</code></td><td>查询或更改运行时的模块化部件槽。拆卸目的地可选。</td></tr>
+<tr><td><code>FireLauncher()</code>, <code>ReloadLauncher()</code></td><td>将请求转发到已分配的子级发射器。</td></tr>
+<tr><td><code>DPT_FirearmAim.TryStepScopeZoom(int)</code>, <code>ScopeZoomMultiplier</code></td><td>设置或读取适用于瞄准表现的当前瞄具倍率。</td></tr>
+<tr><td><code>AccuracySpreadMultiplier</code>, <code>ReloadTimeMultiplier</code></td><td>读取或设置每个实例的运行时散布倍率和支持的装填时长倍率。两者默认都是 1。请参阅 <a href="#runtime-modifiers">运行时属性修正</a> 了解覆盖范围和限制。</td></tr>
+<tr><td><code>Reload()</code>, <code>CompleteReload()</code>, <code>CancelReload()</code></td><td>开始、完成或取消装填操作。</td></tr>
+<tr><td><code>BeginCycle()</code>, <code>EjectChamber()</code>, <code>ChamberNextRound()</code>, <code>EndCycle()</code></td><td>基于弹匣的手动动作生命周期，支持程序化动作。</td></tr>
+<tr><td><code>SetSafety(bool)</code>, <code>ToggleSafety()</code></td><td>保险逻辑与可选的开关动画。</td></tr>
+<tr><td><code>SelectAmmoType(DPT_FirearmAmmoType)</code>, <code>CycleAmmoType()</code></td><td>选择用于后续装填的弹药配置。不影响已经装填的弹药。</td></tr>
+<tr><td><code>AddReserveAmmo(DPT_FirearmAmmoType, int)</code></td><td>在运行时添加特定配置的储备弹药。</td></tr>
+<tr><td><code>SetBayonetEquipped(bool)</code>, <code>ToggleBayonet()</code>, <code>AttackBayonet()</code></td><td>可选的刺刀状态及攻击函数。</td></tr>
+<tr><td><code>DPT_FirearmDemoInput.EquipWeapon(int)</code> / <code>CycleWeapon(int)</code></td><td>演示专用的武器选择。</td></tr>
+<tr><td><code>onFire</code>, <code>onDryFire</code>, <code>onReloadStart</code>, <code>onReloadComplete</code></td><td>常用的 Inspector UnityEvents。</td></tr>
+<tr><td><code>onReloadActionOpened</code>, <code>onReloadRoundsInserted</code>, <code>onReloadChargerInserted</code>, <code>onReloadChargerEjected</code></td><td>装填生命周期与桥夹事件。</td></tr>
+<tr><td><code>onCycle</code>, <code>onEject</code>, <code>onChamber</code>, <code>onSpentCaseEjected</code>, <code>onLiveRoundEjected</code></td><td>动作和弹膛状态切换。</td></tr>
+<tr><td><code>onBayonetEquipped</code>, <code>onBayonetRemoved</code>, <code>onBayonetAttack</code>, <code>onBayonetSwipe</code>, <code>onBayonetHit</code></td><td>可选的刺刀事件钩子。</td></tr>
+<tr><td><code>InspectAmmo()</code>, <code>IsInspectingAmmo</code></td><td>请求独立的弹药检视并查询其状态。</td></tr>
+<tr><td><code>CancelFiring()</code></td><td>显式中断射击序列，不同于正常松开扳机。</td></tr>
+<tr><td><code>SetFireMode(FireMode)</code>, <code>CycleFireSelector()</code></td><td>选择或循环切换支持的射击模式。</td></tr>
+<tr><td><code>TryBayonetSwipe(Vector2)</code>, <code>TryBayonetSwipe(Vector2, Quaternion)</code></td><td>请求指定方向的视觉横扫；第二个重载可提供视角朝向。</td></tr>
+</tbody></table>
+<h3 id="runtime-modifiers">运行时属性修正</h3>
+<p>使用以下公共 <code>DPT_Firearm</code> 属性实现装备加成、角色技能、特长、难度缩放或临时游戏效果。每个枪械实例都有单独的值，与已安装部件的修正独立。两者默认均为 <code>1f</code>。除非控制器更改乘数，否则现有预制件保留保存的设置。不需要额外组件或附件槽位。</p>
+<table class="compact"><thead><tr><th scope="col">属性</th><th scope="col">行为</th><th scope="col">示例</th></tr>
+</thead><tbody>
+<tr><td><code>AccuracySpreadMultiplier</code></td><td>缩放弹药或回退散布、移动散布和热量散布的合计，并与当前附件的散布乘数共同作用。值越小，散布越窄。负数限制为 0。</td><td><code>0.75f</code> = 散布减少 25%； <code>1f</code> = 不变； <code>1.5f</code> = 散布增加 50%。填 0 则消除角散布。</td></tr>
+<tr><td><code>ReloadTimeMultiplier</code></td><td>缩放支持的装填时长，而不是射速。数值越低，时长越短。有限值的下限为 <code>0.01f</code>.</td><td><code>0.8f</code> = 支持的装填时长缩短 20%； <code>1f</code> = 不变； <code>1.25f</code> = 延长 25%。</td></tr>
+</tbody></table>
+<p>非有限值（NaN 或无穷大）会将对应乘数重置为 <code>1f</code>。应用缩放或额外散布时，修正后的散布半角限制在 0–89 度。该乘数不改变弹体伤害、速度或后坐。</p>
+<pre><code>using DPT.Firearms.Runtime;
+using UnityEngine;
+
+public sealed class ExampleWeaponStats : MonoBehaviour
+{
+    [SerializeField] private DPT_Firearm firearm;
+
+    public void ApplyUpgrades(int accuracyLevel, int reloadLevel)
+    {
+        firearm.AccuracySpreadMultiplier =
+            Mathf.Pow(0.87f, Mathf.Max(0, accuracyLevel));
+        firearm.ReloadTimeMultiplier =
+            Mathf.Pow(0.9f, Mathf.Max(0, reloadLevel));
+    }
+
+    public void ResetModifiers()
+    {
+        firearm.AccuracySpreadMultiplier = 1f;
+        firearm.ReloadTimeMultiplier = 1f;
+    }
+}</code></pre>
+<p>装备或技能等级变动时，从原值重新计算乘数，并直接赋值。反复乘以当前值可能重复应用同一次升级。创建或装备枪械时，请向该实例应用保存的升级值。尽可能在两次装填之间修改装填乘数。</p>
+<h4>装填时序覆盖范围</h4>
+<p>运行时乘数缩放核心的 <code>ReloadDuration</code>, <code>IndividualRoundDuration</code> 和 <code>LoadingInsertDuration</code> 值以及弹匣中多余弹药的抛出间隔。Detachable Magazine 模块还会缩放抛出行程时长、最小抛出延迟和插入速度，并使用调整后的时序估算时长。时长乘数越小，插入速度按比例越快。</p>
+<div class="warning"><strong>装填时序限制：</strong> 装填乘数并不会缩放所有环节，例如独立的程序化枪机阶段、单管或双管及转轮动画、盖板运动、弹带插入、瞄准和装填姿势。导入的动画片段及自定义 Animator 装填也可以使用独立时序。空间检查仍会运行，并可能延长换匣时间。因此，完整视觉装填的时长可能与单看乘数的推算不同。将乘数用于游戏中的装填提速升级前，请测试实际机构。</div>
+<p>先用默认值 <code>1f</code>，然后对同一武器降低乘数，使用相同初始弹药状态测试。确认装填是否完成、视觉对象能否对齐、音效是否同步以及弹量是否正确。将两个属性还原到 <code>1f</code> 可取消游戏玩法修正。</p>
+</section>
+<section aria-labelledby="architecture"><h2 id="architecture">组件与程序集</h2>
+<table class="compact"><thead><tr><th scope="col">组件或资源</th><th scope="col">职责</th></tr>
+</thead><tbody>
+<tr><td><code>DPT_Firearm</code></td><td>主枪械组件。涵盖射击模式与蓄力射击、弹药计数、装填流程、保险、模块化部件槽、特效和事件。</td></tr>
+<tr><td><code>DPT_FirearmProceduralAction</code></td><td>支持的动作类型共用的机构组件。其设置显示在枪械的主 Inspector 中。</td></tr>
+<tr><td><code>DPT_FirearmMultiChamber</code></td><td>双管霰弹枪及转轮手枪的独立弹膛状态，包括各枪管的枪口和弹药引用。</td></tr>
+<tr><td><code>DPT_FirearmAmmoType</code></td><td>ScriptableObject 弹药配置，用于选择弹体，并指定弹丸数、散布和弹道覆盖值等弹药属性。</td></tr>
+<tr><td><code>DPT_FirearmProjectile</code></td><td>Hitscan 或扫掠弹体模拟，以及接触处理。组件配置在弹体预制件上；可在枪械 Inspector 中编辑选定的模拟模式。</td></tr>
+<tr><td><a href="projectiles.html#surfaces">表面交互</a></td><td>弹体组件上按顺序排列的规则，用来处理游戏内接触行为和特效。</td></tr>
+<tr><td><code>DPT_FirearmRecoil</code></td><td>可选的程序化武器或摄像机后坐，以及射击抖动广播。相关设置位于 <code>DPT_Firearm</code>.</td></tr>
+<tr><td><code>DPT_FirearmCameraShakeReceiver</code></td><td>在摄像机或摄像机架上接收射击抖动。弹体命中引起的抖动单独处理。</td></tr>
+<tr><td><code>DPT_FirearmCasingImpactAudio</code></td><td>物理抛壳时的碰撞音效。给弹壳分配自身启用的 AudioSource。</td></tr>
+<tr><td><code>DPT_FirearmDemoInput</code></td><td>可选的摄像机、瞄准、输入及演示武器切换。集成到游戏时并非必需。</td></tr>
+<tr><td><code>DPT_FirearmMechanicalAction</code></td><td>可配置的 Transform 动画、移动触发条件及可选的架设表现。</td></tr>
+<tr><td><code>DPT_FirearmMagazineSwap</code></td><td>物理换匣及不改变状态的弹匣检视。</td></tr>
+<tr><td><code>DPT_FirearmBeltFeed</code></td><td>动画弹带及用过的弹带的视觉对象。</td></tr>
+<tr><td><code>DPT_FirearmCartridgeTransfer</code></td><td>适用于兼容自动机构的可选送弹与抛壳口表现。</td></tr>
+<tr><td><code>DPT_FirearmAim</code></td><td>逐武器设置的瞄准校准、装填和检视姿势数据及摄像机绑定。</td></tr>
+<tr><td><code>DPT_FirearmAttachment</code></td><td>可拆卸的模型部件，支持可选的射击修正、替代状态及瞄具缩放档位。</td></tr>
+<tr><td><code>DPT_FirearmImportedAnimation</code></td><td>在射击、空击、装填和循环动作事件发生时播放支持的导入动画。</td></tr>
+<tr><td><code>DPT_FirearmExplosion</code> / <code>DPT_FirearmHeat</code></td><td>弹药专用的爆炸设置，以及可选的逐武器过热和冷却设置。</td></tr>
+<tr><td><code>DPT_FirearmPlayerBinding</code> / <code>DPT_FirearmHud</code></td><td>可选的自定义控制器绑定和 UI Toolkit 反馈，用于显示弹药、保险、命中和蓄力。</td></tr>
+<tr><td><code>DPT_FirearmShotAudio</code></td><td>在运行时创建的独立射击音源，会自动重用和回收。请勿手动添加到武器预制件。</td></tr>
+</tbody></table>
+<p><strong>程序集：</strong> <code>DPT.Firearms.Runtime</code>, <code>DPT.Firearms.Editor</code>, <code>DPT.Firearms.UI</code> 和 <code>DPT.Firearms.Demo.Runtime</code>。运行时代码独立于编辑器和演示程序集。自定义枪械编辑器使用 <code>DPT.Core.Editor</code> 界面辅助功能。</p>
+<div class="flowline"><code>Player/Demo Input</code> → <code>DPT_Firearm</code> → <code>Ammo Profile</code> → <code>Projectile Prefab</code> → <code>Impact/Surface Response</code><br/><code>DPT_Firearm</code> → <code>Procedural Action</code> + <code>Multi Chamber</code> + <code>Recoil</code> → 场景视觉表现与特效</div></section>
+<section aria-labelledby="diagnostics"><h2 id="diagnostics">设置诊断</h2>
+<p><strong>Setup Diagnostics</strong> 可识别缺失或不一致的引用，包括未分配的弹体、缺失的枪口 Transform、不兼容的动作或装填类型、无效的弹膛视觉对象及没有储备弹药的配置。点击大多数诊断信息即可打开相关设置进行编辑。若问题出在特定资源上，点击也可选中该资源。</p>
+<p>选中独立的 <strong>Multi Chamber Ammunition</strong>, <strong>Procedural Action</strong> 或 <strong>Recoil &amp; Firing Shake</strong> 组件时，使用其 <strong>Open Firearm → …</strong> 按钮。选中的区域将显示在 <strong>Focused Settings</strong> 区域靠近枪械 Inspector 的顶部。使用 <strong>Back to Full Inspector（返回完整 Inspector）</strong> ，回到常规布局。</p>
+<div class="note"><strong>诊断仅在编辑器中检查配置，不会验证实际玩法。</strong> 解决设置警告后，请在 Play Mode 测试射击、循环动作、装填、场景切换及特效。</div></section>
+<section aria-labelledby="troubleshoot"><h2 id="troubleshoot">故障排查</h2>
+<table><thead><tr><th scope="col">症状</th><th scope="col">检查内容</th></tr>
+</thead><tbody>
+<tr><td>找不到 Hitscan 或 Swept Projectile</td><td>打开 <strong>Projectiles &amp; Impacts</strong> ，位于 DPT Firearm 中。设置属于被引用的 <code>DPT_FirearmProjectile</code> 预制件；启用弹药配置时，各个不同的弹体预制件会直接列出。</td></tr>
+<tr><td>使用弹药配置可以射击，却无法装填</td><td>Default Ammo Type 决定初始选择，而不是备用弹药量。在 Ammo Reserves 中添加相同配置并设置正数弹量，或启用 Unlimited Reserve。</td></tr>
+<tr><td>Next Reload Ammo Type 似乎没有作用</td><td>至少两种不同的弹药配置还有符合条件的储备，才可循环切换。使用 Select Reload Ammo 可直接选择。已装填弹药保留原有类型。</td></tr>
+<tr><td>满弹时按装填键没有反应</td><td>在 Ammo Inspection 中启用 Inspect When Fully Loaded。选择兼容动作，设置可选检视姿势，并按 I 测试。</td></tr>
+<tr><td>霰弹枪射击后立刻开始装填</td><td>增大 Reloading → Automatic Reload Delay。它不同于动作中的 Post Ejection Load Delay。</td></tr>
+<tr><td>霰弹显示过早或突然跳入弹膛</td><td>设置 Post Ejection Load Delay 和 Per Cartridge Duration。指定稳定的 Loading Start/End Points，并检查两个弹膛视觉对象及逐发插入设置。</td></tr>
+<tr><td>霰弹枪抛出了错误的通用弹壳预制件</td><td>Ammo Profile → Spent Casing Prefab 可能优先于枪械的回退值。如果想释放来自实际左右弹膛的弹壳对象，请使用 Eject Existing Case Objects。</td></tr>
+<tr><td>SMLE 只显示弹头，没有弹壳</td><td>将完整弹药的父对象分配给 Chambered Round Visual，并将其弹壳子对象分配给 Chambered Casing Visual。无需仅为解决嵌套可见性问题而新建第二份已用弹壳网格。</td></tr>
+<tr><td>霰弹枪抛壳音效无声，或提示音源已禁用</td><td>检查弹壳的 <code>DPT_FirearmCasingImpactAudio</code> Impact Source 指向弹壳自身已启用的 AudioSource。抛出后的 Rigidbody 必须使用动态物理，启用重力并有 Collider。</td></tr>
+<tr><td>枪械似乎要求同一对象上存在 AudioSource</td><td>当前的 <code>DPT_Firearm</code> 不要求同一对象上添加 AudioSource。按需分配专用音源。若 Inspector 仍强制要求本地音源，请确认已安装最新的运行时脚本，且不是其他组件提出要求。</td></tr>
+<tr><td>开启和关闭音效混在一起或不同步</td><td>使用 Action Opening Sounds 和 Action Closing Sounds。若配置了机构专用覆盖，霰弹枪的 Release Lever Sounds 和栓动机构的 Bolt Reload Closing Sounds 等将优先播放。</td></tr>
+<tr><td>编辑 AudioClip 数组时出现 EndLayoutGroup</td><td>安装匹配的当前版本编辑器脚本，其中 AudioClip 列表采用固定高度布局。若错误持续，请启用完整的 Editor 堆栈跟踪，找出前面出现的第一个异常。</td></tr>
+<tr><td>动作组件仅显示 Open Firearm</td><td>属于正常情况：配置集中在 DPT Firearm 中。点击按钮可打开对应的 Focused Settings 区域。</td></tr>
+<tr><td>两把武器同时响应演示输入</td><td>只保留一个常驻的 <code>DPT_FirearmDemoInput</code> 控制器。删除武器预制件上的重复控制器，并分配 Weapon Slots。</td></tr>
+<tr><td>切换武器会禁用摄像机或控件</td><td>将摄像机和常驻演示控制器移到全部武器层级之外。切换时，未装备的武器 GameObject 将被停用。</td></tr>
+<tr><td>不显示后坐或摄像机抖动</td><td>分配后坐目标，并启用相应的后坐或抖动选项。检查目标摄像机上的抖动接收器；射击抖动和弹体命中抖动是独立系统。</td></tr>
+<tr><td>已配置的表面响应未在 Play Mode 中出现</td><td>检查枪械或弹药配置所引用的弹体预制件。它的 <code>DPT_FirearmProjectile</code> 组件负责 <a href="projectiles.html#surfaces">Surface Interaction</a>；无需额外添加表面命中组件。</td></tr>
+<tr><td>找不到类或编辑器类型</td><td>检查程序集引用与 <code>using DPT.Firearms.Runtime;</code>。编辑器界面依赖 DPT Core 的编辑器辅助功能，但枪械运行时不应依赖任何编辑器程序集。</td></tr>
+<tr><td>难以看清检视姿势</td><td>启用 Use Inspection Pose，预览位置和旋转。Reload Pose 是单独的。</td></tr>
+<tr><td>短点击播放动画却没有射击</td><td>检查 Setup → Firing 下的 Require Held Trigger Until Shot；如需常规点击射击，请将其关闭。测试射击前时序和保险状态。</td></tr>
+<tr><td>无法触发蓄力射击</td><td>使用 Hold Trigger 和 Release Trigger 或转发这两个输入事件。检查 Minimum Shot Charge、弹膛状态、保险及上次射击冷却是否结束。</td></tr>
+<tr><td>导入模型的瞄准方向不正确</td><td>检查手动设置的枪口标记。对于生成的姿势，请选择 Model Forward，点击 Rebuild Review Markers，并在场景中确认预览结果。</td></tr>
+<tr><td>导入的绑定在待机状态持续循环播放</td><td>检查原控制器的入口状态，或在两者绑定兼容时，在 Imported Animation 中分配事件片段。检查是否有目标被重复驱动。</td></tr>
+<tr><td>瞄具缩放对摄像机不起作用</td><td>确认瞄具已安装、处于激活状态并设置了 Zoom Steps。Aim 负责管理摄像机 ADS 视野角度时，请启用 Control Field Of View。</td></tr>
+<tr><td>音量为 0 仍能听到弹匣音效</td><td>检查 Moving Parts 中正向和返回的音量、完整装填录音及音频事件。使用同一个 Reload Audio Source 不代表类别音量相同。</td></tr>
+<tr><td>切换武器时射击音效被中断</td><td>启用 Detached Shot Audio。确认音源和混音器仍然可听见，且场景没有卸载。</td></tr>
+<tr><td>刺刀手势意外带动视角</td><td>在常驻演示控制器上设置 Freeze Look During Bayonet Gesture。确保当前武器只由一条输入路径处理。</td></tr>
+<tr><td>换匣被取消</td><td>检查弃置弹匣是否让出足够空间，并核对插入对齐。确认已指定所需场景引用，再按诊断信息定位配置问题。</td></tr>
+<tr><td>预览结束后仍为意外姿势</td><td>进入 Play Mode 或切换目标之前，停止当前预览或取消捕获。检查静止姿势及保存的偏移。</td></tr>
+</tbody></table>
+</section>
+</main>
+<footer class="footer">
+<p>DPT Games · 功能型枪械系统 · <a href="mailto:support.dptgames@gmail.com">联系支持</a> · <a href="#top">返回顶部</a></p>
+</footer>
+</body>
+</html>
+

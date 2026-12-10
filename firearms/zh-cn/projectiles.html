@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<meta content="在 Unity 中配置即时射线检测、扫描式弹体、弹药配置、表面反应、命中特效和伤害。" name="description"/>
+<title>弹体与命中 | DPT Games Functional Firearms</title>
+<style>
+*, *::before, *::after { box-sizing: border-box; }
+        @page { size: A4; margin: 15mm 15mm; background-color: #0f172a; }
+        body {
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            color: #f8fafc;
+            background-color: #0f172a;
+            margin: 0; padding: 40px;
+            font-size: 11pt; line-height: 1.5;
+        }
+        h1, h2, h3, h4 { color: #38bdf8; margin-bottom: 10px; }
+        h1 { font-size: 26pt; border-bottom: 2px solid #1e293b; padding-bottom: 10px; margin-top: 0; color: #bae6fd; }
+        h2 { font-size: 16pt; background-color: #1e293b; padding: 8px 12px; border-left: 5px solid #38bdf8; page-break-after: avoid; margin-top: 25px; }
+        h3 { font-size: 13pt; page-break-after: avoid; color: #7dd3fc; margin-top: 20px; }
+        p { margin: 0 0 12px 0; }
+        table { width: 100%; border-collapse: collapse; margin: 15px 0; page-break-inside: auto; }
+        tr { page-break-inside: avoid; }
+        th, td { border: 1px solid #334155; padding: 10px; text-align: left; vertical-align: top; }
+        th { background-color: #1e293b; color: #7dd3fc; font-weight: bold; font-size: 10.5pt; }
+        td { background-color: #0f172a; }
+        td strong { color: #bae6fd; }
+        td code { font-size: 9.5pt; }
+        ul, ol { margin: 10px 0 15px 0; padding-left: 25px; }
+        li { margin-bottom: 6px; }
+        .subtitle { font-size: 14pt; color: #94a3b8; margin-bottom: 25px; font-style: italic; }
+        .note { background-color: #1e293b; border-left: 4px solid #10b981; padding: 12px; margin: 15px 0; page-break-inside: avoid; }
+        .warning { background-color: #1e293b; border-left: 4px solid #ef4444; padding: 12px; margin: 15px 0; page-break-inside: avoid; }
+        .perf { background-color: #0c1f12; border-left: 4px solid #4ade80; padding: 12px; margin: 15px 0; page-break-inside: avoid; }
+        .tip { background-color: #1a1a2e; border-left: 4px solid #a78bfa; padding: 12px; margin: 15px 0; page-break-inside: avoid; }
+        code, pre { font-family: 'Consolas', 'Courier New', monospace; background-color: #020617; color: #a5f3fc; border-radius: 4px; font-size: 10pt; }
+        code { padding: 2px 5px; }
+        pre { padding: 12px; margin: 10px 0; overflow-x: auto; line-height: 1.6; }
+        .badge {
+            display: inline-block;
+            background-color: #166534;
+            color: #4ade80;
+            font-size: 8.5pt;
+            font-weight: bold;
+            padding: 2px 8px;
+            border-radius: 3px;
+            letter-spacing: 0.05em;
+            vertical-align: middle;
+            margin-left: 6px;
+        }
+        .badge-blue { background-color: #1e3a5f; color: #7dd3fc; }
+        .badge-orange { background-color: #431407; color: #fb923c; }
+        .badge-purple { background-color: #2e1065; color: #c4b5fd; }
+        .state-arrow { color: #38bdf8; font-weight: bold; margin: 0 4px; }
+        .state-label {
+            display: inline-block;
+            background-color: #1e293b;
+            border: 1px solid #334155;
+            color: #bae6fd;
+            font-family: 'Consolas', monospace;
+            font-size: 9.5pt;
+            padding: 2px 8px;
+            border-radius: 3px;
+        }
+        .divider { border: none; border-top: 1px solid #1e293b; margin: 30px 0; }
+         .note a {
+        color: #38bdf8;
+        text-decoration: none; 
+        transition: color 0.2s ease-in-out;
+    }
+
+    .note a:hover {
+        color: #7dd3fc;
+        text-decoration: underline; 
+    }
+    
+        html { scroll-behavior: smooth; }
+        body { max-width: 1180px; margin: 0 auto; }
+        a { color: #38bdf8; }
+        .site-nav { display:flex; gap:14px; flex-wrap:wrap; align-items:center; background:#1e293b; padding:12px 15px; border-bottom:2px solid #38bdf8; margin-bottom:20px; border-radius:5px; justify-content:flex-start; }
+        .site-nav a { color:#e2e8f0; text-decoration:none; padding:4px 3px; }
+        .site-nav a:hover, .site-nav a.active { color:#7dd3fc; text-decoration:underline; }
+        .site-nav .brand { color:#38bdf8; margin-right:0; }
+        .quicknav { background:#1e293b; padding:15px; border-radius:6px; margin-bottom:30px; border:1px solid #334155; line-height:2.25; }
+        .quicknav strong { color:#38bdf8; display:block; margin-bottom:5px; }
+        .quicknav a { color:#a5f3fc; text-decoration:none; margin-right:16px; white-space:nowrap; }
+        .quicknav a:hover { text-decoration:underline; }
+        .small { color:#94a3b8; font-size:9.5pt; }
+        .panel { background:#1e293b; border:1px solid #334155; border-radius:5px; padding:15px; margin:14px 0; }
+        kbd { border:1px solid #475569; padding:2px 6px; border-radius:4px; background:#1e293b; font-family:Consolas, monospace; }
+        .footer { border-top:1px solid #334155; margin-top:35px; padding-top:15px; color:#94a3b8; font-size:9.5pt; }
+        @media (max-width:720px) { body { padding:20px 14px; font-size:10pt; } h1 { font-size:21pt; } table { font-size:9pt; } td, th { padding:7px; } .quicknav a { display:inline-block; } pre { white-space:pre-wrap; overflow-wrap:anywhere; } }
+        @media print { body { padding:0; max-width:none; } .site-nav { display:none; } .quicknav { display:none; } a { text-decoration:none; } }
+
+.hero{background:linear-gradient(120deg,#12304b,#142135);border:1px solid #285278;border-radius:8px;padding:22px 24px;margin:16px 0 23px;}
+.hero h2{margin:0 0 8px;background:none;border:0;padding:0;color:#bae6fd;font-size:18pt;}
+.hero p{margin:0 0 8px;color:#dbeafe;}
+.gridcards{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin:16px 0 24px;}
+.gridcards .card{background:#18263b;border:1px solid #334155;border-radius:6px;padding:16px;}
+.gridcards .card h3{margin:0 0 7px;font-size:12pt;}
+.gridcards .card p{font-size:10.5pt;margin:0;color:#cbd5e1;}
+.gridcards .card a{text-decoration:none;}
+.kicker{color:#7dd3fc;font-size:9pt;letter-spacing:.1em;text-transform:uppercase;font-weight:700;}
+.lede{color:#cbd5e1;font-size:12pt;}
+code{overflow-wrap:anywhere;}
+nav.site-nav{position:relative}
+@media print{.hero{background:#1e293b !important}.gridcards{grid-template-columns:1fr 1fr;}}
+    .site-nav a:focus-visible, .quicknav a:focus-visible { outline: 2px solid #7dd3fc; outline-offset: 3px; }
+    td, th { overflow-wrap: anywhere; }
+  </style>
+</head>
+<body>
+<nav aria-label="文档导航" class="site-nav">
+<a class="brand" href="https://dptgames.github.io/">DPT Games</a>
+<a href="index.html">虚拟枪械系统</a>
+<a href="demo_input.html">靶场演示</a>
+<a aria-current="page" class="active" href="projectiles.html">弹体与命中</a>
+<a href="../projectiles.html" lang="en" hreflang="en">English</a>
+<a href="../ja/projectiles.html" lang="ja" hreflang="ja">日本語</a>
+<a href="../ko/projectiles.html" lang="ko" hreflang="ko">한국어</a>
+</nav>
+<main>
+
+<h1 id="top">弹体与命中</h1>
+<p class="subtitle">射击模式、弹药配置覆盖项、表面反应和伤害</p>
+<div class="hero">
+<h2>配置射击</h2>
+<p>当前装填的弹药决定发射哪种虚拟弹体。弹体预制体控制射程、飞行、伤害和命中效果。多种弹药可以共用同一个弹体预制体，也可以在各自的弹药配置中分别指定不同的预制体。</p>
+</div>
+<nav aria-label="本页目录" class="quicknav"><strong>本页目录</strong>
+<a href="#setup">快速配置</a>
+<a href="#modes">射击模式</a>
+<a href="#inspector">弹体设置</a>
+<a href="#ammo-profiles">弹药配置</a><a href="#explosive-ammo">爆炸弹药</a>
+<a href="#surfaces">表面规则</a>
+<a href="#lifecycle">生命周期</a>
+<a href="#effects">特效与音频</a>
+<a href="#damage">伤害</a>
+<a href="#shake">命中震动</a>
+<a href="#api">脚本 API</a>
+<a href="#perf">性能</a>
+<a href="#troubleshoot">故障排查</a>
+</nav>
+<section aria-labelledby="setup">
+<h2 id="setup">快速配置</h2>
+<ol>
+<li>复制随附的弹体，例如 <code>303_Bullet</code> 或 <code>Buckshot</code>；也可以新建预制体，在根对象上添加 Rigidbody 和 <code>DPT_FirearmProjectile</code>。</li>
+<li>将 <strong>Shot Type</strong> 设置为 <strong>Hitscan</strong>（即时射线检测）或 <strong>Swept Projectile</strong>（扫描式弹体）。检查目标层和最大射程。</li>
+<li>把预制体分配给武器的 <strong>Projectile Prefab</strong>。如需为某种弹药指定不同的弹体，请在该弹药配置的 <strong>Projectile Prefab</strong> 中分配。</li>
+<li>在靶场测试。对于应当受到伤害的目标，请在命中对象或其父对象上添加兼容的<a href="#damage">伤害接收器</a>。</li>
+</ol>
+<div class="note">打开 <strong>Ammunition → Projectiles &amp; Impacts</strong>，查看默认弹体和弹药配置中的覆盖项。射击模式在弹体预制体上设置，而不是在弹药配置上设置。如果不同配置需要分别调整，请复制预制体。在同一选项卡中使用 <strong>Compare Projectiles</strong> 并排比较它们。</div>
+</section>
+<section aria-labelledby="modes">
+<h2 id="modes">即时射线检测与扫描式弹体</h2>
+<table>
+<thead><tr><th scope="col">模式</th><th scope="col">画面表现</th><th scope="col">命中检测方式</th></tr>
+</thead>
+<tbody>
+<tr><td><strong>Hitscan</strong></td><td>立即命中，可选播特效，或把残留模型嵌入阻挡表面。</td><td>武器沿射击射线查找首个命中。接触时创建弹体实例，用于处理伤害、特效和后续表面反应。</td></tr>
+<tr><td><strong>Swept Projectile</strong></td><td>可以看到弹体飞行，并可选应用重力和阻力。</td><td>每个物理步都会对弹体本步经过的路径进行扫描，并沿路径处理命中。</td></tr>
+</tbody>
+</table>
+<p>射击从枪口开始。散布采用已装填弹药配置中的值，无配置时则使用武器默认值。如果启用了准星汇聚，应用散布之前的基础射击方向从枪口指向摄像机的瞄准目标。</p>
+
+<p>要逐把武器调整精度，请使用 <a href="index.html#runtime-modifiers"><code>AccuracySpreadMultiplier</code></a>。两种射击模式下，蓄力射击都会在松开输入时缩放伤害。<a href="#explosive-ammo">定时引信</a>使用扫描式飞行。</p>
+</section>
+<section aria-labelledby="inspector">
+<h2 id="inspector">弹体设置</h2>
+<table>
+<thead><tr><th scope="col">字段</th><th scope="col">控制内容</th></tr>
+</thead>
+<tbody>
+<tr><td><strong>Damage</strong></td><td>单个弹体的基础伤害。已装填配置的倍率和命中时的速度会影响实际伤害。</td></tr>
+<tr><td><strong>Muzzle Velocity</strong></td><td>扫描式飞行和表面规则所使用的初始速度。弹药配置可为其应用倍率。</td></tr>
+<tr><td><strong>Maximum Range</strong></td><td>以 Unity 米为单位的最大移动距离。发生穿透或跳弹之前走过的距离也计入此上限。</td></tr>
+<tr><td><strong>Collision Layers</strong></td><td>可被命中的层。触发器碰撞体会被忽略。</td></tr>
+<tr><td><strong>Use Gravity / Gravity Multiplier / Linear Drag</strong></td><td>重力会使路径弯曲，阻力会使弹体减速。Hitscan 沿直线射线段计算。</td></tr>
+<tr><td><strong>Fallback Lifetime</strong></td><td>扫描式弹体可以保持飞行的最长时间。</td></tr>
+<tr><td><strong>Physics Impact Impulse</strong></td><td>接触时可选施加给非运动学 Rigidbody 的冲量。冲量根据速度保留比例缩放。</td></tr>
+</tbody>
+</table>
+<p>脚本负责移动弹体，并将其 Rigidbody 设置为运动学刚体。要在 Scene 视图中预览，请启用武器的<a href="index.html#aim">射程、轨迹或伤害辅助线</a>。这些辅助线不会考虑路径上的障碍物。</p>
+</section>
+<section aria-labelledby="ammo-profiles">
+<h2 id="ammo-profiles">弹药配置设置</h2>
+<p>使用 <strong>Create &gt; DPT Games &gt; Firearms &gt; Ammunition Type</strong> 新建配置，也可以通过 <a href="index.html#ammunition">Create Ammunition Profile</a> 复制武器的设置。</p>
+<table>
+<thead><tr><th scope="col">配置字段</th><th scope="col">控制内容</th></tr>
+</thead>
+<tbody>
+<tr><td><strong>Display Name</strong></td><td>HUD 中显示的名称。留空则使用资源名称。</td></tr>
+<tr><td><strong>Projectile Prefab</strong></td><td>可选的覆盖项。留空则使用武器的弹体。</td></tr>
+<tr><td><strong>Projectile Count / Spread Degrees</strong></td><td>一发弹药产生的虚拟弹体数量，以及散布锥的半角。</td></tr>
+<tr><td><strong>Damage Multiplier / Velocity Multiplier</strong></td><td>调整弹体每次命中的伤害和初始速度。</td></tr>
+<tr><td><strong>Live Round Prefab / Spent Casing Prefab / Loading Visual Prefab</strong></td><td>用于弹出或逐发装填动画的可选模型。</td></tr>
+<tr><td><strong>Shot Sounds</strong></td><td>可选的音频片段，优先于武器的射击音频。</td></tr>
+<tr><td><strong>Max Visual Impact Pellets / Max Audible Impact Pellets</strong></td><td>限制可生成命中特效或播放命中音效的弹丸数量。某一类设为零时，该类效果不限制弹丸数量。</td></tr>
+</tbody>
+</table>
+<p>备弹按整发弹药计数。不论一发霰弹会发射多少颗弹丸，装填一发只消耗一发备弹。</p>
+</section>
+<section aria-labelledby="explosive-ammo"><h2 id="explosive-ammo">爆炸弹药</h2>
+<p>新建 <strong>DPT Games → Firearms → Explosion</strong> 资源，在弹药配置的 <strong>Explosive Ammo → Explosion</strong> 下进行分配。<strong>On Impact</strong> 会在接触时引爆，两种弹体模拟模式均支持。<strong>Timed Fuse</strong> 使用扫描式弹体；即使弹体停下，计时仍会继续。可在 Explosion 资源上设置爆炸半径、伤害、受影响的层和可选的遮挡层。特效、音效和屏幕震动均可选。在 Play Mode 中装填该配置，检查伤害衰减和遮挡表现，并确认每次爆炸对每个接收器只造成一次伤害。</p>
+<p><code>Detonated</code> 和 <code>onDetonate</code> 为游戏特效提供爆炸位置。遮挡层遮罩是可选的。每次爆炸只处理每个受影响的伤害接收器一次。</p>
+</section>
+<section aria-labelledby="surfaces">
+<h2 id="surfaces">表面规则</h2>
+<p>在弹体预制体的 <code>DPT_FirearmProjectile</code> 组件上打开 <strong>Surface Interaction</strong>。<strong>Layer Rules</strong>（层规则）按从上到下的顺序检查，请把匹配特定层的规则放在通用规则之前。规则可应用于 <strong>Any</strong>（任意）、<strong>Horizontal Only</strong>（仅水平）或 <strong>Vertical Only</strong>（仅垂直）表面，并通过 <strong>Horizontal Dot Threshold</strong> 检测命中法线。如果命中不匹配任何规则，则应用默认的 Stop 反应。</p>
+<table>
+<thead><tr><th scope="col">反应</th><th scope="col">行为</th></tr>
+</thead>
+<tbody>
+<tr><td><strong>Stop</strong></td><td>在命中点停止；如有配置，则播放最终的命中效果。</td></tr>
+<tr><td><strong>Penetrate</strong></td><td>当弹体达到最低速度，并能在最大厚度内找到出口时，继续前进。穿透后按配置保留一定比例的速度。</td></tr>
+<tr><td><strong>Ricochet</strong></td><td>速度和角度符合规则时，弹体从表面反弹。角度从表面法线开始测量，数值越高，要求接触越贴近表面。</td></tr>
+<tr><td><strong>Automatic</strong></td><td>条件满足时先尝试跳弹，再尝试穿透。两种情况均不成立则停止。</td></tr>
+</tbody>
+</table>
+<p><strong>Max Penetrations</strong>、<strong>Max Ricochets</strong> 和 <strong>Maximum Contacts Per Step</strong> 限制每个弹体的碰撞处理量。如果穿透测试失败，请检查碰撞体形状和出口厚度。</p>
+</section>
+<section aria-labelledby="lifecycle">
+<h2 id="lifecycle">弹体生命周期与残留模型</h2>
+<p>使用 <strong>Normal Bullet Visual</strong> 指定飞行时的模型，使用 <strong>Deformed Bullet Visual</strong> 指定弹体停止后可选留下的模型。启用 <strong>Show Deformed Bullet On Impact</strong>，让弹体停止时显示该模型。<strong>Embed Depth</strong> 设置模型嵌入表面的深度；<strong>Lifetime After Impact</strong> 设置弹体停止后在场景中的保留时间。将后者设为零，可在命中时立即移除弹体。</p>
+<p>每次接触都可以触发各自的特效和 <code>Impacted</code> 事件。穿透或跳弹后仍在移动的弹体会继续显示正常飞行模型，直到停止或到期。</p>
+</section>
+<section aria-labelledby="effects">
+<h2 id="effects">命中特效与音频</h2>
+<ul>
+<li><strong>Impact Effect Prefab</strong> 在命中点生成，并跟随命中的对象。适合尘土、印记或组合特效。<strong>Impact Effect Lifetime</strong> 限制特效在场景中的保留时间。</li>
+<li>表面规则上的 <strong>Override Impact Effect</strong> 可指定该表面的替代特效。启用覆盖但将预制体字段留空，即可关闭该表面的默认特效。</li>
+<li><strong>Spalling Effect Prefab</strong> 添加单独的碎屑、尘土或火花特效。<strong>Spalling Scale</strong> 按特效原始大小缩放。</li>
+<li><strong>Impact Sounds</strong> 和 <strong>Impact Volume</strong> 控制默认音效。表面规则可以替换音频片段、将其静音或应用音量倍率。</li>
+<li>在 <code>DPT_FirearmProjectile</code> 的 <strong>Impact</strong> 下，可选分配 <strong>Impact Audio Source</strong>，让命中点播放音效时使用该音源的混音器路由、音高和空间设置。留空则使用默认 3D 播放。请在 <strong>Impact Sounds</strong> 或 <strong>Layer Rules</strong> 条目中选择音频片段。</li>
+</ul>
+<p>资源包在 <code>VFX</code> 文件夹中提供 <code>VFX_Impact_Dust</code> 和 <code>VFX_Impact_Sparks</code>。随附弹体默认使用尘土效果。靶场会在移动靶首次被命中时播放火花效果。</p>
+</section>
+<section aria-labelledby="damage">
+<h2 id="damage">接入伤害系统</h2>
+<p>在命中对象或其任一父对象上实现 <code>IDPT_FirearmDamageable</code> 接口。弹体会传入伤害值、世界空间命中点、方向和来源 GameObject。伤害按弹药配置的伤害倍率以及当前速度与初始速度之比缩放，速度缩放比例最高为 1。刺刀命中也使用同一接收器接口。</p>
+<pre><code>using DPT.Firearms.Runtime;
+using UnityEngine;
+
+public sealed class ExampleDamageReceiver : MonoBehaviour, IDPT_FirearmDamageable
+{
+    [SerializeField] private float health = 100f;
+
+    public void ReceiveFirearmHit(float damage, Vector3 point, Vector3 direction, GameObject source)
+    {
+        health = Mathf.Max(0f, health - damage);
+    }
+}</code></pre>
+<p>如果要通过 Inspector（检视面板）连接生命值系统，请添加 <code>DPT_FirearmDamageRelay</code>。使用 <strong>On Damage</strong> 获取伤害值，使用 <strong>On Hit</strong> 获取无参数回调，或使用 C# 事件 <code>Hit</code> 获取完整命中信息。</p>
+
+<h3 id="detailed-hits">读取接触碰撞体和弹药配置</h3>
+<p>实现 <code>IDPT_FirearmDetailedDamageable</code>，即可在弹体或即时射线直接接触时接收 <code>DPT_FirearmHitInfo</code>。它包含碰撞体、法线、弹药配置、命中时的速度、穿透和跳弹次数，以及射击 ID 和弹丸索引。此接口继承自 <code>IDPT_FirearmDamageable</code>。对于爆炸范围等其他伤害来源，请实现原有回调。现有的伤害转发器也提供 <code>DetailedHit</code> 和 <code>LastHitInfo</code>。</p>
+<p><strong>Inspector 和 C# 回调：</strong>对于直接命中，伤害转发器会触发 <strong>On Detailed Hit</strong>，并在 C# 中提供 <code>DetailedHit</code>。同一次接触还会触发 <strong>On Damage</strong> 和 <strong>On Hit</strong>。只在一个回调中更新生命值，以免重复计算。使用 <code>HasDetailedHitInfo</code> 检查 <code>LastHitInfo</code> 是否有详细命中数据。</p>
+<p>使用 <code>IDPT_FirearmHitResponseProvider</code> 在应用直接伤害前提供自定义反应。默认反应不会更改弹体设置。自定义反应可以拒绝伤害或为穿透设定上限。请求穿透或跳弹时，仍需匹配相应的表面规则，并满足其限制。执行回调期间不要移除碰撞体。</p>
+</section>
+<section aria-labelledby="shake">
+<h2 id="shake">弹体命中震动</h2>
+<p>在弹体预制体上，打开 <code>DPT_FirearmProjectile</code> 的 <strong>Impact Shake</strong> 部分。设置 <strong>Impact Shake Magnitude</strong>、<strong>Impact Shake Duration</strong> 和 <strong>Impact Shake Radius</strong>。强度为零时禁用命中震动。给每台需要接收震动的摄像机添加 <code>DPT_FirearmCameraShakeReceiver</code>。要设置射击时的震动，请配置武器上的 <a href="index.html#recoil">Recoil &amp; Firing Shake（后坐与射击震动）</a>。</p>
+</section>
+<section aria-labelledby="api">
+<h2 id="api">脚本 API 与事件</h2>
+<table>
+<thead><tr><th scope="col">成员</th><th scope="col">用途</th></tr>
+</thead>
+<tbody>
+<tr><td><code>Initialize</code></td><td>设置已生成弹体的所有者和飞行方向。重载版本还接受伤害和速度倍率，以及命中音频和特效的开关。武器正常射击时会自动调用此方法。</td></tr>
+<tr><td><code>Impacted</code></td><td>接收每个命中点，包括穿透的入口点或跳弹点。</td></tr>
+<tr><td><code>onImpact</code></td><td>弹体在表面停下时触发的 UnityEvent。</td></tr>
+<tr><td><code>Velocity</code> / <code>HasImpacted</code></td><td>读取弹体当前状态。</td></tr>
+</tbody>
+</table>
+</section>
+<section aria-labelledby="perf">
+<h2 id="perf">性能</h2>
+<p>当弹丸数量较多时，请使用弹药配置中的特效和音效数量限制。如果不需要长时间显示命中特效和已停止的弹体，可缩短其生命周期。仅包含弹体需要命中的层，并为一次射击可多次接触的表面设置接触次数上限。</p>
+</section>
+<section aria-labelledby="troubleshoot">
+<h2 id="troubleshoot">故障排查</h2>
+<table>
+<thead><tr><th scope="col">现象</th><th scope="col">检查项</th></tr>
+</thead>
+<tbody>
+<tr><td>命中时播放了特效，但生命值不变。</td><td>检查碰撞体或其父对象是否有伤害接收器。如果使用伤害转发器，请将对应事件连接到生命值脚本。</td></tr>
+<tr><td>弹体穿过目标或没有命中目标。</td><td>检查碰撞体、碰撞层、射程和匹配到的表面规则。</td></tr>
+<tr><td>始终没有穿透或跳弹。</td><td>检查规则顺序、限制、命中时的速度，以及所选反应的角度或出口要求。</td></tr>
+<tr><td>修改一个弹体似乎会影响多把武器。</td><td>如需使用独立设置，请复制弹体预制体，再更新武器或弹药配置中的引用。</td></tr>
+<tr><td>射击未达到配置的射程就停止了。</td><td>检查路径中是否有阻挡表面。如果使用 Swept Projectile，还应检查 Fallback Lifetime、重力和阻力。</td></tr>
+</tbody>
+</table>
+</section>
+</main>
+<footer class="footer">
+<p>DPT Games · Functional Firearms · <a href="mailto:support.dptgames@gmail.com">联系支持</a> · <a href="#top">返回顶部</a></p>
+</footer>
+</body>
+</html>
