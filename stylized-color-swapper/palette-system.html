@@ -65,7 +65,7 @@
     <p>This system gives individually placed props their own color variation while retaining the VCCore shader's instancing path. Each instance stores palette indices for its zone choices and an emission value in a packed per-instance value that the shader reads at render time. The main pieces are the <code>DPT_ZoneVariation</code> component, the <code>DPT_PaletteMatcher</code> utility and the <strong>Zone Palette Generator</strong> editor tool that creates and edits the shared 64-color texture.</p>
 
     <div class="note">
-        <strong>Why palette indices instead of raw color?</strong> Packing raw RGB per instance costs more bits than packing a small index into a shared palette. Indexing into a palette also keeps every instance's variation reading from the exact same finite set of colors, which is what lets this ride along on Unity's GPU Resident Drawer instancing path — MaterialPropertyBlocks break that batching, so this system deliberately avoids them.
+        <strong>Why palette indices instead of raw color?</strong> Packing raw RGB per instance costs more bits than packing a small index into a shared palette. Indexing into a palette also keeps every instance's variation reading from the exact same finite set of colors, which lets VCCore send the variation through Unity’s GPU Resident Drawer without a MaterialPropertyBlock.
     </div>
 
 
@@ -81,13 +81,13 @@
     <ul>
         <li><strong>Choose a zone and swatch:</strong> Click a zone card, then click a colour in the palette grid to assign its exact index. Use <strong>RGB fallback (legacy)</strong> if you prefer entering a colour and matching it to the nearest swatch. Zone 0 remains the shader’s fallback for unrecognised zone IDs.</li>
         <li><strong>Emissive:</strong> A single 0&ndash;1 intensity applied uniformly across all four zones on that instance.</li>
-        <li><strong>Update Every Frame:</strong> Off by default. Only enable this if you're changing zone colors at runtime (e.g. a damage-state color shift) &mdash; for static props it just adds CPU overhead checking values that never change, so leave it unchecked.</li>
+        <li><strong>Update Every Frame:</strong> Off by default. Only enable this if you're changing zone colors at runtime (e.g. a damage-state color shift). Leave it off on static props.</li>
     </ul>
 
-    <p>The component automatically finds the renderers it controls (including children), and re-applies whenever you edit values in the Inspector (<code>OnValidate</code>) or the object is enabled. In Play Mode, if <strong>Update Every Frame</strong> is off, it applies its values once on <code>Start</code> and then disables itself &mdash; it isn't ticking every frame doing nothing.</p>
+    <p>The component automatically finds the renderers it controls (including children), and re-applies whenever you edit values in the Inspector (<code>OnValidate</code>) or the object is enabled. In Play Mode, if <strong>Update Every Frame</strong> is off, it applies its values once on <code>Start</code> and then disables itself.</p>
 
     <div class="warning">
-        <strong>Requires the VCCore shader:</strong> DPT_ZoneVariation checks whether any of its renderers use a material with a <code>_ZonesPalette</code> property. If none do, it logs a warning at runtime (once) and the component has no visible effect &mdash; the values it packs have nowhere to be read from.
+        <strong>Requires the VCCore shader:</strong> DPT_ZoneVariation checks whether any of its renderers use a material with a <code>_ZonesPalette</code> property. If none do, it logs a warning at runtime (once) and the component has no visible effect because no compatible material can read the values.
     </div>
 
     <h3>Editor Cleanup</h3>
@@ -97,7 +97,7 @@
 
     <h2>How Palette Matching Works</h2>
     <p>Direct swatch selection stores the palette index and skips nearest-colour matching. The matching method below applies to the legacy RGB fields.</p>
-<p><code>DPT_PaletteMatcher.FindNearestIndex</code> takes a target color and a palette texture, and returns the index of the closest matching color in that palette. Distance is measured using Rec.601 luma-weighted channel differences (0.299 / 0.587 / 0.114 for R/G/B) rather than flat Euclidean distance, so the match favors perceptual closeness &mdash; the same weighting the rest of the VCCore pipeline uses for luminance.</p>
+<p><code>DPT_PaletteMatcher.FindNearestIndex</code> takes a target color and a palette texture, and returns the index of the closest matching color in that palette. Distance is measured using Rec.601 luma-weighted channel differences (0.299 / 0.587 / 0.114 for R/G/B) rather than flat Euclidean distance, so the match favors perceptual closeness.</p>
 
     <p>Palette pixel data is cached per-texture after the first lookup, so repeated matches against the same palette (e.g. matching all four zone colors on one instance) don't re-read the texture each time. If a palette texture isn't marked <strong>Read/Write Enabled</strong> in its import settings, the matcher falls back to a GPU blit + readback to get pixel data instead of failing outright.</p>
 
@@ -143,7 +143,7 @@
 
     <h2>RSUV Packing Reference</h2>
 
-    <p>Each instance's four zone indices and emissive intensity are packed into a single 32-bit value written to the GPU Resident Drawer's per-instance user value (RSUV) &mdash; this is what makes the whole system instancing-compatible with no MaterialPropertyBlocks.</p>
+    <p>Each instance's four zone indices and emissive intensity are packed into a single 32-bit value written to the GPU Resident Drawer's per-instance user value (RSUV) without a MaterialPropertyBlock.</p>
 
     <table>
         <thead>
@@ -201,7 +201,7 @@
     <h2>Troubleshooting & FAQ</h2>
 
     <div class="troubleshooting-q">My DPT_ZoneVariation colors have no effect in-game.</div>
-    <div class="troubleshooting-a">Check the Console for a "no renderer using the custom VCCore shader" warning. This means none of the renderers under that object have a material with a <code>_ZonesPalette</code> property &mdash; assign a VCCore material to fix it.</div>
+    <div class="troubleshooting-a">Check the Console for a "no renderer using the custom VCCore shader" warning. This means none of the renderers under that object have a material with a <code>_ZonesPalette</code> property. Assign a compatible VCCore material.</div>
 
     <div class="troubleshooting-q">I regenerated my palette and now all my zone colors look wrong.</div>
     <div class="troubleshooting-a">A direct palette assignment keeps its numeric index, but that index now points to the new color in the regenerated texture. If you need to preserve existing appearances, edit individual slots instead of regenerating all 64 colors. Legacy RGB fields use nearest-color matching and may resolve to different indices. If you replaced a palette texture in place, refresh the component or call <code>DPT_PaletteMatcher.ClearCache()</code> so cached pixel data is discarded.</div>
@@ -213,22 +213,20 @@
     <div class="troubleshooting-a">They are separate systems. The Color Palette Library stores reusable model swatches and optional material settings. The Zone Palette Generator edits a fixed 64-entry runtime texture whose indices are consumed by VCCore. There is no automatic conversion between them.</div>
 
     <div class="troubleshooting-q">Should I turn on "Update Every Frame"?</div>
-    <div class="troubleshooting-a">Only if the zone colors genuinely change during gameplay (damage states, faction recoloring, etc.). For static set-dressing props, leave it off &mdash; the component already re-applies automatically whenever you edit it in the Editor.</div>
+    <div class="troubleshooting-a">Only if the zone colors genuinely change during gameplay (damage states, faction recoloring, etc.). For static set-dressing props, leave it off. Changes in the Inspector are applied automatically.</div>
 <hr class="divider">
 <h2 id="support">Support, Contact & Custom Integration</h2>
 
-<p>For all technical assistance, bug reports, asset configuration help, and general support, please reach out via email using the Contact Form. This is the primary and most reliable way to get help with any problems you encounter with the packages.</p>
-
-<p>You can also use this form to inquire about custom freelance technical art services. If your project requires external 3D models to be integrated into the DPT ecosystem—including bespoke vertex-data packing, procedural wood grain mapping, GPU wind systems, or game-ready LOD budgeting—get in touch to discuss your specific needs and availability.</p>
+<p>Use the contact form for setup help, bug reports or custom technical art enquiries. For a bug, include your Unity version and what you did just before it happened.</p>
 
 <div class="note">
     <strong>Email Contact:</strong><br>
-    For troubleshooting, bug reports, publisher licensing, and freelance inquiries, please use the <strong><a href="https://dptgames.github.io/#contact">Contact Form on the DPT Games Hub</a></strong>.
+    Send a message through the <strong><a href="https://dptgames.github.io/#contact">Contact Form on the DPT Games Hub</a></strong>.
 </div>
 
 <div class="note">
     <strong>DPT Community Discord:</strong><br>
-    While the contact form is the best way to get direct help with issues, you are also welcome to join the <strong><a href="https://discord.gg/EkQykfzP5X" target="_blank">Discord Server</a></strong> to share feedback and connect with other users.
+    Join the <strong><a href="https://discord.gg/EkQykfzP5X" target="_blank">Discord Server</a></strong> to ask the community or share feedback.
 </div>
 </body>
 </html>

@@ -156,14 +156,13 @@ pre{overflow-x:auto;white-space:pre-wrap;overflow-wrap:anywhere}
 <a href="using_custom_models.html" style="color: #f8fafc;">Custom Models</a>
 </nav><nav aria-label="Language / 言語 / 언어" class="language-nav"><a aria-current="page" href="using_custom_models.html" hreflang="en" lang="en">English</a><a href="ja/using_custom_models.html" hreflang="ja" lang="ja">日本語</a><a href="ko/using_custom_models.html" hreflang="ko" lang="ko">한국어</a></nav>
 <h1>Using Custom Models &amp; Textures With VCCORE Shader</h1>
-<p class="subtitle">A comprehensive technical guide for mapping custom or external 2D texture assets onto target meshes using the core DPT shader framework.</p>
-<h2>Overview</h2>
-<p>Although the DPT framework is tailored for ultra-optimized, textureless custom vertex pipelines, the master shader architecture natively accommodates full 2D texture map configurations. This standalone document outlines the assignment rules, slot dependencies, and workflow adjustments required to execute texture-based rendering lanes successfully.</p>
+<p class="subtitle">Set up a model that uses regular texture maps or vertex colours.</p>
+<p>For a textured model, assign <code>M_DPT_VCCORE</code> to its <strong>Mesh Renderer</strong>, then turn off <strong>Use Vertex Colors</strong> on the material. Use a separate material if your supplied DPT prefabs already share one with vertex colours enabled.</p>
 <h2>Step-by-Step Material Setup</h2>
 <h3>1. Asset Assignment</h3>
 <p>Locate the master core material asset in your project directory named <code>M_DPT_VCCORE</code>. Assign this material directly to the Mesh Renderer component of your target game object.</p>
 <h3>2. Texture Map Allocation</h3>
-<p>Populate the designated image slots within the material Inspector according to the following hardware layout mapping rules:</p>
+<p>Assign your maps to the matching slots in the material Inspector:</p>
 <table>
 <thead>
 <tr>
@@ -191,7 +190,7 @@ pre{overflow-x:auto;white-space:pre-wrap;overflow-wrap:anywhere}
 </tbody>
 </table>
 <h3>3. Parameter Scale Calibration</h3>
-<p>Once your texture assets are assigned, fine-tune their physical behavior on the mesh surface using the integrated modifier sliders at the base of the inspector:</p>
+<p>After assigning the maps, use these sliders in the material Inspector:</p>
 <ul>
 <li><strong>Metallic Strength:</strong> Controls the reflectivity intensity parsed from the packed texture's red channel. High metallicity values automatically suppress hue variations to preserve physical material attributes.</li>
 <li><strong>Smoothness Strength:</strong> Scales the surface micro-roughness derived from the packed texture's alpha channel.</li>
@@ -199,23 +198,22 @@ pre{overflow-x:auto;white-space:pre-wrap;overflow-wrap:anywhere}
 <li><strong>Normal Strength:</strong> Modulates the directional intensity and apparent depth of the assigned normal map vectors.</li>
 </ul>
 <h2>Using Vertex Colors on Custom Models</h2>
-<p>If you are using your own vertex-colored models instead of standard 2D textures, you can enable the <strong>Use Vertex Colors</strong> toggle in the Workflow Setup. However, because external meshes do not contain the highly specific, proprietary data packed into the UV and vertex streams of official DPT packages, you must disable the procedural detail systems.</p>
+<p>For a vertex-coloured model, turn on <strong>Use Vertex Colors</strong> under <strong>Workflow Setup</strong>. Leave procedural details off unless the mesh contains the DPT data they read from its UVs and vertex colours.</p>
 <div class="warning">
 <strong>Mandatory Rule: Disable Procedural Details</strong><br/><br/>
         When using custom models, you must ensure the <strong>Use Procedural Details</strong> toggle is disabled. The procedural generation module (handling bark, rock, leather, etc.) relies on an exact vertex-weight mapping pipeline calibrated exclusively for DPT native assets. Leaving this enabled on standard custom models will result in broken shading, distorted normals, and visual artifacts.
     </div>
-<p>If you want your custom models to utilize the full procedural detail ecosystem, your mesh vertex data must be packed using the proprietary DPT pipeline. See the <em>Support &amp; Custom Pipeline Integration</em> section below for freelance services to handle this integration.</p>
+<p>Per-surface procedural details require mesh data packed in the DPT format. A regular vertex colour by itself does not set up those features.</p>
 <hr class="divider"/>
 <h2 id="support">Support, Contact &amp; Custom Integration</h2>
-<p>For all technical assistance, bug reports, asset configuration help, and general support, please reach out via email using the Contact Form. This is the primary and most reliable way to get help with any problems you encounter with the packages.</p>
-<p>You can also use this form to inquire about custom freelance technical art services. If your project requires external 3D models to be integrated into the DPT ecosystem—including bespoke vertex-data packing, procedural wood grain mapping, GPU wind systems, or game-ready LOD budgeting—get in touch to discuss your specific needs and availability.</p>
+<p>Use the contact form for setup help, bug reports or custom technical art enquiries. For a bug, include your Unity version and what you did just before it happened.</p>
 <div class="note">
 <strong>Email Contact (Preferred for all Support):</strong><br/>
-    For troubleshooting, bug reports, publisher licensing, and freelance inquiries, please use the <strong><a href="https://dptgames.github.io/#contact">Contact Form on the DPT Games Hub</a></strong>.
+    Send a message through the <strong><a href="https://dptgames.github.io/#contact">Contact Form on the DPT Games Hub</a></strong>.
 </div>
 <div class="note">
 <strong>DPT Community Discord:</strong><br/>
-    While the contact form is the best way to get direct help with issues, you are also welcome to join the <strong><a href="https://discord.gg/EkQykfzP5X" target="_blank">Discord Server</a></strong> to share feedback and connect with other users.
+    Join the <strong><a href="https://discord.gg/EkQykfzP5X" target="_blank">Discord Server</a></strong> to ask the community or share feedback.
 </div>
 </body>
 </html>

@@ -53,7 +53,7 @@
 </nav>
 
     <h1>DPT Games Harvestable Scenery Pack</h1>
-    <p>This package features a production-ready, highly optimized system built for modern game workflows. It leverages standalone vertex-driven vegetation animation alongside a modular interaction framework for multi-mesh object harvesting.</p>
+    <p>Try the included demo to chop a tree, break a rock or pick berries. The supplied prefabs are already set up. To add harvesting to your own model, follow <a href="#custom-prefabs">Creating Custom Harvestable Prefabs</a>.</p>
 
     <div style="background-color: #1e293b; padding: 15px; border-radius: 6px; margin-bottom: 30px; border: 1px solid #334155; line-height: 1.8;">
         <strong style="color: #38bdf8; display: block; margin-bottom: 8px;">Quick Navigation Reference:</strong>
@@ -69,20 +69,15 @@
         <a href="#support" style="color: #a5f3fc; text-decoration: none;">Support & Contracts</a>
     </div>
 
-    <h2 id="setup-dependencies">Setup & Dependencies</h2>
-    
-    <div class="warning">
-        <strong>The Unity Input System:</strong> The included testing sandbox environment relies on Unity's modern <code>UnityEngine.InputSystem</code>. If your project uses the Legacy Input Manager, opening the demonstration environment will generate compiler errors.
-    </div>
+    <h2 id="setup-dependencies">Try the demo</h2>
+    <ol>
+        <li>In Unity, open <strong>Window &gt; Package Manager</strong>. Select <strong>Unity Registry</strong>, find <strong>Input System</strong> and click <strong>Install</strong>. Restart the editor if prompted.</li>
+        <li>Open the included demo scene and enter Play Mode.</li>
+        <li>Move within reach of a tree or rock, put the crosshair over it and left-click, or press the gamepad West button.</li>
+    </ol>
+    <p>If you only want the assets and your project does not use the Input System, remove the demo-only <code>Demo_CameraController.cs</code> script. Use your own player controller in your scenes.</p>
 
-    <ul>
-        <li><strong>Installing:</strong> Navigate to Window > Package Manager, select Unity Registry, search for <strong>Input System</strong>, and click Install. If prompted to restart the editor, select "Yes."</li>
-        <li><strong>Opting Out:</strong> If you do not wish to use the new Input System in your project, you can safely delete the <code>Demo_CameraController.cs</code> script. The core runtime scripts, shaders, materials, and 3D assets carry zero external dependencies and will function perfectly without it.</li>
-    </ul>
-
-    <h2 id="sandbox-navigation">Sandbox Navigation & Control</h2>
-    <p>A comprehensive demonstration environment is included to let you test the interaction mechanics and wind simulation parameters directly in real-time.</p>
-
+    <h2 id="sandbox-navigation">Demo controls</h2>
     <h3>Navigation Inputs</h3>
     <table>
         <thead>
@@ -128,43 +123,26 @@
     </table>
 
     <h3>Interaction Mechanics</h3>
-    <p><strong>Chop/Break:</strong> Position the crosshair over a compatible tree or rock asset and Left-Click (or press Gamepad West Button) to execute the harvest routine.</p>
+    <p><strong>Chop/Break:</strong> Aim at a harvestable tree or rock. Left-click or press the gamepad West button.</p>
     <div class="note">
-        <strong>Range Safety:</strong> The interaction system verifies bounding radii; you must move within the configured interaction range to update the target asset state.
+        <strong>Range Safety:</strong> Move closer if the prop does not respond. The distance is set by <strong>Harvest Range</strong> on the prop.
     </div>
 
     <h2 id="wind-system">The Vegetation Wind System</h2>
-    <p>The Nature Pack uses a specialized vertex shader displacement pipeline to simulate realistic foliage movement completely standalone. Rather than forcing scene management overhead or running heavy update scripts on the CPU, the animation cycles execute entirely on the GPU using native Unity time inputs.</p>
-
-    <h3>System Architecture & Mechanics:</h3>
-    <ul>
-        <li><strong>Zero Scene Dependencies:</strong> The wind system is entirely self-contained within the shader material. There are no manager prefabs or script components to maintain in your hierarchy, making the assets completely plug-and-play across any scene.</li>
-        <li><strong>Dual-Wave Superposition:</strong> To prevent repetitive, mechanical "pendulum" movements, the shader combines a slow, broad macro-sway with a secondary, rapid micro-flutter phase. These asynchronous waves continuously distort each other to produce organic, non-rhythmic turbulence natively.</li>
-        <li><strong>Procedural Height Anchoring:</strong> Foliage vertex shaders automatically analyze local object space heights using packed negative vertex windows. Vertices sitting at the baseline pivot remain firmly stationary, while the upper canopies and blades scale smoothly into the swaying animation.</li>
-    </ul>
-
+    <p>The vegetation shader moves the mesh vertices on the GPU. It combines slow sway with faster flutter and keeps the base of the plant still. You do not need a wind manager or a script on each prop.</p>
     <h3>Adjusting Wind Behavior:</h3>
     <ol>
         <li>Select the target vegetation asset material in your Project window.</li>
         <li>Ensure that the <strong>Enable Grass Waving</strong> checkbox toggle is active in the inspector.</li>
-        <li>Adjust the <strong>Wind Strength</strong> slider property to dynamically scale the physical bending distance and velocity of the asset.</li>
+        <li>Adjust <strong>Wind Strength</strong> to change how much the foliage moves.</li>
     </ol>
 
     <div class="note">
-        <strong>Optimization Tip:</strong> When the <strong>Enable Grass Waving</strong> checkbox toggle is disabled on a material, Unity drops the compilation path in favor of a static shader variant. The GPU skips all wind nodes and vertex addition evaluations completely, ensuring zero performance penalty on non-vegetation structures.
+        <strong>Static props:</strong> Leave <strong>Enable Grass Waving</strong> off on a material that does not need wind.
     </div>
 
     <h2 id="harvestable-system">The DPT_HarvestableProps System</h2>
-    <p>Resource gathering nodes handle state updates cleanly via the modular <code>DPT_HarvestableProps.cs</code> script layer. This system features dynamic custom inspector interfaces handled via <code>DPT_HarvestablePropsEditor.cs</code> to streamline asset configuration.</p>
-
-    <h3>System Core Architecture:</h3>
-    <ul>
-        <li><strong>Multi-Object Progressive Harvesting:</strong> The system supports an array of harvestable child objects on a single prop. Each interaction randomly selects and removes one object from the remaining pool, allowing resources to deplete incrementally — for example, individual ore deposits on a rock face can be mined one at a time until the rock is fully exhausted.</li>
-        <li><strong>Direct Variable Assignment:</strong> Mesh swapping operates explicitly via referenced GameObject fields inside the inspector slots, bypassing generic string searches or complex hierarchy scans.</li>
-        <li><strong>Dynamic Inspector Formatting:</strong> The inspector interface alters itself contextually based on your configurations. Animation sub-parameters automatically display or hide themselves depending on the selected transition mode to keep workflows clean.</li>
-        <li><strong>Single Material Compatibility:</strong> Audio variance parameters, structural animation mechanics, and particle instantiation routes have been authored to run entirely independent of material manipulation, protecting your SRP batching passes and maintaining maximum drawing performance.</li>
-        <li><strong>Hierarchy-Aware Raycasting:</strong> Click detection uses <code>GetComponentInParent</code> to walk up the collision hierarchy, meaning clicks anywhere on a prop — trunk, canopy, ore nodes, or any child mesh — correctly resolve back to the root harvestable component without requiring a collider specifically on the root object.</li>
-    </ul>
+    <p><code>DPT_HarvestableProps.cs</code> controls what disappears, what replaces it and which effects play. Assign child objects in the Inspector. For example, assign each ore deposit to <strong>Objects To Disable</strong> to let the player remove them one at a time. Turn on <strong>Disable All At Once</strong> when one interaction should remove the whole set.</p>
 
     <h3 id="inspector-reference">Inspector Configuration Reference</h3>
     <table>
@@ -239,7 +217,7 @@
             </tr>
             <tr>
                 <td><code>Transition Duration</code></td>
-                <td>The lifespan window of the visual movement loop measured in seconds. Hidden if Mode is set to Instant or Tree Fall.</td>
+                <td>The length of the transition in seconds. Hidden if Mode is set to Instant or Tree Fall.</td>
             </tr>
             <tr>
                 <td><code>Scale Curve</code></td>
@@ -248,7 +226,7 @@
             <tr>
                 <td rowspan="7"><strong>Tree Fall Settings</strong><br><em>(visible when Animation Mode is set to Tree Fall)</em></td>
                 <td><code>Log Object</code></td>
-                <td>The log mesh GameObject to activate when the tree is felled. The system enables it at runtime and rotates it 90° away from the player to simulate a natural fall. The log should be set up upright in the prefab as an inactive child object — do not pre-position it in its resting state.</td>
+                <td>The log mesh GameObject to activate when the tree is felled. The system enables it at runtime and rotates it 90° away from the player to simulate a natural fall. The log should be set up upright in the prefab as an inactive child object. Do not put it in the fallen position.</td>
             </tr>
             <tr>
                 <td><code>Use Physics Fall</code></td>
@@ -277,17 +255,17 @@
             <tr>
                 <td><strong>Callback Events</strong></td>
                 <td><code>On Harvest</code></td>
-                <td>A customizable UnityEvent inspector container that fires when the <em>final</em> object in the array is removed, signalling the prop is fully exhausted. Use this to trigger inventory updates, score additions, or respawn timers.</td>
+                <td>A UnityEvent that fires when the <em>final</em> object is removed. Use it for inventory updates, scoring or respawn timers.</td>
             </tr>
         </tbody>
     </table>
 
-    <h3 id="tree-fall-guide">Tree Fall Mode — Setup Guide</h3>
+    <h3 id="tree-fall-guide">Set up Tree Fall Mode</h3>
     <ol>
         <li>Set <strong>Animation Mode</strong> to <code>Tree Fall</code> on your tree prefab's <code>DPT_HarvestableProps</code> component.</li>
         <li>Assign the standing tree mesh(es) into the <strong>Objects To Disable</strong> array as normal.</li>
-        <li>Assign your log mesh GameObject into the <strong>Log Object</strong> slot. It should exist as an <strong>inactive child object</strong> of the prefab, positioned upright near the base of the tree — the same orientation as the standing trunk.</li>
-        <li>Do <strong>not</strong> pre-position the log in its fallen resting state. At runtime, the system activates the log at its current transform and rotates it <strong>90° away from the player</strong> to produce the fall — the fall direction is calculated automatically.</li>
+        <li>Assign your log mesh GameObject into the <strong>Log Object</strong> slot. It should exist as an <strong>inactive child object</strong> of the prefab, positioned upright near the base of the tree, in the same orientation as the standing trunk.</li>
+        <li>Do <strong>not</strong> pre-position the log in its fallen resting state. At runtime, the system activates the log at its current transform and rotates it <strong>90° away from the player</strong> to produce the fall.</li>
         <li>Choose whether to use the built-in animated fall system or enable <strong>Use Physics Fall</strong> for Rigidbody-driven falling behaviour.</li>
         <li>Optionally enable <strong>Sink After Fall</strong> if you want the log to disappear after a delay rather than persist in the scene.</li>
     </ol>
@@ -301,25 +279,25 @@
     </div>
 
     <h3 id="resource-presets">Included Resource Presets</h3>
-    <p>The asset package includes pre-configured resource profiles ready to map into your custom asset overrides:</p>
+    <p>These examples are set up in the pack. Open one in the Inspector to see how it is wired:</p>
     <ul>
         <li><strong>Mining Profile:</strong> Uses the multi-object array system with individual ore node GameObjects assigned per rock. Each click removes one ore deposit.</li>
-        <li><strong>Foliage Profiles:</strong> Optimized pop setups mapped out for berry picking or twig snapping activities using snappy, vibrant coloration pipelines.</li>
-        <li><strong>Lumber Profile:</strong> Configured to use the <em>Tree Fall</em> animation mode. The standing tree mesh is assigned to Objects To Disable, with the corresponding log mesh assigned to Log Object. Paired with deep tree-falling impact audio.</li>
+        <li><strong>Foliage Profiles:</strong> Examples for berries and other small plants that use short removal animations.</li>
+        <li><strong>Lumber Profile:</strong> Configured to use the <em>Tree Fall</em> animation mode. The standing tree mesh is assigned to Objects To Disable, with the corresponding log mesh assigned to Log Object. Includes a tree-fall sound.</li>
     </ul>
 
     <h3 id="custom-prefabs">Creating Custom Harvestable Prefabs:</h3>
     <ol>
         <li>Attach the <code>DPT_HarvestableProps</code> component to the root of your target entity prefab. This automatically adds required <code>Collider</code> and <code>AudioSource</code> requirements.</li>
         <li>Assign your harvestable child mesh objects into the <strong>Objects To Disable</strong> array. For a single-state prop assign one entry; for multi-stage props (e.g. a rock with multiple ore deposits) assign each removable object as a separate array entry.</li>
-        <li>Optionally assign a post-harvest mesh into the <strong>Object To Enable</strong> slot — this activates when the final array entry is removed.</li>
+        <li>Optionally assign a post-harvest mesh into the <strong>Object To Enable</strong> slot. It appears when the final entry is removed.</li>
         <li>Select your preferred transition profile inside the <strong>Animation Mode</strong> dropdown menu.</li>
         <li>Populate the <strong>Harvest Sounds</strong> array pool with appropriate impact sound clips, and use the <strong>Pitch Variance</strong> slider to configure audio variety.</li>
         <li>Assign your shared particle effect asset into the <strong>Particle Prefab</strong> slot, adjusting the <strong>Particle Tint</strong> color, <strong>Particle Scale</strong> multiplier, and <strong>Particle Offset</strong> position to perfectly frame the prop's spatial boundaries.</li>
     </ol>
 
     <div class="note">
-        <strong>Raycasting Requirement:</strong> The camera must possess an active <code>Physics Raycaster</code> component to translate cursor coordinates to interaction colliders accurately. Click detection resolves through the full GameObject hierarchy — clicking any child mesh, collider, or ore node on a prefab will correctly register against the root <code>DPT_HarvestableProps</code> component.
+        <strong>Interaction:</strong> The demo setup uses a camera with a <code>Physics Raycaster</code>. Check that the prop has a collider where the player will click. A hit on a child collider can resolve to <code>DPT_HarvestableProps</code> on the root.
     </div>
 
     <h2 id="troubleshooting">Technical Notes & Troubleshooting</h2>
@@ -336,7 +314,7 @@
     <div class="troubleshooting-a">
         <ul>
             <li><strong>Physics Raycaster:</strong> Confirm your active Main Camera object carries a <code>Physics Raycaster</code> component. Without this, cursor operations cannot evaluate 3D world projections.</li>
-            <li><strong>Collider Verification:</strong> Ensure your resource prefabs contain valid <code>Collider</code> bounds that encase the target interaction geometry. The collider can exist on the root or any child object — the system will resolve upward through the hierarchy automatically.</li>
+            <li><strong>Collider Verification:</strong> Ensure your resource prefabs contain valid <code>Collider</code> bounds that encase the target interaction geometry. The collider can exist on the root or any child object. The script checks the collider’s parents for the harvestable component.</li>
             <li><strong>Distance Constraints:</strong> Move your tracking system closer to the target object; the event will fire only if your spatial distance falls below your configured <strong>Harvest Range</strong>.</li>
             <li><strong>Input System:</strong> Confirm the Input System package is installed via Window > Package Manager. If using the New Input System, ensure Active Input Handling in Project Settings > Player is set to either <strong>Input System Package (New)</strong> or <strong>Both</strong>.</li>
         </ul>
@@ -345,12 +323,12 @@
     <div class="troubleshooting-q">"Only the first click does anything, subsequent clicks are ignored"</div>
     <div class="troubleshooting-a">
         <ul>
-            <li><strong>Objects To Disable Array:</strong> Verify that all intended harvestable child objects are assigned into the <strong>Objects To Disable</strong> array in the inspector. The system tracks remaining objects at runtime from this array — entries missing at setup time will not be registered.</li>
+            <li><strong>Objects To Disable Array:</strong> Verify that all intended harvestable child objects are assigned into the <strong>Objects To Disable</strong> array in the inspector. The system tracks remaining objects at runtime from this array. Unassigned objects are not tracked.</li>
             <li><strong>Animation Blocking:</strong> Clicks are intentionally blocked while a transition animation is playing to prevent state conflicts. If your <strong>Transition Duration</strong> or <strong>Fall Duration</strong> is set very high, wait for the animation to complete before clicking again.</li>
         </ul>
     </div>
 
-    <div class="troubleshooting-q">"Tree Fall mode — the log spins in place rather than falling over"</div>
+    <div class="troubleshooting-q">"The log spins in place in Tree Fall mode"</div>
     <div class="troubleshooting-a">
         <ul>
             <li><strong>Log Pivot Point:</strong> Ensure the log mesh has its pivot positioned at the <strong>base/stump end</strong> of the mesh in your modelling application, not at the geometric centre. A centred pivot causes the rotation to originate from the middle of the log rather than the cut end.</li>
@@ -378,23 +356,21 @@
     <div class="troubleshooting-a">Open the Package Manager, select the Unity Registry view, and confirm that the modern <strong>Input System</strong> package is successfully downloaded and initialized.</div>
 
     <div class="note" style="border-left-color: #38bdf8;">
-        <strong>Character Controller Integration:</strong> To port this infrastructure to a standard first-person or third-person character rig, transfer the <code>Physics Raycaster</code> to your character's primary camera object. The <code>DPT_HarvestableProps</code> scripts require no modifications; they automatically target the designated <code>MainCamera</code> transform reference for all target distance checks.
+        <strong>Using your own character controller:</strong> If you are keeping the demo interaction setup, transfer its <code>Physics Raycaster</code> to your player camera. Assign <strong>Player Transform</strong> on the harvestable prop if your distance check should use a transform other than the Main Camera.
     </div>
 <hr class="divider">
 <h2 id="support">Support, Contact & Custom Integration</h2>
 
-<p>For all technical assistance, bug reports, asset configuration help, and general support, please reach out via email using the Contact Form. This is the primary and most reliable way to get help with any problems you encounter with the packages.</p>
-
-<p>You can also use this form to inquire about custom freelance technical art services. If your project requires external 3D models to be integrated into the DPT ecosystem—including bespoke vertex-data packing, procedural wood grain mapping, GPU wind systems, or game-ready LOD budgeting—get in touch to discuss your specific needs and availability.</p>
+<p>Use the contact form for setup help, bug reports or custom technical art enquiries. For a bug, include your Unity version and what you did just before it happened.</p>
 
 <div class="note">
     <strong>Email Contact (Preferred for all Support):</strong><br>
-    For troubleshooting, bug reports, publisher licensing, and freelance inquiries, please use the <strong><a href="https://dptgames.github.io/#contact">Contact Form on the DPT Games Hub</a></strong>.
+    Send a message through the <strong><a href="https://dptgames.github.io/#contact">Contact Form on the DPT Games Hub</a></strong>.
 </div>
 
 <div class="note">
     <strong>DPT Community Discord:</strong><br>
-    While the contact form is the best way to get direct help with issues, you are also welcome to join the <strong><a href="https://discord.gg/EkQykfzP5X" target="_blank">Discord Server</a></strong> to share feedback and connect with other users.
+    Join the <strong><a href="https://discord.gg/EkQykfzP5X" target="_blank">Discord Server</a></strong> to ask the community or share feedback.
 </div>
 <!-- Cloudflare Web Analytics --><script data-cf-beacon='{"token": "8e179a1cf8eb4d4abe8a988a18e4a97b"}' src="https://static.cloudflareinsights.com/beacon.min.js" type="module"></script><!-- End Cloudflare Web Analytics -->
 </body>

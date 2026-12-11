@@ -174,10 +174,10 @@ pre{overflow-x:auto;white-space:pre-wrap;overflow-wrap:anywhere}
 <a href="using_custom_models.html" style="color: #f8fafc;">Custom Models</a>
 </nav><nav aria-label="Language / 言語 / 언어" class="language-nav"><a aria-current="page" href="shader_variation.html" hreflang="en" lang="en">English</a><a href="ja/shader_variation.html" hreflang="ja" lang="ja">日本語</a><a href="ko/shader_variation.html" hreflang="ko" lang="ko">한국어</a></nav>
 <h1>The DPT_ShaderVariation Component</h1>
-<p>The <code>DPT_ShaderVariation</code> component manages per-instance color customization paths across your game scene assets. It works automatically when spawned by the DPT Prefab Painter, but can also be manually attached to custom game objects, empty root parents, or modular prefabs to handle low-overhead color manipulation.</p>
-<h2>Core Architecture</h2>
-<p>The component reads your selected color, normalizes the RGB channels to maintain full 24-bit hue precision, and encodes the remaining 8 bits as an independent luminance scaler. This vector-packing approach natively accommodates peak HDR brightness settings up to a 2.0 multiplier without color distortion. The resulting data structure is compressed into a single unsigned 32-bit integer (<code>uint</code>) and pushed directly to the GPU instancing buffer using the Renderer Shader User Value (RSUV) stream.</p>
-<p>Because the variation data is handled entirely by the GPU instance via <code>SetShaderUserValue</code>, your original shared materials are never cloned, duplicated, or modified. This means thousands of heavily varied objects can be processed inside unified hardware draw calls, keeping your project's VRAM footprint entirely clean.</p>
+<p>Add <code>DPT_ShaderVariation</code> to a VCCore object or prefab root. Select it in the Hierarchy and set <strong>Instance Color</strong> in the Inspector to tint that object. Prefab Painter can configure variation on painted instances.</p>
+<h2>How the colour is stored</h2>
+<p>The component packs RGB and brightness into one 32-bit value (<code>uint</code>) and sends it through the Renderer Shader User Value (RSUV). The brightness multiplier supports values up to 2.0.</p>
+<p>On the VCCore path, <code>SetShaderUserValue</code> sends the variation to each renderer without making a copy of its shared material.</p>
 <h2>Component Inspector Fields</h2>
 <p>Select any object holding a <code>DPT_ShaderVariation</code> component in the hierarchy to configure its parameters:</p>
 <table>
@@ -205,10 +205,10 @@ pre{overflow-x:auto;white-space:pre-wrap;overflow-wrap:anywhere}
 <div class="note">
         The script can be attached directly to empty root parents. It automatically scans down the hierarchy using its filtered collection system to apply color data across <code>LOD0</code>, <code>LOD1</code>, or nested broken debris meshes simultaneously, making it fully compatible with destructible object systems.
     </div>
-<h2>Advanced Architecture Features</h2>
+<h2>Runtime behaviour</h2>
 <h3>1. Dynamic Color Updates (Update Every Frame)</h3>
 <p>When you animate a script field inside the Unity Animator or alter it via external scripts, the system directly modifies the serialized backing field (<code>instanceColor</code>). This bypasses standard C# public property setters (<code>InstanceColor</code>), which normally prevents scripts from knowing they need to push updates to the GPU.</p>
-<p>To solve this efficiently without killing performance, checking the <strong>Update Every Frame</strong> toggle activates an internal tracking loop:</p>
+<p>Use <strong>Update Every Frame</strong> when the Animator or another script changes the field directly:</p>
 <pre><code>void Update()
 {
     if (instanceColor != lastInstanceColor)
@@ -219,10 +219,10 @@ pre{overflow-x:auto;white-space:pre-wrap;overflow-wrap:anywhere}
 }</code></pre>
 <ul>
 <li><strong>For Dynamic Props (e.g., Cannon Fuses, Damage Flashes):</strong> Checking <code>Update Every Frame</code> keeps the update loop active. The component catches field alterations made by the Animator or other scripts instantly and pushes the packed values to the GPU on the exact frames they change. <strong>This includes animating the Alpha channel to create pulsing emission or fading glow effects over time.</strong></li>
-<li><strong>For Standard Scenery (e.g., Barrels, Rocks):</strong> Unchecking <code>Update Every Frame</code> causes the component to push the data once during initialization, and then completely deactivate its own logic (<code>enabled = false</code>). This eliminates the common performance issue of Unity-to-Managed lifecycle overhead across thousands of scene props, leaving a net-zero impact on your CPU frame time.</li>
+<li><strong>For Standard Scenery (e.g., Barrels, Rocks):</strong> Unchecking <code>Update Every Frame</code> causes the component to push the data once during initialization, and then completely deactivate its own logic (<code>enabled = false</code>). Use this for scenery that does not change colour during play.</li>
 </ul>
-<h3>2. Zero-Allocation Initialization</h3>
-<p>To prevent garbage collection (GC) spikes when instantiating large quantities of customized props at runtime, the component avoids array allocations during its setup phase. By utilizing pre-allocated, non-serialized generic lists (<code>tempRendererList</code> and <code>filteredRenderers</code>), the script scans the hierarchy and builds its internal renderer cache with zero memory allocation overhead.</p>
+<h3>2. Renderer caching</h3>
+<p>During setup, the component uses reusable lists (<code>tempRendererList</code> and <code>filteredRenderers</code>) to cache the renderers it controls.</p>
 <h3>3. Nested Hierarchy Protection</h3>
 <p>When managing complex or modular structures (such as a siege engine prefab containing a custom lit fuse grandchild), standard recursive scans like <code>GetComponentsInChildren&lt;Renderer&gt;()</code> would normally cause a parent script to hijack child renderers, wiping out their individual colors.</p>
 <p>To support nested workflows out of the box, <code>DPT_ShaderVariation</code> implements a bottom-up hierarchy verification filter during its caching state:</p>
@@ -235,8 +235,8 @@ pre{overflow-x:auto;white-space:pre-wrap;overflow-wrap:anywhere}
     }
 }</code></pre>
 <p>This safety filter ensures that when a parent component scans downward for meshes, it checks whether <em>it</em> is the closest active variation manager. If a closer <code>DPT_ShaderVariation</code> script is found on a sub-object (like the fuse), the parent script gracefully steps aside. This allows independent color control over sub-assemblies while the main parent continues to manage the structural body colors without conflict.</p>
-<h2>Performance &amp; Optimization Compatibility</h2>
-<p>The system integrates natively with modern rendering configurations to protect batch boundaries:</p>
+<h2>Rendering compatibility</h2>
+<p>Check which variation path your renderers use:</p>
 <table>
 <thead>
 <tr>
@@ -268,7 +268,7 @@ pre{overflow-x:auto;white-space:pre-wrap;overflow-wrap:anywhere}
 </tr>
 </tbody>
 </table>
-<h3>MaterialPropertyBlock Dynamic Fallback Sequence</h3>
+<h3>Fallback for standard materials</h3>
 <p>If you choose to use standard Unity materials (e.g., URP Default Lit) instead of the optimized <code>VCCore</code> material, the component automatically executes a fallback pipeline. It unlocks the <code>Color Property Name</code> string field, detects standard material color signatures (like <code>_BaseColor</code> or <code>_Color</code>), and pushes color modifications dynamically on a per-instance basis using a <code>MaterialPropertyBlock</code> (MPB).</p>
 <div class="warning">
 <strong>CRITICAL PIPELINE WARNING:</strong> While the MPB fallback preserves memory by avoiding material duplication, <strong>Material Property Blocks fundamentally break both the GPU Resident Drawer and the SRP Batcher.</strong> If you are building a modern, highly instanced game in Unity 6+, you <em>must</em> use the provided VCCore material to keep your props on the fast path.
@@ -282,15 +282,14 @@ pre{overflow-x:auto;white-space:pre-wrap;overflow-wrap:anywhere}
 <div class="troubleshooting-a">Ensure that the sub-object has its own <code>DPT_ShaderVariation</code> component attached. The nested hierarchy protection rule relies on the sub-object finding its own script manager during setup queries to cleanly block parent overrides.</div>
 <hr class="divider"/>
 <h2 id="support">Support, Contact &amp; Custom Integration</h2>
-<p>For all technical assistance, bug reports, asset configuration help, and general support, please reach out via email using the Contact Form. This is the primary and most reliable way to get help with any problems you encounter with the packages.</p>
-<p>You can also use this form to inquire about custom freelance technical art services. If your project requires external 3D models to be integrated into the DPT ecosystem—including bespoke vertex-data packing, procedural wood grain mapping, GPU wind systems, or game-ready LOD budgeting—get in touch to discuss your specific needs and availability.</p>
+<p>Use the contact form for setup help, bug reports or custom technical art enquiries. For a bug, include your Unity version and what you did just before it happened.</p>
 <div class="note">
 <strong>Email Contact (Preferred for all Support):</strong><br/>
-    For troubleshooting, bug reports, publisher licensing, and freelance inquiries, please use the <strong><a href="https://dptgames.github.io/#contact">Contact Form on the DPT Games Hub</a></strong>.
+    Send a message through the <strong><a href="https://dptgames.github.io/#contact">Contact Form on the DPT Games Hub</a></strong>.
 </div>
 <div class="note">
 <strong>DPT Community Discord:</strong><br/>
-    While the contact form is the best way to get direct help with issues, you are also welcome to join the <strong><a href="https://discord.gg/EkQykfzP5X" target="_blank">Discord Server</a></strong> to share feedback and connect with other users.
+    Join the <strong><a href="https://discord.gg/EkQykfzP5X" target="_blank">Discord Server</a></strong> to ask the community or share feedback.
 </div>
 </body>
 </html>

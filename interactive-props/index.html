@@ -74,7 +74,7 @@ h4{
     <a href="sound_on_collision.html" style="color: #f8fafc;">Sound On Collision</a>
 </nav>
     <h1>DPT Games Interactive Prop System</h1>
-    <p>A complete solution for destructible objects, openable containers, and dynamic loot drops. Plug-and-play for level designers with a full public API for programmers.</p>
+    <p>Use <code>DPT_InteractiveProp</code> for props that break, open or drop loot.</p>
 
     <h3>Features</h3>
     <ul>
@@ -134,7 +134,7 @@ h4{
     </table>
 
     <h3>Debris Physics Quality Settings</h3>
-    <p>The included prefabs are configured for maximum performance. You can adjust these settings on any debris Rigidbody depending on the visual quality you need.</p>
+    <p>The included prefabs have debris settings assigned. Adjust them on the debris Rigidbody if you need a different result.</p>
     <table>
         <thead>
             <tr><th style="width: 30%;">Setting</th><th>Maximum Performance</th><th>Smoother / Cinematic</th></tr>
@@ -158,7 +158,7 @@ h4{
     </div>
 
     <h2 id="inspector-reference">Inspector Reference</h2>
-    <p>The component is organised into logical groups in the Inspector. Each group is described below. The Inspector is fully dynamic—certain fields and entire sub-sections will only become visible once their parent feature is configured or enabled.</p>
+    <p>The component is organised into logical groups in the Inspector. Each group is described below. Some fields only appear when you enable the relevant option.</p>
 
     <h3>Core Object Setup</h3>
     <p>The foundational references that wire your GameObjects into the system. These must be assigned before any other settings become meaningful.</p>
@@ -172,7 +172,7 @@ h4{
             <tr><td><strong>Broken Parent</strong></td><td>The parent GameObject holding all fractured debris. Must be disabled in the hierarchy by default. Assigning this field unlocks the <em>Fracture & Explosion Physics</em> category.</td></tr>
             <tr><td><strong>Linked Props</strong></td><td>Other <code>DPT_InteractiveProp</code> objects that break automatically when this prop breaks. Useful for destruction chains - barricades, supports, grouped structures. Circular references are safe. All parent objects in the list must have the DPT_InteractiveProps component. You can drag objects into the field, or click Add Selected, or Add Children if all the objects are the child of 1 DPT_InteractiveProps object. Clear all empties the list.<div class="note">
         <strong>Performance & Bulk Assignment Note:</strong> Due to Unity Inspector serialization and layout limitations, dragging and dropping or using <strong>Add Selected</strong> is optimized for batches of up to ~60 objects at a time. For massive destruction chains exceeding this size, organize the target props under a single parent object and use <strong>Add Children</strong> to bypass this threshold efficiently.
-    </div class="note"></td></tr>
+    </div></td></tr>
         </tbody>
     </table>
 
@@ -595,18 +595,16 @@ objectPool.Return(prop.gameObject);
 <hr class="divider">
 <h2 id="support">Support, Contact & Custom Integration</h2>
 
-<p>For all technical assistance, bug reports, asset configuration help, and general support, please reach out via email using the Contact Form. This is the primary and most reliable way to get help with any problems you encounter with the packages.</p>
-
-<p>You can also use this form to inquire about custom freelance technical art services. If your project requires external 3D models to be integrated into the DPT ecosystem—including bespoke vertex-data packing, procedural wood grain mapping, GPU wind systems, or game-ready LOD budgeting—get in touch to discuss your specific needs and availability.</p>
+<p>Use the contact form for setup help, bug reports or custom technical art enquiries. For a bug, include your Unity version and what you did just before it happened.</p>
 
 <div class="note">
     <strong>Email Contact (Preferred for all Support):</strong><br>
-    For troubleshooting, bug reports, publisher licensing, and freelance inquiries, please use the <strong><a href="https://dptgames.github.io/#contact">Contact Form on the DPT Games Hub</a></strong>.
+    Send a message through the <strong><a href="https://dptgames.github.io/#contact">Contact Form on the DPT Games Hub</a></strong>.
 </div>
 
 <div class="note">
     <strong>DPT Community Discord:</strong><br>
-    While the contact form is the best way to get direct help with issues, you are also welcome to join the <strong><a href="https://discord.gg/EkQykfzP5X" target="_blank">Discord Server</a></strong> to share feedback and connect with other users.
+    Join the <strong><a href="https://discord.gg/EkQykfzP5X" target="_blank">Discord Server</a></strong> to ask the community or share feedback.
 </div>
 </body>
 </html>

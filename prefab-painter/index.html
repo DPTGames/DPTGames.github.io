@@ -182,7 +182,7 @@ html[lang="ja"] td, html[lang="ja"] th, html[lang="ko"] td, html[lang="ko"] th {
 <li>Compact, responsive UI that adapts to different editor window widths</li>
 <li>Integrated prefab palette with dynamic rotating hover preview cards and thumbnail grid</li>
 <li>Drag-and-drop prefab setup with marquee multi-selection and drop-to-remove zone</li>
-<li>Saveable palette presets — swap between biome or prop sets instantly</li>
+<li>Save a palette preset for each biome or group of props</li>
 <li>Hotkeyed item selection (<code>Shift + 1–0</code> / Numpad) and instant deselection (<code>Shift + D</code>) with dynamic number badges for on-the-fly prefab toggling</li>
 <li>Intelligent terrain texture (splatmap) filtering with real-time preview culling and per-group overrides</li>
 <li>Group overrides for fine-grained per-group layer, parent, and terrain splatmap control</li>
@@ -248,7 +248,7 @@ html[lang="ja"] td, html[lang="ja"] th, html[lang="ko"] td, html[lang="ko"] th {
 </tr>
 <tr>
 <td><strong>Spawn Weight</strong></td>
-<td>Select one or more prefabs in the palette to reveal the <strong>Selected Item Settings</strong> panel. Use the <strong>Spawn Weight</strong> slider or field to control how frequently that prefab appears relative to others during painting — a value of 2 makes it spawn twice as often as a prefab weighted at 1. A small <strong>w</strong> badge on the thumbnail indicates a non-default weight is active. Weights are saved with the palette file.</td>
+<td>Select one or more prefabs in the palette to reveal the <strong>Selected Item Settings</strong> panel. Use the <strong>Spawn Weight</strong> slider or field to control how frequently that prefab appears relative to others during painting. For example, a value of 2 makes it spawn twice as often as a prefab weighted at 1. A small <strong>w</strong> badge on the thumbnail indicates a non-default weight is active. Weights are saved with the palette file.</td>
 </tr>
 <tr>
 <td><strong>Groups &amp; Overrides</strong></td>
@@ -269,7 +269,7 @@ html[lang="ja"] td, html[lang="ja"] th, html[lang="ko"] td, html[lang="ko"] th {
 </tbody>
 </table>
 <h2 id="painting-controls">Painting Controls</h2>
-<p>Select between <strong>Paint</strong>, <strong>Erase</strong>, <strong>Recolor</strong>, and <strong>Measure</strong> tabs at the top of the panel. Pressing the hotkey for Erase, Recolor, or Measure while already in those modes will intelligently flip you back to Paint mode. Use the large green button to start painting and the red button to stop. <strong>Start Painting enables the tool; it does not remove the Ctrl requirement unless you uncheck Require Ctrl to Paint.</strong> When unchecked, left-click and drag paints directly. Alt navigation, Ctrl+Alt Line, Ctrl+Shift Grid and path editing retain their own controls.</p>
+<p>Select between <strong>Paint</strong>, <strong>Erase</strong>, <strong>Recolor</strong>, and <strong>Measure</strong> tabs at the top of the panel. Pressing the hotkey for Erase, Recolor, or Measure while already in those modes switches back to Paint mode. Use the large green button to start painting and the red button to stop. <strong>Start Painting enables the tool; it does not remove the Ctrl requirement unless you uncheck Require Ctrl to Paint.</strong> When unchecked, left-click and drag paints directly. Alt navigation, Ctrl+Alt Line, Ctrl+Shift Grid and path editing retain their own controls.</p>
 <h3>Placement Modes</h3>
 <table>
 <thead>
@@ -341,7 +341,7 @@ html[lang="ja"] td, html[lang="ja"] th, html[lang="ko"] td, html[lang="ko"] th {
 </tr>
 <tr>
 <td><strong>Min Spacing [M / Shift+M]</strong></td>
-<td>Sets the minimum distance between placed objects. Use <span class="shortcut-tag">M</span> to step the value up and <span class="shortcut-tag">Shift+M</span> to step it down. When Smart Clearance is on, object size is also factored in — see Transform &amp; Hierarchy.</td>
+<td>Sets the minimum distance between placed objects. Use <span class="shortcut-tag">M</span> to step the value up and <span class="shortcut-tag">Shift+M</span> to step it down. When Smart Clearance is on, object size is also factored in. See Transform &amp; Hierarchy.</td>
 </tr>
 <tr>
 <td><strong>Spawn Rate [X / Shift+X]</strong></td>
@@ -385,7 +385,7 @@ html[lang="ja"] td, html[lang="ja"] th, html[lang="ko"] td, html[lang="ko"] th {
 </tbody>
 </table>
 <div class="note">
-<strong>Shader Integration:</strong> DPT shaders read per-instance variation values from the GPU Renderer Shader User Value (RSUV) stream. This is fully compatible with Unity 6's GPU Resident Drawer — variation has zero impact on draw call counts. The Color Property Name field is only editable when a standard URP Lit fallback shader is detected. In that case, a Material Property Block is used.
+<strong>Shader Integration:</strong> DPT shaders read per-instance variation values from the GPU Renderer Shader User Value (RSUV) stream. DPT shaders can use this variation with Unity 6’s GPU Resident Drawer without making a separate material for each colour. The Color Property Name field is only editable when a standard URP Lit fallback shader is detected. In that case, a Material Property Block is used.
     </div>
 <h2 id="transform-placement">Transform &amp; Placement</h2>
 <p>Controls how placed prefabs are oriented, scaled, named, and organised in the scene hierarchy.</p>
@@ -415,7 +415,7 @@ html[lang="ja"] td, html[lang="ja"] th, html[lang="ko"] td, html[lang="ko"] th {
 </tr>
 <tr>
 <td><strong>Allow Stacking [K]</strong></td>
-<td>When enabled, prefabs can be placed on top of previously painted objects — useful for layering props, such as painting moss or debris on top of rocks. When disabled, the painter will not place objects on other painted children of the same parent.</td>
+<td>When enabled, prefabs can be placed on top of previously painted objects. For example, paint moss or debris on top of rocks. When disabled, the painter will not place objects on other painted children of the same parent.</td>
 </tr>
 <tr>
 <td><strong>Place By Collider [P]</strong></td>
@@ -455,7 +455,7 @@ html[lang="ja"] td, html[lang="ja"] th, html[lang="ko"] td, html[lang="ko"] th {
 </tr>
 <tr>
 <td><strong>Naming Convention</strong></td>
-<td>Sets the prefix or pattern used when naming each spawned object. Objects are numbered sequentially—for example <code>Rock_001</code>, <code>Rock_002</code>, and so on.</td>
+<td>Sets the prefix or pattern used when naming each spawned object. Objects are numbered sequentially: for example, <code>Rock_001</code>, <code>Rock_002</code>, and so on.</td>
 </tr>
 <tr>
 <td><strong>Override Tag &amp; Layer</strong></td>
@@ -466,9 +466,9 @@ html[lang="ja"] td, html[lang="ja"] th, html[lang="ko"] td, html[lang="ko"] th {
 <td>
                     Attach custom C# components automatically as prefabs are painted without creating prefab variants.
                     <ul>
-<li><strong>Root</strong> — Attaches the component to the instantiated root object.</li>
-<li><strong>Named Child</strong> — Attaches the component to a child object with a matching name (case-sensitive).</li>
-<li><strong>Skip If Already Exists</strong> — Prevents duplicate components from being added.</li>
+<li><strong>Root</strong>: Attaches the component to the instantiated root object.</li>
+<li><strong>Named Child</strong>: Attaches the component to a child object with a matching name (case-sensitive).</li>
+<li><strong>Skip If Already Exists</strong>: Prevents duplicate components from being added.</li>
 </ul>
 </td>
 </tr>
@@ -497,12 +497,12 @@ html[lang="ja"] td, html[lang="ja"] th, html[lang="ko"] td, html[lang="ko"] th {
 <h3>Required Unity Import Settings</h3>
 <p>Before packing, make sure all source textures have these settings in the Unity Inspector:</p>
 <ul>
-<li><strong>Read/Write: Enabled</strong> — required so the packer can read pixel data. Without this it will error.</li>
-<li><strong>sRGB (Color Texture): Disabled</strong> — these are data textures, not color images. Leaving sRGB on will corrupt your metallic, roughness, and AO values.</li>
-<li><strong>Alpha Is Transparency: Enabled</strong> — ensures the smoothness channel is read correctly across the 0–1 range.</li>
+<li><strong>Read/Write: Enabled</strong>: required for the packer to read the pixels.</li>
+<li><strong>sRGB (Color Texture): Disabled</strong>: these maps store data, so sRGB would change the values.</li>
+<li><strong>Alpha Is Transparency: Enabled</strong>: ensures the smoothness channel is read correctly across the 0–1 range.</li>
 </ul>
 <div class="note">
-<strong>Brightness Conversion:</strong> The <strong>Convert Brightness</strong> option handles the conversion from 24-bit RGB maps to usable scalar data natively in the editor — no external tools needed.
+<strong>Brightness Conversion:</strong> The <strong>Convert Brightness</strong> option converts 24-bit RGB maps into single-channel values in the Unity Editor.
     </div>
 <h2 id="shortcuts">Shortcuts Reference</h2>
 <p>All shortcuts are active while the painter is open and painting is enabled. They do not interfere with Unity's built-in editor shortcuts.</p>
@@ -532,11 +532,11 @@ html[lang="ja"] td, html[lang="ja"] th, html[lang="ko"] td, html[lang="ko"] th {
 </tr>
 <tr>
 <td><span class="shortcut-tag">Ctrl + Alt + Drag</span></td>
-<td>Line mode — paint along a straight line (retains boundary memory for continuous stitching)</td>
+<td>Line mode: paint along a straight line (retains boundary memory for continuous stitching)</td>
 </tr>
 <tr>
 <td><span class="shortcut-tag">Ctrl + Shift + Drag</span></td>
-<td>Grid mode — paint snapped to an independently scalable grid</td>
+<td>Grid mode: paint snapped to an independently scalable grid</td>
 </tr>
 <tr>
 <td><span class="shortcut-tag">G</span></td>
@@ -544,11 +544,11 @@ html[lang="ja"] td, html[lang="ja"] th, html[lang="ko"] td, html[lang="ko"] th {
 </tr>
 <tr>
 <td><span class="shortcut-tag">Q</span></td>
-<td>Enter Measurement Mode — Line measuring tool</td>
+<td>Enter Measurement Mode: Line measuring tool</td>
 </tr>
 <tr>
 <td><span class="shortcut-tag">Shift + Q</span></td>
-<td>Enter Measurement Mode — Grid measuring tool</td>
+<td>Enter Measurement Mode: Grid measuring tool</td>
 </tr>
 <tr>
 <td><span class="shortcut-tag">Enter</span></td>
@@ -646,32 +646,31 @@ html[lang="ja"] td, html[lang="ja"] th, html[lang="ko"] td, html[lang="ko"] th {
 </table>
 <h2 id="troubleshooting">Troubleshooting</h2>
 <div class="troubleshooting-q">Prefabs are not being placed when I paint</div>
-<div class="troubleshooting-a">The most common cause is a layer mismatch. The painter only places objects on surfaces assigned to the Paintable Layer. Check that your terrain or ground mesh uses the correct layer in its Inspector, and that the Paintable Layer setting in the painter matches. Also confirm painting is active — the button should be red and read <strong>Stop Painting</strong>.</div>
+<div class="troubleshooting-a">The most common cause is a layer mismatch. The painter only places objects on surfaces assigned to the Paintable Layer. Check that your terrain or ground mesh uses the correct layer in its Inspector, and that the Paintable Layer setting in the painter matches. Also confirm painting is active. The button should be red and read <strong>Stop Painting</strong>.</div>
 <div class="troubleshooting-q">Objects aren't spawning on my terrain when Use Terrain Splatmaps is checked</div>
 <div class="troubleshooting-a">Make sure the selected Terrain Layer matches the texture you want to paint on (e.g., Layer 0 for Grass) and that the surface at your brush location meets or exceeds the <strong>Min Weight</strong> threshold. If your terrain texture blend is very subtle or faded at the edges, try lowering the Min Weight slider (e.g., down to 0.2 or 0.3) to allow spawning on transitional blends.</div>
 <div class="troubleshooting-q">Objects are overlapping or clipping into each other</div>
-<div class="troubleshooting-a">Enable <strong>Smart Clearance [I]</strong> and ensure <strong>Check Clearance [D]</strong> is toggled on — this automatically uses each prefab's physical size to determine safe spacing. If you want extra gap between objects on top of that, increase <strong>Min Spacing</strong>. Note that spacing is only checked against other children of the same parent object; objects across different parent objects are not checked against each other.</div>
+<div class="troubleshooting-a">Enable <strong>Smart Clearance [I]</strong> and ensure <strong>Check Clearance [D]</strong> is toggled on. The tool then checks each prefab’s size when it places an object. If you want extra gap between objects on top of that, increase <strong>Min Spacing</strong>. Note that spacing is only checked against other children of the same parent object; objects across different parent objects are not checked against each other.</div>
 <div class="troubleshooting-q">Objects are stacking on top of each other in towers</div>
 <div class="troubleshooting-a">Check that <strong>Allow Stacking [K]</strong> is not enabled unless you specifically want objects to stack. When stacking is off, the painter will not place objects on top of previously painted children of the same parent.</div>
 <div class="troubleshooting-q">All objects look identical / color variation has no effect</div>
-<div class="troubleshooting-a">Make sure <strong>Randomize Brightness [B]</strong> or <strong>Apply Color Tint [V]</strong> is enabled. Also confirm your prefabs use a DPT shader — standard URP Lit shaders do not support per-instance RSUV variation.</div>
+<div class="troubleshooting-a">Make sure <strong>Randomize Brightness [B]</strong> or <strong>Apply Color Tint [V]</strong> is enabled. Also confirm your prefabs use a DPT shader. Standard URP Lit shaders do not read RSUV variation.</div>
 <div class="troubleshooting-q">I accidentally painted over an area, can I undo?</div>
 <div class="troubleshooting-a">Yes. Every paint, erase, line, grid, and path action is registered with Unity's undo system. Press <code>Ctrl + Z</code> to undo. You can also switch to Erase mode and use <code>Ctrl + Right Click</code> to remove objects individually.</div>
 <div class="troubleshooting-q">Physics Fall doesn't seem to do anything</div>
-<div class="troubleshooting-a">Make sure your prefabs have a collider, or enable <strong>Place By Collider [P]</strong> so the tool can interact with the physics system correctly. The simulation runs briefly in editor time — if objects appear to snap back, check that no scripts are overriding their transforms on start.</div>
+<div class="troubleshooting-a">Make sure your prefabs have a collider, or enable <strong>Place By Collider [P]</strong> so the tool can interact with the physics system correctly. The simulation runs briefly in editor time. If objects snap back, check for scripts that reset their transforms on start.</div>
 <div class="troubleshooting-q">Does randomizing scale and rotation break GPU batching?</div>
 <div class="troubleshooting-a">No. Unity 6's GPU Resident Drawer and SRP Batcher work with unique per-instance transform matrices. Randomizing scale, rotation, or position has no negative effect on draw call counts.</div>
 <hr class="divider"/>
 <h2 id="support">Support, Contact &amp; Custom Integration</h2>
-<p>For all technical assistance, bug reports, asset configuration help, and general support, please reach out via email using the Contact Form. This is the primary and most reliable way to get help with any problems you encounter with the packages.</p>
-<p>You can also use this form to inquire about custom freelance technical art services. If your project requires external 3D models to be integrated into the DPT ecosystem—including bespoke vertex-data packing, procedural wood grain mapping, GPU wind systems, or game-ready LOD budgeting—get in touch to discuss your specific needs and availability.</p>
+<p>Use the contact form for setup help, bug reports or custom technical art enquiries. For a bug, include your Unity version and what you did just before it happened.</p>
 <div class="note">
 <strong>Email Contact (Preferred for all Support):</strong><br/>
-    For troubleshooting, bug reports, publisher licensing, and freelance inquiries, please use the <strong><a href="https://dptgames.github.io/#contact">Contact Form on the DPT Games Hub</a></strong>.
+    Send a message through the <strong><a href="https://dptgames.github.io/#contact">Contact Form on the DPT Games Hub</a></strong>.
 </div>
 <div class="note">
 <strong>DPT Community Discord:</strong><br/>
-    While the contact form is the best way to get direct help with issues, you are also welcome to join the <strong><a href="https://discord.gg/EkQykfzP5X" target="_blank">Discord Server</a></strong> to share feedback and connect with other users.
+    Join the <strong><a href="https://discord.gg/EkQykfzP5X" target="_blank">Discord Server</a></strong> to ask the community or share feedback.
 </div>
 </body>
 </html>
