@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"/>
+<title>DPT Games 攻城武器：炮管热效应</title>
+<style>
+        *, *::before, *::after { box-sizing: border-box; }
+        @page { size: A4; margin: 15mm 15mm; background-color: #0f172a; }
+        body {
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            color: #f8fafc;
+            background-color: #0f172a;
+            margin: 0; padding: 40px;
+            font-size: 11pt; line-height: 1.5;
+        }
+        h1, h2, h3, h4 { color: #38bdf8; margin-bottom: 10px; }
+        h1 { font-size: 26pt; border-bottom: 2px solid #1e293b; padding-bottom: 10px; margin-top: 0; color: #bae6fd; }
+        h2 { font-size: 16pt; background-color: #1e293b; padding: 8px 12px; border-left: 5px solid #38bdf8; page-break-after: avoid; margin-top: 25px; }
+        h3 { font-size: 13pt; page-break-after: avoid; color: #7dd3fc; margin-top: 20px; }
+        p { margin: 0 0 12px 0; }
+        table { width: 100%; border-collapse: collapse; margin: 15px 0; page-break-inside: auto; }
+        tr { page-break-inside: avoid; }
+        th, td { border: 1px solid #334155; padding: 10px; text-align: left; vertical-align: top; }
+        th { background-color: #1e293b; color: #7dd3fc; font-weight: bold; font-size: 10.5pt; }
+        td { background-color: #0f172a; }
+        td strong { color: #bae6fd; }
+        td code { font-size: 9.5pt; }
+        ul, ol { margin: 10px 0 15px 0; padding-left: 25px; }
+        li { margin-bottom: 6px; }
+        .subtitle { font-size: 14pt; color: #94a3b8; margin-bottom: 25px; font-style: italic; }
+        .note { background-color: #1e293b; border-left: 4px solid #10b981; padding: 12px; margin: 15px 0; page-break-inside: avoid; }
+        .warning { background-color: #1e293b; border-left: 4px solid #ef4444; padding: 12px; margin: 15px 0; page-break-inside: avoid; }
+        .perf { background-color: #0c1f12; border-left: 4px solid #4ade80; padding: 12px; margin: 15px 0; page-break-inside: avoid; }
+        .tip { background-color: #1a1a2e; border-left: 4px solid #a78bfa; padding: 12px; margin: 15px 0; page-break-inside: avoid; }
+        code, pre { font-family: 'Consolas', 'Courier New', monospace; background-color: #020617; color: #a5f3fc; border-radius: 4px; font-size: 10pt; }
+        code { padding: 2px 5px; }
+        pre { padding: 12px; margin: 10px 0; overflow-x: auto; line-height: 1.6; }
+        .badge {
+            display: inline-block;
+            background-color: #166534;
+            color: #4ade80;
+            font-size: 8.5pt;
+            font-weight: bold;
+            padding: 2px 8px;
+            border-radius: 3px;
+            letter-spacing: 0.05em;
+            vertical-align: middle;
+            margin-left: 6px;
+        }
+        .badge-blue { background-color: #1e3a5f; color: #7dd3fc; }
+        .badge-orange { background-color: #431407; color: #fb923c; }
+        .badge-purple { background-color: #2e1065; color: #c4b5fd; }
+        .state-arrow { color: #38bdf8; font-weight: bold; margin: 0 4px; }
+        .state-label {
+            display: inline-block;
+            background-color: #1e293b;
+            border: 1px solid #334155;
+            color: #bae6fd;
+            font-family: 'Consolas', monospace;
+            font-size: 9.5pt;
+            padding: 2px 8px;
+            border-radius: 3px;
+        }
+        .divider { border: none; border-top: 1px solid #1e293b; margin: 30px 0; }
+        .troubleshooting-q { font-weight: bold; color: #bae6fd; margin-top: 15px; margin-bottom: 5px; page-break-after: avoid; }
+        .troubleshooting-a { margin-bottom: 15px; }
+ .note a {
+        color: #38bdf8;
+        text-decoration: none; 
+        transition: color 0.2s ease-in-out;
+    }
+
+    .note a:hover {
+        color: #7dd3fc;
+        text-decoration: underline; 
+    }
+        a:link, a:visited { color: #7dd3fc; }
+        a:hover, a:focus-visible { color: #e0f2fe; }
+        a:focus-visible { outline: 2px solid #7dd3fc; outline-offset: 3px; }
+    </style>
+</head>
+<body>
+<nav style="background: #1e293b; padding: 10px; border-bottom: 2px solid #38bdf8; margin-bottom: 20px;">
+<a href="https://dptgames.github.io/" style="color: #38bdf8; margin-right: 15px;">← DPT Games 首页</a>
+<span style="color: #64748b;">|</span>
+<a href="index.html" style="color: #f8fafc; margin-left: 15px; margin-right: 15px;">DPT Games 功能型攻城武器</a>
+<a href="breakable_props.html" style="color: #f8fafc; margin-right: 15px;">可破坏道具</a>
+<a href="projectiles.html" style="color: #f8fafc; margin-right: 15px;">投射物系统</a>
+<a href="projectile_surface_impact.html" style="color: #f8fafc; margin-right: 15px;">投射物表面撞击效果</a>
+<a href="procedural_mechanical_drive.html" style="color: #f8fafc; margin-right: 15px;">程序化机械驱动</a>
+<a href="rope_anchor.html" style="color: #f8fafc; margin-right: 15px;">绳索锚点</a>
+<a href="cannon_barrel_heat.html" style="color: #f8fafc;">炮管热效应</a>
+<div aria-label="语言" class="language-switcher" style="display:flex; flex-wrap:wrap; gap:1em; padding-top:.65em"><a href="../cannon_barrel_heat.html" hreflang="en" lang="en" style="color:#a5f3fc">English</a><a href="../ja/cannon_barrel_heat.html" hreflang="ja" lang="ja" style="color:#a5f3fc">日本語</a><a href="../ko/cannon_barrel_heat.html" hreflang="ko" lang="ko" style="color:#a5f3fc">한국어</a><a aria-current="page" href="../zh-cn/cannon_barrel_heat.html" hreflang="zh-CN" lang="zh-CN" style="color:#a5f3fc">简体中文</a></div></nav>
+<h1>DPT_CannonBarrelHeat</h1>
+<div class="subtitle"><code>DPT_CannonBarrelHeat</code> 根据事件让 Unity 模型的炮管发光，再逐渐降低亮度来表现冷却。发光衰减时间与 Animator 片段长度无关。</div>
+<div style="background-color: #1e293b; padding: 15px; border-radius: 6px; margin-bottom: 30px; border: 1px solid #334155; line-height: 1.8;"><strong style="color: #38bdf8; display: block; margin-bottom: 8px;">快速导航参考:</strong> <a href="#inspector-configuration" style="color: #a5f3fc; margin-right: 20px; text-decoration: none;">1、检视器配置</a> <a href="#technical-architecture" style="color: #a5f3fc; margin-right: 20px; text-decoration: none;">二、技术建筑</a> <a href="#troubleshooting" style="color: #a5f3fc; text-decoration: none;">3、麻烦解决笔记</a> <a href="#support" style="color: #a5f3fc; text-decoration: none;">4、支持</a></div>
+<h2 id="inspector-configuration">1. 检视器设置</h2>
+<h3>依赖组件与加热设置</h3>
+<p>设置基线排放强度和材料返回休息状态的速度。</p>
+<table>
+<thead>
+<tr>
+<th style="width: 30%;">属性</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Shader Variation</strong></td>
+<td>场景引用了管理桶的材料的<code>DPT_ShaderVariation</code>组件,脚本将计算的阿尔法值直接推向这个目标以控制排放强度。</td>
+</tr>
+<tr>
+<td><strong>Cooling Duration</strong></td>
+<td>需要时间(秒内)让桶从最大热量下冷,回到黑暗状态(零阿尔法)。</td>
+</tr>
+<tr>
+<td><strong>Max Heat Alpha</strong></td>
+<td>最高排放强度适用于材料的准确时刻,武器被射出。 值超过 1.0 将推向影子到 HDR 范围,以获得强烈的花效应。</td>
+</tr>
+</tbody>
+</table>
+<h2 id="technical-architecture">2. 工作原理</h2>
+<ul>
+<li><strong>动画分解:</strong> 因为武器射击动画往往非常短,直播直接到动画曲线的发射力使光线提前结束。 这部剧本接收了一个单一的启动器,并顺利处理数学崩溃,随时无缝地跨越偶像或重新加载状态。</li>
+<li><strong>事件驱动的拖拉机:</strong> 脚本坐着完全睡眠,零的<code>Update</code> 顶部直到公共<code>FireCannonHeat()</code>方法被召唤。 它是设计的通过一个<strong>Animation Event</strong>在正确的框架上发射的火箭离开桶,或直接通过你的C#武器射击逻辑。</li>
+<li><strong>跨国集会:</strong> 与 <code>DPT.Core</code> 组合相结合,通过修改变量脚本的 <code>InstanceColor.a</code> 属性,它将变量直接推向优化 GPU 示例流,而无需破碎或分配新材料示例。</li>
+</ul>
+<h2 id="troubleshooting">3. 故障排查</h2>
+<div class="troubleshooting-q">“火柴燃烧,事件发起,但桶不会闪烁”</div>
+<div class="troubleshooting-a">确保 <strong>Update Every Frame</strong> 拖拉机在目标 <code>DPT_ShaderVariation</code> 组件上进行检查,如果它被禁用,变量脚本将自定义为睡觉,并不会将更新的 Alpha 值转移到阴影器。</div>
+<hr class="divider"/>
+<h2 id="support">支持与联系</h2>
+<p>如需技术支持或报告问题，请使用 DPT Games 联系表单。</p>
+<p>需要定制技术美术服务时，也可以用同一表单说明需求。</p>
+<div class="note"><strong>电子邮件联系(优先支持):</strong> <br/> 要解决问题、错误报告、出版商许可和自由职业查询,请使用 <strong><a href="https://dptgames.github.io/#contact">Contact Form on the DPT Games Hub</a></strong>。</div>
+<div class="note"><strong>公联区分:</strong> <br/> 虽然联系表格是直接帮助问题的最佳方式,您也欢迎加入 <strong><a href="https://discord.gg/EkQykfzP5X" target="_blank">Discord Server</a></strong> 分享反馈并与其他用户联系。</div>
+<!-- Cloudflare Web Analytics --><script data-cf-beacon='{"token": "8e179a1cf8eb4d4abe8a988a18e4a97b"}' src="https://static.cloudflareinsights.com/beacon.min.js" type="module"></script><!-- End Cloudflare Web Analytics -->
+</body>
+</html>

@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+
+<html lang="ja">
+<head>
+<meta charset="utf-8"/>
+<title>DPT Games 攻城兵器：砲身の加熱表現</title>
+<style>
+        *, *::before, *::after { box-sizing: border-box; }
+        @page { size: A4; margin: 15mm 15mm; background-color: #0f172a; }
+        body {
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            color: #f8fafc;
+            background-color: #0f172a;
+            margin: 0; padding: 40px;
+            font-size: 11pt; line-height: 1.5;
+        }
+        h1, h2, h3, h4 { color: #38bdf8; margin-bottom: 10px; }
+        h1 { font-size: 26pt; border-bottom: 2px solid #1e293b; padding-bottom: 10px; margin-top: 0; color: #bae6fd; }
+        h2 { font-size: 16pt; background-color: #1e293b; padding: 8px 12px; border-left: 5px solid #38bdf8; page-break-after: avoid; margin-top: 25px; }
+        h3 { font-size: 13pt; page-break-after: avoid; color: #7dd3fc; margin-top: 20px; }
+        p { margin: 0 0 12px 0; }
+        table { width: 100%; border-collapse: collapse; margin: 15px 0; page-break-inside: auto; }
+        tr { page-break-inside: avoid; }
+        th, td { border: 1px solid #334155; padding: 10px; text-align: left; vertical-align: top; }
+        th { background-color: #1e293b; color: #7dd3fc; font-weight: bold; font-size: 10.5pt; }
+        td { background-color: #0f172a; }
+        td strong { color: #bae6fd; }
+        td code { font-size: 9.5pt; }
+        ul, ol { margin: 10px 0 15px 0; padding-left: 25px; }
+        li { margin-bottom: 6px; }
+        .subtitle { font-size: 14pt; color: #94a3b8; margin-bottom: 25px; font-style: italic; }
+        .note { background-color: #1e293b; border-left: 4px solid #10b981; padding: 12px; margin: 15px 0; page-break-inside: avoid; }
+        .warning { background-color: #1e293b; border-left: 4px solid #ef4444; padding: 12px; margin: 15px 0; page-break-inside: avoid; }
+        .perf { background-color: #0c1f12; border-left: 4px solid #4ade80; padding: 12px; margin: 15px 0; page-break-inside: avoid; }
+        .tip { background-color: #1a1a2e; border-left: 4px solid #a78bfa; padding: 12px; margin: 15px 0; page-break-inside: avoid; }
+        code, pre { font-family: 'Consolas', 'Courier New', monospace; background-color: #020617; color: #a5f3fc; border-radius: 4px; font-size: 10pt; }
+        code { padding: 2px 5px; }
+        pre { padding: 12px; margin: 10px 0; overflow-x: auto; line-height: 1.6; }
+        .badge {
+            display: inline-block;
+            background-color: #166534;
+            color: #4ade80;
+            font-size: 8.5pt;
+            font-weight: bold;
+            padding: 2px 8px;
+            border-radius: 3px;
+            letter-spacing: 0.05em;
+            vertical-align: middle;
+            margin-left: 6px;
+        }
+        .badge-blue { background-color: #1e3a5f; color: #7dd3fc; }
+        .badge-orange { background-color: #431407; color: #fb923c; }
+        .badge-purple { background-color: #2e1065; color: #c4b5fd; }
+        .state-arrow { color: #38bdf8; font-weight: bold; margin: 0 4px; }
+        .state-label {
+            display: inline-block;
+            background-color: #1e293b;
+            border: 1px solid #334155;
+            color: #bae6fd;
+            font-family: 'Consolas', monospace;
+            font-size: 9.5pt;
+            padding: 2px 8px;
+            border-radius: 3px;
+        }
+        .divider { border: none; border-top: 1px solid #1e293b; margin: 30px 0; }
+        .troubleshooting-q { font-weight: bold; color: #bae6fd; margin-top: 15px; margin-bottom: 5px; page-break-after: avoid; }
+        .troubleshooting-a { margin-bottom: 15px; }
+ .note a {
+        color: #38bdf8;
+        text-decoration: none; 
+        transition: color 0.2s ease-in-out;
+    }
+
+    .note a:hover {
+        color: #7dd3fc;
+        text-decoration: underline; 
+    }
+        a:link, a:visited { color: #7dd3fc; }
+        a:hover, a:focus-visible { color: #e0f2fe; }
+        a:focus-visible { outline: 2px solid #7dd3fc; outline-offset: 3px; }
+    </style>
+</head>
+<body>
+<nav style="background: #1e293b; padding: 10px; border-bottom: 2px solid #38bdf8; margin-bottom: 20px;">
+<a href="https://dptgames.github.io/" style="color: #38bdf8; margin-right: 15px;">← DPT Games ホームページ</a>
+<span style="color: #64748b;">|</span>
+<a href="index.html" style="color: #f8fafc; margin-left: 15px; margin-right: 15px;">DPT Games 機能付き攻城兵器</a>
+<a href="breakable_props.html" style="color: #f8fafc; margin-right: 15px;">破壊可能な小物</a>
+<a href="projectiles.html" style="color: #f8fafc; margin-right: 15px;">投射物システム</a>
+<a href="projectile_surface_impact.html" style="color: #f8fafc; margin-right: 15px;">投射物の着弾エフェクト</a>
+<a href="procedural_mechanical_drive.html" style="color: #f8fafc; margin-right: 15px;">プロシージャル機構ドライブ</a>
+<a href="rope_anchor.html" style="color: #f8fafc; margin-right: 15px;">ロープアンカー</a>
+<a href="cannon_barrel_heat.html" style="color: #f8fafc;">砲身の加熱表現</a>
+<div aria-label="言語" class="language-switcher" style="display:flex; flex-wrap:wrap; gap:1em; padding-top:.65em"><a href="../cannon_barrel_heat.html" hreflang="en" lang="en" style="color:#a5f3fc">English</a><a aria-current="page" href="../ja/cannon_barrel_heat.html" hreflang="ja" lang="ja" style="color:#a5f3fc">日本語</a><a href="../ko/cannon_barrel_heat.html" hreflang="ko" lang="ko" style="color:#a5f3fc">한국어</a><a href="../zh-cn/cannon_barrel_heat.html" hreflang="zh-CN" lang="zh-CN" style="color:#a5f3fc">简体中文</a></div></nav>
+<h1>DPT_CannonBarrelHeat</h1>
+<div class="subtitle"><code>DPT_CannonBarrelHeat</code> は、イベントに合わせて Unity モデルの砲身を発光させ、その後の冷却を表現します。発光が弱まる時間は Animator のクリップの長さとは別に設定できます。</div>
+<div style="background-color: #1e293b; padding: 15px; border-radius: 6px; margin-bottom: 30px; border: 1px solid #334155; line-height: 1.8;"><strong style="color: #38bdf8; display: block; margin-bottom: 8px;">スピードナビゲーション:</strong> <a href="#inspector-configuration" style="color: #a5f3fc; margin-right: 20px; text-decoration: none;">1.Inspector設定</a> <a href="#technical-architecture" style="color: #a5f3fc; margin-right: 20px; text-decoration: none;">2.テクニカルアーキテクチャ</a> <a href="#troubleshooting" style="color: #a5f3fc; text-decoration: none;">3 トラブル解決のノート</a> <a href="#support" style="color: #a5f3fc; text-decoration: none;">4.サポート</a></div>
+<h2 id="inspector-configuration">1. Inspector の設定</h2>
+<h3>依存コンポーネントと加熱設定</h3>
+<p>ベースライン排出強度と材料がリラックス状態に戻る速度を設定します。</p>
+<table>
+<thead>
+<tr>
+<th style="width: 30%;">項目</th>
+<th>説明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Shader Variation</strong></td>
+<td>スクリプトは、バレルの材料を管理する<code>DPT_ShaderVariation</code>コンポーネントを参照します. スクリプトは、排出強度を制御するために、計算されたアルファ値を直接このターゲットに押し付ける。</td>
+</tr>
+<tr>
+<td><strong>Cooling Duration</strong></td>
+<td>バレルが最大温度から暗い状態(ゼロアルファ)に戻るのにかかる時間(秒)です。</td>
+</tr>
+<tr>
+<td><strong>Max Heat Alpha</strong></td>
+<td>ピーク排出力は、武器が発射される正確な瞬間に材料に適用され、 1.0 以上の値は、強烈な花の効果のために HDR の範囲に影を押します。</td>
+</tr>
+</tbody>
+</table>
+<h2 id="technical-architecture">2. 動作の仕組み</h2>
+<ul>
+<li><strong>アニメーション デカップリング:</strong> 銃射撃アニメーションはしばしば非常に短いので、アニメーション曲線に直接放出を押すことで、光が早期に終わるよう強制されます。このスクリプトは単一の起動器を中止し、時間とともに数学的崩壊を順調に処理し、アイドルやリロードステータスを通して無限に広がります。</li>
+<li><strong>イベントドライブトリガー:</strong> スクリプトは、公衆の <code>FireCannonHeat()</code> 方法が呼ばれるまでゼロ <code>Update</code> の上部で完全に眠りにつく。これは、プロジェクトがバレルを離れた正確なフレーム上の <strong>Animation Event</strong> を通じて発射されるように設計され、または直接あなたの C# 銃の射撃論理を通じて。</li>
+<li><strong>交差集会統合:</strong>原住民と共に活動する<code>DPT.Core</code>編集:変更によって、<code>InstanceColor.a</code>変数スクリプトの特性、それは、バッチングを破ることなく、または新しい材料のインスタンスを割り当てることなく、最適化されたGPUのインスタンスストリームに変数を直接押します。</li>
+</ul>
+<h2 id="troubleshooting">3. トラブルシューティング</h2>
+<div class="troubleshooting-q">「カノンが燃え上がり、イベントが起動するが、バレルは輝かない」</div>
+<div class="troubleshooting-a"><strong>Update Every Frame</strong> がターゲット <code>DPT_ShaderVariation</code> コンポーネントにチェックされていることを確認します. 無効になった場合、変数スクリプトはスタート時に眠りにつくことができ、更新されたアルファ値をシェイダーに渡さないようにします。</div>
+<hr class="divider"/>
+<h2 id="support">サポートとお問い合わせ</h2>
+<p>技術的な質問や不具合の報告は、DPT Games のお問い合わせフォームからお送りください。</p>
+<p>カスタムのテクニカルアート制作についても、同じフォームからご相談いただけます。</p>
+<div class="note"><strong>メール連絡先(すべてのサポートを好む):</strong> <br/> トラブル解決、バグレポート、出版者ライセンスおよびフリーランスのリクエストについては、<strong><a href="https://dptgames.github.io/#contact">Contact Form on the DPT Games Hub</a></strong> を使用してください。</div>
+<div class="note"><strong>DPTコミュニティ・ディスコード:</strong> <br/> 連絡フォームは問題に関する直接の助けを得るための最善の方法ですが、他のユーザーとフィードバックを共有し、接続するために <strong><a href="https://discord.gg/EkQykfzP5X" target="_blank">Discord Server</a></strong> に加わることを歓迎します。</div>
+<!-- Cloudflare Web Analytics --><script data-cf-beacon='{"token": "8e179a1cf8eb4d4abe8a988a18e4a97b"}' src="https://static.cloudflareinsights.com/beacon.min.js" type="module"></script><!-- End Cloudflare Web Analytics -->
+</body>
+</html>

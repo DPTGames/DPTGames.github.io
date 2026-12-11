@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+
+<html lang="ja">
+<head>
+<meta charset="utf-8"/>
+<title>DPT Games 攻城兵器：投射物システム</title>
+<style>
+        *, *::before, *::after { box-sizing: border-box; }
+        @page { size: A4; margin: 15mm 15mm; background-color: #0f172a; }
+        body {
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            color: #f8fafc;
+            background-color: #0f172a;
+            margin: 0; padding: 40px;
+            font-size: 11pt; line-height: 1.5;
+        }
+        h1, h2, h3 { color: #38bdf8; margin-bottom: 10px; }
+        h1 { font-size: 26pt; border-bottom: 2px solid #1e293b; padding-bottom: 10px; margin-top: 0; color: #bae6fd; }
+        h2 { font-size: 16pt; background-color: #1e293b; padding: 8px 12px; border-left: 5px solid #38bdf8; page-break-after: avoid; margin-top: 25px; }
+        h3 { font-size: 13pt; page-break-after: avoid; color: #7dd3fc; margin-top: 20px; }
+        p { margin: 0 0 12px 0; }
+        hr { border: 0; border-top: 1px solid #1e293b; margin: 20px 0; }
+        table { width: 100%; border-collapse: collapse; margin: 15px 0; page-break-inside: auto; }
+        tr { page-break-inside: avoid; }
+        th, td { border: 1px solid #334155; padding: 10px; text-align: left; vertical-align: top; }
+        th { background-color: #1e293b; color: #7dd3fc; font-weight: bold; font-size: 10.5pt; }
+        td { background-color: #0f172a; }
+        td strong { color: #bae6fd; }
+        ul, ol { margin: 10px 0 15px 0; padding-left: 25px; }
+        li { margin-bottom: 6px; }
+        .subtitle { font-size: 14pt; color: #94a3b8; margin-bottom: 25px; font-style: italic; }
+        .subtitle-desc { font-size: 11pt; font-style: normal; display: block; margin-top: 5px; }
+        .top-nav {
+            background: #1e293b;
+            padding: 10px;
+            border-bottom: 2px solid #38bdf8;
+            margin-bottom: 20px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            align-items: center;
+        }
+        .top-nav a { color: #f8fafc; text-decoration: none; }
+        .top-nav a:hover { text-decoration: underline; }
+        .top-nav a.home-link { color: #38bdf8; }
+        .top-nav .divider { color: #64748b; }
+        .quick-nav {
+            background-color: #1e293b;
+            padding: 15px;
+            border-radius: 6px;
+            margin-bottom: 30px;
+            border: 1px solid #334155;
+            line-height: 1.8;
+        }
+        .quick-nav strong {
+            color: #38bdf8;
+            display: block;
+            margin-bottom: 8px;
+        }
+        .quick-nav-links {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            list-style: none;
+            margin: 0;
+            padding: 0;
+        }
+        .quick-nav-links a { color: #a5f3fc; text-decoration: none; }
+        .quick-nav-links a:hover { text-decoration: underline; }
+
+        .note { background-color: #1e293b; border-left: 4px solid #10b981; padding: 12px; margin: 15px 0; page-break-inside: avoid; }
+        .warning { background-color: #1e293b; border-left: 4px solid #ef4444; padding: 12px; margin: 15px 0; page-break-inside: avoid; }
+    
+        code, pre { font-family: 'Consolas', 'Courier New', monospace; background-color: #020617; color: #a5f3fc; border-radius: 4px; font-size: 10pt; }
+        code { padding: 2px 5px; }
+    
+        .troubleshooting-q { font-weight: bold; color: #bae6fd; margin-top: 15px; margin-bottom: 5px; page-break-after: avoid; }
+        .troubleshooting-a { margin-bottom: 15px; }
+        .divider { border: none; border-top: 1px solid #1e293b; margin: 30px 0; }
+     .note a {
+        color: #38bdf8;
+        text-decoration: none; 
+        transition: color 0.2s ease-in-out;
+    }
+
+    .note a:hover {
+        color: #7dd3fc;
+        text-decoration: underline; 
+    }
+        a:link, a:visited { color: #7dd3fc; }
+        a:hover, a:focus-visible { color: #e0f2fe; }
+        a:focus-visible { outline: 2px solid #7dd3fc; outline-offset: 3px; }
+    </style>
+</head>
+<body>
+<nav class="top-nav">
+<a class="home-link" href="https://dptgames.github.io/">← DPT Games ホームページ</a>
+<span class="divider">|</span>
+<a href="index.html">DPT Games 機能付き攻城兵器</a>
+<a href="breakable_props.html">破壊可能な小物</a>
+<a href="projectiles.html">投射物システム</a>
+<a href="projectile_surface_impact.html">投射物の着弾エフェクト</a>
+<a href="procedural_mechanical_drive.html">プロシージャル機構ドライブ</a>
+<a href="rope_anchor.html">ロープアンカー</a>
+<a href="cannon_barrel_heat.html">砲身の加熱表現</a>
+<div aria-label="言語" class="language-switcher" style="display:flex; flex-wrap:wrap; gap:1em; padding-top:.65em"><a href="../projectiles.html" hreflang="en" lang="en" style="color:#a5f3fc">English</a><a aria-current="page" href="../ja/projectiles.html" hreflang="ja" lang="ja" style="color:#a5f3fc">日本語</a><a href="../ko/projectiles.html" hreflang="ko" lang="ko" style="color:#a5f3fc">한국어</a><a href="../zh-cn/projectiles.html" hreflang="zh-CN" lang="zh-CN" style="color:#a5f3fc">简体中文</a></div></nav>
+<h1>DPT_Projectile フレームワーク</h1>
+<div class="subtitle">このガイドでは、付属の砲弾、岩、バリスタの矢の Unity プレハブで使う設定を説明します。共通の衝突処理を確認してから、各投射物の違いや、必要に応じて追加できる画面揺れコンポーネントを見てください。</div>
+<nav aria-label="急速ナビゲーション" class="quick-nav">
+<strong>Quick Navigation Reference:</strong>
+<ul class="quick-nav-links">
+<li><a href="#base-projectile">コアプロジェクト設定</a></li>
+<li><a href="#cannonball">キャノンボールスペック</a></li>
+<li><a href="#boulder">ボルダースペック</a></li>
+<li><a href="#ballista">ボルト・スペック</a></li>
+<li><a href="#modular-components">スクリーンショックモジュール</a></li>
+<li><a href="#troubleshooting">トラブル解決</a></li>
+<li><a href="#support">サポート</a></li>
+</ul>
+</nav>
+<h2 id="base-projectile">投射物の基底クラス（抽象クラス）</h2>
+<p><code>DPT_Projectile</code>アブストラクトである。<code>MonoBehaviour</code>それは衝突検出フィルタリング、ダイナミック損傷スケール、フレーム破壊の影響オーディオコピー、欠陥の分裂分離、および構造の清掃をカプセルします。<code>OnImpact()</code>ルーチンは、異なる行動を繰り返す。</p>
+<p>ベーススクリプトには<code>Rigidbody</code>と根のオブジェクト層に少なくとも2つの<code>AudioSource</code>コンポーネントが必要です。主なオーディオソースはフレームゲートの衝撃音を処理し、次元のオーディオソースはローピングエアロダイナミック特性(例えば、風転換ウォッチ)を実行します。</p>
+<div class="note">
+<strong>The Dual-Layer Audio Paradigm: Core Projectile Sounds vs. Surface Sweeteners</strong><br/><br/>
+        To preserve memory and streamline assembly configurations, impact audio is divided into two operational segments:
+        <ul>
+<li><strong>Projectile Audio Slot(ベースクラス)</strong> コア投射物プレハブ(Boulder、Cannonball、Ballista Bolt)に位置しています。このプールは<strong>宇宙のキネティックエネルギー、弾丸自体の質量と重さ</strong>を表しています(例えば、重いサブベースのトウドまたは金属転送クラック)。このプロフィールは、プロジェクトの質量が変わらないため、どのオブジェクトが打ち負かされるかに関係なく恒久的です。</li>
+<li><strong>Surface Impact Audio Slot(モジュール拡張コンポーネント)</strong> コンテキスト的に処理する <code>DPT_ProjectileSurfaceImpact</code> 同伴の構成要素. これは、特定のターゲット物理学層にのみマッピングされた高周波数廃棄物層または環境反応(例えば、スプリンティングの木繊維、分散の岩のシールド、または空白の汚れ爆発)を表しています。</li>
+</ul>
+</div>
+<div class="note"><strong>表面運転の行動は、</strong> <br/> <br/> ベース <code>DPT_Projectile</code> は、独自のベースライン侵入と分裂論理を処理する一方で、元々<strong>Behavior Overrides</strong> をサポートし、<code>DPT_ProjectileSurfaceImpact</code> 同伴コンポーネントによって引き起こされます。 表面スクリプトが特定の層を指示した場合、直ちに分裂または侵入パッチを通して強制されなければならないので、それはプロジェクトルの内部衝撃数値を超え、構造反応を強化します。</div>
+<h3>Inspector の項目</h3>
+<table>
+<thead>
+<tr>
+<th style="width: 28%;">項目</th>
+<th>説明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Impact Sounds</strong></td>
+<td>プール プール プール<code>AudioClip</code>資産を代表する<strong>ユニバーサル・プロジェクト音</strong>(コア・キネティック・メッシュ重量またはベースライン「チュード」) 1 は、有効な衝突の際に偶然に選択されます。<em>注:このレイヤーを空っぽにしておいて、同伴の表面スクリプトモジュールによって文脈的に処理される影響音声トラッキングの100%を好む場合。</em></td>
+</tr>
+<tr>
+<td><strong>Pitch Variance</strong></td>
+<td>衝突音を鳴らすとき、基準ピッチ 1.0 に加えるランダムな変化幅。既定値は ±0.15 です。</td>
+</tr>
+<tr>
+<td><strong>Velocity Threshold</strong></td>
+<td>衝突処理を開始する最低相対速度（m/s）。低速でかすっただけの場合や軽く転がった場合は無視します。既定値は 2 m/s です。</td>
+</tr>
+<tr>
+<td><strong>Scale Volume With Velocity</strong></td>
+<td>可能であれば、衝撃音の容量は衝撃速度に基づいてダイナミックにスケールされます。</td>
+</tr>
+<tr>
+<td><strong>Scale Pitch With Velocity</strong></td>
+<td>アクティブであれば、衝撃音のフィッチは、より弱い物理的な動力相互作用をシミュレートするために、より遅いスピードで少し低くなります。</td>
+</tr>
+<tr>
+<td><strong>Volume Scaling Reference Speed</strong></td>
+<td>サウンドが音量とピッチの上限（100%）に達する衝突速度（m/s）。それより遅い衝突では速度に応じて下がります。既定値は 15 m/s です。</td>
+</tr>
+<tr>
+<td><strong>Min Pitch Multiplier</strong></td>
+<td><strong>Scale Pitch With Velocity</strong> が有効である場合のみ使用されます. これは非常に低衝撃速度で適用される最小フィッチ複数器であり、参考速度では 1.0 まで順調にスケールします。 既定値は <code>0.8</code> です。</td>
+</tr>
+<tr>
+<td><strong>Min Damage</strong></td>
+<td>このプロジェクトの最小損傷は、衝突速度に関係なく、衝突路内で捕まった<code>DPT_SiegeWeapon</code>または<code>DPT_BreakableProp</code>に直接配達された有効な影響を常に処理します。</td>
+</tr>
+<tr>
+<td><strong>Scale Damage With Velocity</strong></td>
+<td><strong>Min Damage</strong>と<strong>Max Damage</strong>の間の損傷スケールは、<strong>Damage Scaling Reference Speed</strong>に比べて衝撃速度に基づいています。 参考速度の下または下の影響は常に正確に Min Damage を処理します。</td>
+</tr>
+<tr>
+<td><strong>Max Damage</strong></td>
+<td>このプロジェクトの最大損傷は、スピードでスケールするときに処理することができます. これは安全に上限をカバーするので、予期せぬ物理的なスライドや極端な衝突速度は、直ちにターゲット健康プールを超えない。</td>
+</tr>
+<tr>
+<td><strong>Damage Scaling Reference Speed</strong></td>
+<td>損害の速度(m/s)は正確に<strong>Min Damage</strong>に等しい。この速度の下で、損害は Min Damage に固定され、その上では、損害は Max Damage まで拡大します。 既定値は <code>20 m/s</code> です。</td>
+</tr>
+<tr>
+<td><strong>Break On Impact</strong></td>
+<td>アクティベートされた場合、直ちにプロジェクト構造を衝撃の際に差別分裂に切り落とします。</td>
+</tr>
+<tr>
+<td><strong>Impacts Before Break</strong></td>
+<td>有効な数は、次に分裂する前に、プロジェクトが生き残る(下のペネレーションを参照)に影響を与える。<code>0</code>最初の影響を打ち破る;価値の<code>1</code>1つは影響を生き延び、もう1つは破り、その他はそれに続く。<strong>Break On Impact</strong>許可されている。</td>
+</tr>
+<tr>
+<td><strong>Transfer Velocity To Debris</strong></td>
+<td>もし真実なら、分裂した廃棄物の一部は、分散衝動が処理される前に、母プロジェクトの線形速度マトリックスの50%を相続します。</td>
+</tr>
+<tr>
+<td><strong>Debris Scatter Force</strong></td>
+<td>外部爆発の衝動の大きさは、構造破裂に接触エピセンターの赤ちゃんの骨折固体に適用されました。</td>
+</tr>
+<tr>
+<td><strong>Projectile Shatter VFX</strong></td>
+<td>粒子VFXは、プロジェクト自体が(たとえば、石粉や氷のパウフ)を打ち切るときに溶け、破壊されていないメッシュから分散した廃棄物に移行する。</td>
+</tr>
+<tr>
+<td><strong>Enable Penetration</strong></td>
+<td>事実なら、プロジェクトは破壊しない衝撃の後に積極的にその動きを回復し、破壊可能な地質学を通じて物理的に打ち上げることができます。</td>
+</tr>
+<tr>
+<td><strong>Velocity Retention</strong></td>
+<td>ターゲットを通して成功した後、どれだけの動力速度が維持されているかを定義する割合増加器(0.0 から 1.0) 1 の値は、すべての構造抵抗を無視します。</td>
+</tr>
+<tr>
+<td><strong>Embed On Impact</strong></td>
+<td>もしそうなら、プロジェクトは攻撃対象に自分自身を埋め込んで物理学を凍結させます。それはマトリックスフリーのトラッキングを使用して目標を動かすために閉じ込められています(ローリングシェイジタワーのような) 階級の変化によって妨げられずに。</td>
+</tr>
+<tr>
+<td><strong>Embed Depth</strong></td>
+<td>どのくらい前進(メートル)で、プロジェクトは、衝撃の対象地理学に潜り込むべきであり、ピアスされた表面をシミュレーションする。</td>
+</tr>
+<tr>
+<td><strong>Min Embed Depth</strong></td>
+<td>ダイナミックに計算された深さがこの範囲の下に落ちる場合、プロジェクトは入力する代わりに爆発または崩壊します。</td>
+</tr>
+<tr>
+<td><strong>Scale Embed With Velocity</strong></td>
+<td>確かに、最終的な包装深さは、指標速度と比較してプロジェクトの衝撃速度に基づいてダイナミックにスケールされます。</td>
+</tr>
+<tr>
+<td><strong>Embed Scaling Reference Speed</strong></td>
+<td>衝撃速度(m/s)は、プロジェクトが完全で最大の<strong>Embed Depth</strong>に浸透する。</td>
+</tr>
+<tr>
+<td><strong>On Despawn Requested</strong></td>
+<td>外部オブジェクトプールのマネージャーは、このイベントにサインアップして、放出サイクルを中断し、エンジンによって破壊されることを防ぐことができます。</td>
+</tr>
+<tr>
+<td><strong>Should Despawn</strong></td>
+<td>可能であれば、ターミナルクリーニングサイクルを起動し、フライトまたは衝撃の順序が終了した後です。デフォルトでは、これは<code>Destroy()</code>を呼びますが、先進的な開発者はこの通話を中断し、代わりにカスタマイズされたオブジェクトプールにプロジェクトを返すために<code>Despawn()</code>方法を超えることができます。</td>
+</tr>
+<tr>
+<td><strong>Despawn Delay</strong></td>
+<td>トラッキングタイムフレームバッファー(秒で)は、オブジェクトツリーを記憶から完全に削除する前に衝撃の後に待つため、オーディオトレーリングまたはVFX粒子システムが本物的に完了することを可能にします。</td>
+</tr>
+<tr>
+<td><strong>Enable Inaccuracy</strong></td>
+<td>事実なら、ランダムな打ち上げ広範囲の角度変換とペルリン騒音ロープを使用して継続的なエアロダイナミックサイドドリフト物理学の更新を注射します。</td>
+</tr>
+<tr>
+<td><strong>Initial Spread Angle</strong></td>
+<td>最大角度偏差の窓は、初期化時点で構造回転/ヤウ回転の補償として適用された。</td>
+</tr>
+<tr>
+<td><strong>Continuous Drift Force</strong></td>
+<td>横向き加速力スケーラーは、プロジェクトの外走を押し付けるために継続的に適用され、マイクロ転換の交差波をシミュレートした。</td>
+</tr>
+<tr>
+<td><strong>Drift Fluctuation Speed</strong></td>
+<td>周波数増加器は、継続的なサイドドライブが3次元空間を介して指向ベクターをどのくらい速く変動するかを制御します。</td>
+</tr>
+<tr>
+<td><strong>Enable Aerodynamic Drag</strong></td>
+<td>この力は<code>ForceMode.Force</code>ではなく<code>ForceMode.Acceleration</code>を使用して適用されるので、それは自動的にプロジェクトのRigidbodyマスによって分割されます。</td>
+</tr>
+<tr>
+<td><strong>Aerodynamic Drag Coefficient</strong></td>
+<td>スピード・スクワートの単位に適用されたトラックパワースケーラー 高値は、特定のメッシュにより速くプロジェクトを遅らせる。 メッシュ要因が結果として発生したため、より軽い弾薬(アロウ、ジャベルン)は、同じコエフェシント値を使用してより重い弾薬(ボールダー)よりも速く出血します。</td>
+</tr>
+<tr>
+<td><strong>Enable Cinematic Hang-Time</strong></td>
+<td>真実なら、グローバル重力に対抗するための継続的な上昇力が適用され、エンジンのグローバル物理学のマトリックスを変更せずにまだ遠くに進むよりゆっくり、より映画的な打ち上げ速度が可能になります。</td>
+</tr>
+<tr>
+<td><strong>Upward Hang Time Force</strong></td>
+<td>ユニットのデフォルト重力は -9.81.これを4.9に設定すると、効果的にプロジェクトの重力を半分に減らし、大規模で浮動した弓を引き起こします。</td>
+</tr>
+<tr>
+<td><strong>Unbroken Ammo Object</strong></td>
+<td>GameObjectは、無形の飛ぶモデルコンテナとその主な物理的な衝突を含みます。</td>
+</tr>
+<tr>
+<td><strong>Embedded Debris Root</strong></td>
+<td>事前解体された子供コンテナの資産モデルは、個々の固体と組み合わせられています. アクティベートされ、不親切で、影響に根の世界スペースに投げ込まれます. デフォルトでプレハブで無効にする必要があります。</td>
+</tr>
+<tr>
+<td><strong>Randomize Initial Rotation</strong></td>
+<td>真実なら、スパウンの視覚メッシュにランダムな回転を適用するので、プロジェクトは毎回同じように見えない。これは単にプロジェクトをローカルに回転し、物理の衝突方向とプロジェクトの軌道を安定させます。</td>
+</tr>
+<tr>
+<td><strong>Enable Flight Spin</strong></td>
+<td>事実なら、空中を通過する間に指定された軸ベクトルに沿って継続的なトラッキング回転を強化します。</td>
+</tr>
+<tr>
+<td><strong>Local Spin Axis</strong></td>
+<td>連続回転に使うローカル軸を指定します。たとえばモデルの前方を軸とする場合は <code>0, 0, 1</code> です。</td>
+</tr>
+<tr>
+<td><strong>Randomize Spin Axis Signs</strong></td>
+<td>アクティブであれば、起動時に各軸構成要素のポジティブまたはネガティブな兆候が偶然に浮かび上がる(例えば、1.1の軸構成は有機的に -1.1-1に変換することができる)、回転方向の変数を導入します。</td>
+</tr>
+<tr>
+<td><strong>Spin Speed</strong></td>
+<td>継続的なトラッキング回転速度は、秒ごとにグレードで計算されます。</td>
+</tr>
+<tr>
+<td><strong>Spin Visuals Only</strong></td>
+<td>真実なら、視覚的な子どものメッシュコンテナ(Unbroken Ammo Object)のみが回転し、根の固体と主物理の衝突器が物理のタイクス中に完璧に安定していることを保証します。</td>
+</tr>
+<tr>
+<td><strong>Impact Audio Source</strong></td>
+<td>衝撃に設定された AudioSource を割り当てます. 空っぽで残した場合、自動的に作成されます。</td>
+</tr>
+<tr>
+<td><strong>Travel Audio Source</strong></td>
+<td>旅行のために設定されたオーディオソース(whistle/roll)を割り当てます。空きままにすると、自動的に作成されます。</td>
+</tr>
+<tr>
+<td><strong>Travel Audio Clip</strong></td>
+<td>プロジェクトが動いている間に演奏されたオーディオクリップ(例えば、飛ぶ風や地面の回転など)</td>
+</tr>
+<tr>
+<td><strong>Loop Travel Audio</strong></td>
+<td>もしそうなら、旅行オーディオは継続的に流れる。</td>
+</tr>
+<tr>
+<td><strong>Blend Loop Seam</strong></td>
+<td>真実とローピングが有効である場合、二次的なオーディオソースを使用してローピングシアムを横断し、音声クリックやポップを無線に防止します。</td>
+</tr>
+<tr>
+<td><strong>Loop Blend Duration</strong></td>
+<td>クロスフェッドミルクの長さは2秒で。</td>
+</tr>
+<tr>
+<td><strong>Min Audio Speed</strong></td>
+<td>旅行オーディオが聞こえるために必要な最小速度(m/s) 音声はこれより遅い場合、出る。</td>
+</tr>
+<tr>
+<td><strong>Travel Fade Speed</strong></td>
+<td>どのくらいの速さで、旅行オーディオは衝撃後、または休憩時にゼロボリュームに落ちるか。</td>
+</tr>
+<tr>
+<td><strong>Local Cooldown</strong></td>
+<td>プロジェクト性最低時間バッファー(秒)は、ダブル衝突の偽物事件から保護するために影響記録の間で強制されます。 既定値は <code>0.3s</code> です。</td>
+</tr>
+</tbody>
+</table>
+<h3>フレームワークの拡張</h3>
+<p>代替弾薬の種類を実施するには、<code>DPT_Projectile</code>から直接相続し、<code>OnImpact(Collision collision, float speed)</code>ルーチンを超える子供の脚本を書き、その基礎エンジンは自動的に構造損傷、フレームゲートの音声ミクサー、および破損が解体される前にあなたのカスタマイズされた超線論理を実行します。</p>
+<pre><code>using UnityEngine;
+using DPT.SiegeWeapons;
+
+public class MortarShellProjectile : DPT_Projectile
+{
+    protected override void OnImpact(Collision collision, float speed)
+    {
+        // Custom area-of-effect calculations, ground deformation, or unique damage interactions
+        // Core audio, structural damage, and debris logic are pre-processed by the base script
+    }
+}</code></pre>
+<div class="note"><strong>武器へのコミュニケーションのリンク:</strong><br/><br/>各プロジェクトは、公衆を通じてそれを開始した封鎖兵器集団に対する明確な参照を保有する。<code>Launcher</code>自動的にスパウンの上に設定された財産 あなたは呼び出すことができます<code>Launcher.ImpactEffect(contactPoint)</code>あなたのカスタマイズされたオーバーラインの内部では、ヒットコーディネートで母兵器の専門的な影響音声行動を起動します。</div>
+<div class="note"><strong>高度なアーキテクチャ:オブジェクトポリング互換性&amp;キャッシング</strong><br/><br/>大規模なスケールのシェイジと厳格なハードウェアパフォーマンス制限をサポートするために、<code>DPT_Projectile</code>枠組みは厳格<strong>Pool-Ready</strong>ゼロランキングタイムの割り当てを目的としています。<br/><br/>期間中<code>Awake()</code>プロジェクトは、すべての内部を永久にキャッシュします。<code>Rigidbody</code>そして、<code>Collider</code>プロジェクトが打ち上げるとき、それは安全にその廃棄物の固体を排除し、移動ターゲットの振動動動力を相続するのを防ぐ。<br/><br/>オブジェクトプールを実施するには、プールマネージャーをプロジェクトのプロジェクトにサブスクリプションしてください。<code>OnDespawnRequested</code>プロジェクトは、呼び出す代わりに、あなたの脚本に自分自身を譲渡します。<code>Destroy()</code>もう一度燃え尽くす準備ができると、電話をかける。<code>ResetForPooling()</code>すぐに壊れたゴミの部分を空白させ、物理学を凍結させ、根の衝突を再起動させ、弾薬を発射せず、ガルバージュ・コレクションのスパイクを引き起こす。</div>
+<hr/>
+<h2 id="cannonball">DPT_Cannonball：標準の砲弾</h2>
+<p><code>DPT_Cannonball</code>は、重い高速プロジェクト資産のために設計された専門的な拡張子です。 高速バリスティックパスを追跡し、その物理速度の大きさに比べてダイナミックにスケールする旅のベルトフィッチで、プレイヤーにその動力エネルギーの潜在意識の音響コイを提供します。 この回転風の光の量は、基盤の影響フレームに清潔に混ぜるために地質学を打つときに聞こえるゼロに向かって絶えず移動します。</p>
+<h3>Inspector の項目</h3>
+<table>
+<thead>
+<tr>
+<th style="width: 28%;">項目</th>
+<th>説明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Min Flight Whistle Pitch</strong></td>
+<td>ゼロまたは低速のスピードでウィストルロープフィッチ。 既定値は <code>0.8</code> です。</td>
+</tr>
+<tr>
+<td><strong>Max Flight Whistle Pitch</strong></td>
+<td>キャノンボールが参照速度に到達した後、ウィストルロップフィッチ。 既定値は <code>1.4</code> です。</td>
+</tr>
+<tr>
+<td><strong>Whistle Reference Speed</strong></td>
+<td>衝撃速度(m/s)は、スイッチがマックスフライトスイッチピッチに到達する。 既定値は <code>40 m/s</code> です。</td>
+</tr>
+</tbody>
+</table>
+<hr/>
+<h2 id="boulder">DPT_Boulder：転がる岩の投射物</h2>
+<p><code>DPT_Boulder</code>は、フリーフライトエアトラッキングオブジェクトから地上物理学の資産に無線に移行することによって、従来のプロジェクトライフサイクルメカニズムを変換します。重い<code>OnCollisionStay</code>ロップに依存する代わりに、それはその地上状態を追跡するために高性能の衝突接触コントロールを使用します。これはマイクロ起動オーディオアーティファクトを防止し、ダイナミックな音声優先順位を飛ぶ風吹きから重い地上の振動リムリングロップに変換します。</p>
+<h3>Inspector の項目</h3>
+<table>
+<thead>
+<tr>
+<th style="width: 28%;">項目</th>
+<th>説明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Roll Volume Smoothing</strong></td>
+<td>速度が急に変化したり段差を通過したりするとき、転がる音をなめらかに切り替える補間係数。既定値は 3 です。</td>
+</tr>
+<tr>
+<td><strong>Max Roll Speed</strong></td>
+<td>スピード範囲(m/s)は、地上回転オーディオループが最大のフィッチ変動とボリュームスケールの限界に達する。 既定値は <code>15 m/s</code> です。</td>
+</tr>
+<tr>
+<td><strong>Launch Angular Velocity</strong></td>
+<td>スパウンの上に本物の物理的なトークを適用するので、ボルダーはすでに回転している地面に衝突します。</td>
+</tr>
+<tr>
+<td><strong>Settled Threshold</strong></td>
+<td>ボルダーが完全に静立の後衝撃とみなされる物理スピードフロアの下で、その回転段階を終了します。 既定値は <code>0.2 m/s</code> です。</td>
+</tr>
+<tr>
+<td><strong>On Settled</strong></td>
+<td><code>UnityEvent</code>は、ローリングボールが定められた範囲の下に落ちる正確なフレームを引き出し、永久環境クラテルや移動ナビゲーションメッシュのスパウニングに最適です。</td>
+</tr>
+<tr>
+<td><strong>Rolling VFX Prefab</strong></td>
+<td>粉末粒子システムは、ボルダーが吹き飛ばすときに即時化することを好む。</td>
+</tr>
+<tr>
+<td><strong>Emission Rate Over Distance</strong></td>
+<td>移動距離単位に分泌する粒子の数 デフォルト: 5. 既定値は <code>5</code> です。</td>
+</tr>
+<tr>
+<td><strong>VFX Scale</strong></td>
+<td>ユニフォームスケール複数化器は、インスタントローリングVFXに適用されました。</td>
+</tr>
+</tbody>
+</table>
+<h3>動作の特徴</h3>
+<ul>
+<li><strong>生命周期延長:</strong>は、最初のベースクラスから完全に脱出し、<code>Awake()</code>内側の破壊チェーンを強制します。それは明確にその内部の<code>shouldDespawn</code>状態が初期化で偽造するように強制され、生存清掃コンターが岩が完全に回転段階を完了し、完全な停止に到達するまで処理を開始しないことを保証します。</li>
+<li><strong>ダイナミックピッチ計算:</strong>は、現在の動力速度トラッキングデータに基づいて、<code>0.8f</code>と<code>1.2f</code>の間で、ローリングループオーディオプレーヤーのフィッチ変換ベースラインを線形的にインターポレートします。</li>
+<li><strong>オーディオ・ビジュアル・スピードシンク:</strong> スクリプトは、Rigidbody の速度の大きさから引き出された単一計算複数器(0.0 から 1.0)を共有し、同時に曲がりの振動音声と粉末粒子排出率の両方を動かします。これは、視覚的な粉末が、重い曲がる音声が抜け出すように、正確にゼロからタッパーを流すことを保証し、ボルダーが完全に整理される前に突然の粒子切断を防ぐ。</li>
+</ul>
+<hr/>
+<h2 id="ballista">DPT_BallistaBolt：刺さるバリスタの矢</h2>
+<p><code>DPT_BallistaBolt</code>は、重いピアシング弾薬のための専門的な機能を提供します.それは継続的にその物理的固体の調和をスライドし、飛行中の速度ベクターに直接見るために、高度な多軸エアロダイナミック化粧品振動を処理し、侵入のペニング深さを操作し、構造的なスナップメカニックが含まれています。</p>
+<div class="note"><strong>インパクトに組み込まれ、インパクトに割り当てられたのは、前提の欠陥であり、固定されていない行動です。</strong><br/><br/>以前の内部構造とは異なり、<code>DPT_BallistaBolt</code>もはや相続人を強制しない。<strong>Embed On Impact</strong>そして、<strong>Break On Impact</strong>プレハブのInspectorに設定するものは何でも尊重されますので、同じスクリプトは非打撃弾薬(音のドルト、ブロントボルト、実践のラウンド)に再配置することができます。<strong>Embed On Impact</strong>コード変更は必要ありません。<br/><br/>標準ピアシングボールのための推奨工場の欠陥は、<strong>Embed On Impact = 真実</strong>そして、<strong>ブレイク・オン・インパクト = 偽物</strong>著作は、前編に直接書かれています。<br/><br/>メカニズム・メカニズム(<strong>Snap Trigger Collider</strong>,<strong>Snapped Visual</strong>)は、ボルトが実際に組み込まれた場合にのみ武装されます。<strong>Embed On Impact</strong>特定のプレハブで無効であるため、スナップシステムは、投げ間違いの代わりに自動的に眠りにつくので、無傷の弾薬のバージョンに取り除くことは安全です。</div>
+<h3>Inspector の項目</h3>
+<table>
+<thead>
+<tr>
+<th style="width: 28%;">項目</th>
+<th>説明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Alignment Speed</strong></td>
+<td>インターポレーション速度の増加器は、物理的固体が前向きの見た目のマトリックスをその方向性スピードパスと調和させる。</td>
+</tr>
+<tr>
+<td><strong>Enable Wobble</strong></td>
+<td>旅の間にボルトのペンデキュラル軸に複雑でダイナミックな振動多軸シェイクを積み重ねます。</td>
+</tr>
+<tr>
+<td><strong>Restrict Wobble To X Axis</strong></td>
+<td>真実なら、ウォーブルは複雑なマルチアックスフラッターの代わりにX軸(上/下フィッチ)にのみ制限されます。</td>
+</tr>
+<tr>
+<td><strong>Wobble Frequency</strong></td>
+<td>ボルトメッシュフレームが高度なウッブル処理の間にどのように振動するか。</td>
+</tr>
+<tr>
+<td><strong>Wobble Amplitude</strong></td>
+<td>振動ウィンドウの最大角度偏差度の程度。</td>
+</tr>
+<tr>
+<td><strong>Decay Wobble</strong></td>
+<td>動作すると、振動は自動的に安定し、飛行路線の期間にわたって柔らかく吹き出します。</td>
+</tr>
+<tr>
+<td><strong>Wobble Decay Speed</strong></td>
+<td>進歩したフライトウォブブルウィンドウが時間とともに減少する増加率。</td>
+</tr>
+<tr>
+<td><strong>Impact Force Multiplier</strong></td>
+<td>ボルトのメッシュとスピードマトリックスに対して適用されたスケーリング要因は、直動的な動力衝動力を提供して硬体を打つときに使用されました。</td>
+</tr>
+<tr>
+<td><strong>Broken Root</strong></td>
+<td>子供のGameObjectコンテナは、スナップが発生したときにターゲットに永久に詰め込まれているトップとフロントシャフトモデルの部品を表しています。</td>
+</tr>
+<tr>
+<td><strong>Snapped Visual</strong></td>
+<td>子供のGameObjectコンテナは、フラッチングと尾部セグメントを表し、スナップが起こるときに自由で世界空間に入り込む。</td>
+</tr>
+<tr>
+<td><strong>Snap Trigger Collider</strong></td>
+<td>特有の引き出し衝突器は、フラッチする資産の領域を追跡し、ポストインパクトを可能にし、動く俳優やクリーニング要素を検出し、背中を切り離すべきである。</td>
+</tr>
+<tr>
+<td><strong>Snap Break Force</strong></td>
+<td>外部物理学の衝動力は、その内蔵のピニングコーディネートから視覚的にスナップされた尻尾を追い出すために適用されました。</td>
+</tr>
+</tbody>
+</table>
+<h3>動作の特徴</h3>
+<ul>
+<li><strong>不正確な統合:</strong> は、ベースクラスのエアロダイナミックドライフメカニズムと先頭に統合されます. ペルリンの騒音加速力が固体側面を空気を通して押す場合、ボルトの視覚調和論理は自動的に視覚コンテナメッシュを曲げて、直ちに新しく変更された飛行ヘッドに指標します。</li>
+<li><strong>マトリックスフリーターゲットトラッキング:</strong> は、ベースクラスの先住民の組み合わせアーキテクチャを使用して、標準ユニット <code>transform.SetParent</code> の影響上の作業流を超える。その正確な相対位置と回転オフセットを逆変換マッピングで記録することで、それは完全にターゲット構造に存在する不均一なスケール、ストレッチ、またはスケーリングの歪みからボルトメッシュを免疫します。</li>
+<li><strong>デブリス フィールドバックの修正:</strong>はベースクラスの標準的な不正ルーチンを超え、ターゲットのオブジェクトがボルトに詰め込まれた場合、破裂または分裂する場合、ボルトは母兵器集団の<code>brokenParents</code>線を探し、最も近いアクティブな廃棄物を発見し、そのトラッキングアンカーを更新して、単に落下する代わりに現実的に折りたたみします。</li>
+</ul>
+<hr/>
+<h2 id="modular-components">投射物を拡張するコンポーネント</h2>
+<p>最大限のパフォーマンス最適化を維持し、スキャン可能な作業流を維持するために、環境ビジュアル調和やカメラショッキングなどのモジュール行動は独立した選択肢の衛星スクリプトに分けられています。これらの行動を実施するには、これらのコンポーネントをメインベースライン<code>DPT_Projectile</code>コンポーネントツリーの隣の投射物プレハブに投げ込んでください。</p>
+<div class="note"><strong>Surface Impact &amp; Cleanup Mapping</strong> <br/> <br/> コンテキスト層ベースの粒子効果、手順表面マーク(折りたたみ、折りたたみ)および自動足印メッシュクリーニングユーティリティの構成に関する詳細については、専用の<a href="projectile_surface_impact.html" style="color: #38bdf8;">プロジェクト表面影響ガイド</a>をご覧ください。</div>
+<h3 id="screenshake-setup">A. DPT_ProjectileScreenShake</h3>
+<p>カメラショックウォーブメトリックの分解されたシステム広範囲の放送を有効な弾薬の影響で引き起こします シーン物理学のマトリックスを高上流ロープパラメータまたは重い上流スペース配分チェックを使用してスキャンする代わりに、それは近代的で高性能の静的なC#イベント取引モデルを通じて登録を処理します。</p>
+<h4>コンポーネントのプロパティ</h4>
+<table>
+<thead>
+<tr>
+<th style="width: 28%;">項目</th>
+<th>説明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Shake Magnitude</strong></td>
+<td>ピーク強度とベースライン運動強度増加器は、衝撃の瞬間にカメラのリグを聴くために適用されました。</td>
+</tr>
+<tr>
+<td><strong>Shake Duration</strong></td>
+<td>全生存実行時間のウィンドウ(秒で)は、カメラが休憩する前に動作します。</td>
+</tr>
+<tr>
+<td><strong>Shake Radius</strong></td>
+<td>最大計算距離は、プレイヤーの視野ポートが位置する衝撃エピセンターから外に出て、物理的なリズム緩和を記録することができます。</td>
+</tr>
+</tbody>
+</table>
+<h4>セットアップと連携手順</h4>
+<ol>
+<li><strong>Prefab に加わる:</strong> は、投射物プレハブの根の GameObject に <code>DPT_ProjectileScreenShake</code> スクリプトを引き下げ、ダウンロードします. <code>[RequireComponent]</code> の属性により、それは安全に基盤プロジェクトの論理を確認または自動的に追加します。</li>
+<li><strong>メトリックの設定:</strong>基礎線のスペースパラメーターをInspectorフィールドに設定します. 例えば、重いカタパルトボールは、<code>1.2</code>ある期間は、<code>0.5s</code>そして、ラジオの<code>25m</code>軽いバリスタボールが落ちる場合<code>0.3</code>大きさと一<code>8m</code>ラジオ</li>
+<li><strong>あなたのカメラシステムにハッキングする:</strong> このモジュールはカメラを直接操作しません; 全世界の <code>OnProjectileImpactShake</code> 静的イベントにコラボレーションを放送して完全に分解されます. 手動スクリプトなしですぐにこのデータを聴くには、同伴の <code>DPT_CameraShakeReceiver</code> ユーティリティ コンポーネントをカメラの設定に直接投げ込んでください(下のセクションをご覧ください)。</li>
+</ol>
+<hr/>
+<h3 id="camerashakereceiver-setup">B. DPT_CameraShakeReceiver（補助コンポーネント）</h3>
+<p>ゼロ構成、生産準備のユーティリティスクリプトは、あなたのバリスティックスクリーンショッキングシステムの先住民受信者として機能するように設計され、それは自動的に影響放送チャネルを追跡し、迅速な近距離チェックを実行し、線形スペースダンピングを実施して、近くの範囲の影響が適切に破壊的な感覚を保証し、遠隔のルーブルは順調にゼロに落ちます。</p>
+<h4>コンポーネントのプロパティ</h4>
+<div class="note"><strong>非設定ワークフロー:</strong> このスクリプトには、暴露されていないシリアル化されたInspectorフィールドが含まれていません。それはカメラのベースライン変換状態に基づいてダイナミックにすべてのポジションオフセットを計算し、実際のダウンイン実装を可能にします。</div>
+<h4>セットアップと連携手順</h4>
+<ol>
+<li><strong>カメラに接続する:</strong> を引き出し、<code>DPT_CameraShakeReceiver</code> スクリプトを直接アクティブなユニット <code>Camera</code> GameObject にダウンロードします。</li>
+<li><strong>Cinematic Rigs &amp; Nested コンパティビリティ:</strong> このコンポーネントは、世界の宇宙コードの代わりに<code>transform.localPosition</code>を操作します. これは、複雑なプレイヤーのトラッキングセット、第三者の春の腕、または構造的なパッチを破ることなくカットシーンリグに安全に適用することができることを保証します。</li>
+</ol>
+<hr class="divider"/>
+<h2 id="troubleshooting">トラブルシューティング</h2>
+<div class="troubleshooting-q">「プロジェクトと壊れた環境ブロックは、影響にあまりにも遠く離れて飛んでいる」</div>
+<div class="troubleshooting-a">これはマスバランスの問題です. デフォルトで、Unityは1(1kg)の質量を持つ新しい固体を開始します. 破壊可能なブロックやブリック資産が現実的な質量を構成していることを確認してください(例えば、25〜75)、そしてそれらの<strong>Linear Drag</strong>特性を<code>0.5</code>または<code>1.0</code>に増加させ、現実的な振動と空気抵抗を導入します。</div>
+<div class="troubleshooting-q">「バルストは、壁にぶつかるときに異常な比率で伸びたり、滑ったりする」</div>
+<div class="troubleshooting-a">これは、あなたのシーンにあるオブジェクトが不均一なスケール値(例:<code>Scale X: 3, Y: 0.5, Z: 1</code>)を使用している場合に発生します。 ボルトプレハブはマトリックスフリーのトラッキング(<code>InverseTransformPoint</code>および<code>InverseTransformDirection</code>パラメーターを使用して)を使用して、エンジンの階層を介して物理的に親しむ代わりにコントロールオフセットを手動で計算することを確認してください。</div>
+<hr class="divider"/>
+<h2 id="support">サポートとお問い合わせ</h2>
+<p>技術的な質問や不具合の報告は、DPT Games のお問い合わせフォームからお送りください。</p>
+<p>カスタムのテクニカルアート制作についても、同じフォームからご相談いただけます。</p>
+<div class="note"><strong>メール連絡先(すべてのサポートを好む):</strong> <br/> トラブル解決、バグレポート、出版者ライセンスおよびフリーランスのリクエストについては、<strong><a href="https://dptgames.github.io/#contact">Contact Form on the DPT Games Hub</a></strong> を使用してください。</div>
+<div class="note"><strong>DPTコミュニティ・ディスコード:</strong> <br/> 連絡フォームは問題に関する直接の助けを得るための最善の方法ですが、他のユーザーとフィードバックを共有し、接続するために <strong><a href="https://discord.gg/EkQykfzP5X" target="_blank">Discord Server</a></strong> に加わることを歓迎します。</div>
+</body>
+</html>

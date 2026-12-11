@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+
+<html lang="ja">
+<head>
+<meta charset="utf-8"/>
+<title>DPT Games 機能付き攻城兵器：破壊可能な小物</title>
+<style>
+        *, *::before, *::after { box-sizing: border-box; }
+        @page { size: A4; margin: 15mm 15mm; background-color: #0f172a; }
+        body {
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            color: #f8fafc;
+            background-color: #0f172a;
+            margin: 0; padding: 40px;
+            font-size: 11pt; line-height: 1.5;
+        }
+        h1, h2, h3, h4 { color: #38bdf8; margin-bottom: 10px; }
+        h1 { font-size: 26pt; border-bottom: 2px solid #1e293b; padding-bottom: 10px; margin-top: 0; color: #bae6fd; }
+        h2 { font-size: 16pt; background-color: #1e293b; padding: 8px 12px; border-left: 5px solid #38bdf8; page-break-after: avoid; margin-top: 25px; }
+        h3 { font-size: 13pt; page-break-after: avoid; color: #7dd3fc; margin-top: 20px; }
+        p { margin: 0 0 12px 0; }
+        table { width: 100%; border-collapse: collapse; margin: 15px 0; page-break-inside: auto; }
+        tr { page-break-inside: avoid; }
+        th, td { border: 1px solid #334155; padding: 10px; text-align: left; vertical-align: top; }
+        th { background-color: #1e293b; color: #7dd3fc; font-weight: bold; font-size: 10.5pt; }
+        td { background-color: #0f172a; }
+        td strong { color: #bae6fd; }
+        td code { font-size: 9.5pt; }
+        ul, ol { margin: 10px 0 15px 0; padding-left: 25px; }
+        li { margin-bottom: 6px; }
+        .subtitle { font-size: 14pt; color: #94a3b8; margin-bottom: 25px; font-style: italic; }
+        .note { background-color: #1e293b; border-left: 4px solid #10b981; padding: 12px; margin: 15px 0; page-break-inside: avoid; }
+        code, pre { font-family: 'Consolas', 'Courier New', monospace; background-color: #020617; color: #a5f3fc; border-radius: 4px; font-size: 10pt; }
+        code { padding: 2px 5px; }
+        .divider {
+            border: 0;
+            height: 1px;
+            background: #1e293b;
+            margin: 30px 0;
+        }
+        .note a {
+            color: #38bdf8;
+            text-decoration: none; 
+            transition: color 0.2s ease-in-out;
+        }
+        .note a:hover {
+            color: #7dd3fc;
+            text-decoration: underline; 
+        }
+        a:link, a:visited { color: #7dd3fc; }
+        a:hover, a:focus-visible { color: #e0f2fe; }
+        a:focus-visible { outline: 2px solid #7dd3fc; outline-offset: 3px; }
+    </style>
+</head>
+<body>
+<nav style="background: #1e293b; padding: 10px; border-bottom: 2px solid #38bdf8; margin-bottom: 20px;">
+<a href="https://dptgames.github.io/" style="color: #38bdf8; margin-right: 15px;">← DPT Games ホームページ</a>
+<span style="color: #64748b;">|</span>
+<a href="index.html" style="color: #f8fafc; margin-left: 15px; margin-right: 15px;">DPT Games 機能付き攻城兵器</a>
+<a href="breakable_props.html" style="color: #f8fafc; margin-left: 15px; margin-right: 15px;">破壊可能な小物</a>
+<a href="projectiles.html" style="color: #f8fafc; margin-right: 15px;">投射物システム</a>
+<a href="projectile_surface_impact.html" style="color: #f8fafc; margin-right: 15px;">投射物の着弾エフェクト</a>
+<a href="procedural_mechanical_drive.html" style="color: #f8fafc; margin-right: 15px;">プロシージャル機構ドライブ</a>
+<a href="rope_anchor.html" style="color: #f8fafc; margin-right: 15px;">ロープアンカー</a>
+<a href="cannon_barrel_heat.html" style="color: #f8fafc;">砲身の加熱表現</a>
+<div aria-label="言語" class="language-switcher" style="display:flex; flex-wrap:wrap; gap:1em; padding-top:.65em"><a href="../breakable_props.html" hreflang="en" lang="en" style="color:#a5f3fc">English</a><a aria-current="page" href="../ja/breakable_props.html" hreflang="ja" lang="ja" style="color:#a5f3fc">日本語</a><a href="../ko/breakable_props.html" hreflang="ko" lang="ko" style="color:#a5f3fc">한국어</a><a href="../zh-cn/breakable_props.html" hreflang="zh-CN" lang="zh-CN" style="color:#a5f3fc">简体中文</a></div></nav>
+<div style="background-color: #1e293b; padding: 15px; border-radius: 6px; margin-bottom: 30px; border: 1px solid #334155; line-height: 1.8;"><strong style="color: #38bdf8; display: block; margin-bottom: 8px;">スピードナビゲーション:</strong> <a href="#setup-checklist" style="color: #a5f3fc; margin-right: 20px; text-decoration: none;">スピードセットアップチェックリスト</a> <a href="#inspector-reference" style="color: #a5f3fc; margin-right: 20px; text-decoration: none;">Inspector リファレンス</a> <a href="#scripting-api" style="color: #a5f3fc; margin-right: 20px; text-decoration: none;">スクリプト API</a> <a href="#support" style="color: #a5f3fc; margin-right: 20px; text-decoration: none;">サポート</a></div>
+<h1>破壊可能な小物（DPT_BreakableProp）</h1>
+<div class="subtitle"><code>DPT_BreakableProp</code> は、盾板、バリケード、弾薬箱などの、移動しない破壊可能な小物に使います。破片の物理、手動のオーディオ設定、破壊後の片付けは攻城兵器と同じです。照準や発射の機能は含みません。</div>
+<h2 id="setup-checklist">クイックセットアップ</h2>
+<ol>
+<li>まず、プレハブのルートに <code>DPT_BreakableProp</code> と Collider を追加します。</li>
+<li>壊れていないメッシュを <strong>Pristine Meshes</strong> に、破片をまとめたルートを <strong>Broken Parents</strong> に割り当てます。</li>
+<li><strong>Audio &amp; VFX</strong> で 3D 用に設定した AudioSource を指定し、<strong>Break Sounds</strong> に音を追加します。</li>
+<li><strong>Max Health</strong>、<strong>Explosion Force</strong>、<strong>Time Before Cleanup</strong> を小物の素材や見せ方に合わせて調整します。</li>
+</ol>
+<h2 id="inspector-reference">Inspector リファレンス</h2>
+<h4>外観・耐久値・ダメージ</h4>
+<table>
+<thead><tr><th style="width:26%;">項目</th><th>説明</th></tr></thead>
+<tbody>
+<tr><td><strong>Pristine Meshes / Broken Parents</strong></td><td>プリスティン・メッシュは断裂時に隠され、分裂した両親がシミュレーションに活性化されます。</td></tr>
+<tr><td><strong>Freeze Constraints On Start</strong></td><td>確かに、すべての Rigidbody の位置と回転制限をスタート時に凍結します。</td></tr>
+<tr><td><strong>Max Health</strong></td><td>プロフェッショナルの構造的健康に到達する0は、破壊の順序を引き起こす。</td></tr>
+<tr><td><strong>Break On Impact</strong></td><td><strong>Impact Velocity Threshold</strong>を超える物理的な衝突が可能な場合、相対速度に基づいて自動的に損害が発生します。</td></tr>
+<tr><td><strong>Simulated Ramming Speed</strong></td><td>シミュレートスピード(m/s)は、このプロップを動かす映画車両(バリスタのような)が使用したときに適用されました。</td></tr>
+<tr><td><strong>Push Non Prop Objects</strong></td><td>もしそうなら、すべての近くの固体に爆発力が適用され、単なるシェイジ・プロップではない。</td></tr>
+</tbody>
+</table>
+<h4>攻撃時の動作</h4>
+<table>
+<thead><tr><th style="width:26%;">項目</th><th>説明</th></tr></thead>
+<tbody>
+<tr><td><strong>Apply Damage On Contact</strong></td><td>もしそうなら、このプロップは他の破壊可能な物体や攻撃する封鎖兵器に損害を与える。</td></tr>
+<tr><td><strong>Require Velocity For Contact Damage</strong></td><td>事実なら、接触損傷は衝突の相対速度が十分に高い場合にのみ適用されます。</td></tr>
+<tr><td><strong>Min Velocity For Contact Damage</strong></td><td>接触損傷に対処するために必要な最小相対速度。</td></tr>
+<tr><td><strong>Contact Damage</strong></td><td>被害は他の物体に影響を及ぼす。</td></tr>
+</tbody>
+</table>
+<h4>破壊時の物理と土台</h4>
+<table>
+<thead><tr><th style="width:26%;">項目</th><th>説明</th></tr></thead>
+<tbody>
+<tr><td><strong>Explosion Force / Radius</strong></td><td>放射能の衝動は、破壊時にすべての廃棄物に適用されました。</td></tr>
+<tr><td><strong>Explosion Y Offset</strong></td><td>内部爆発の起源を垂直に補償する。</td></tr>
+<tr><td><strong>Momentum Transfer</strong></td><td>入る物体のスピードが飛ぶゴミにどれだけ転送されるか。</td></tr>
+<tr><td><strong>Broken Base Pieces</strong></td><td>デブリスの硬体は構造的な「ベース」の部品として扱われ、爆発力が減少し、プロップが壊れたときにその場所に留まります。</td></tr>
+<tr><td><strong>Base Force Multiplier</strong></td><td>強度増加器は、基礎/構造部品にのみ適用されます。</td></tr>
+<tr><td><strong>Time Before Cleanup / Sink Speed</strong></td><td>残骸が物理を凍結し、地面に清潔に浸かる前にどのくらいの時間が残っているのか。</td></tr>
+<tr><td><strong>Destroy On Cleanup</strong></td><td>GameObjectが完全に破壊され、偽物があれば無効になります。</td></tr>
+</tbody>
+</table>
+<h4>サウンド・VFX・イベント</h4>
+<table>
+<thead><tr><th style="width:26%;">項目</th><th>説明</th></tr></thead>
+<tbody>
+<tr><td><strong>Audio Source</strong></td><td>AudioSource コンポーネントは、ブレイクとコンタクトの音を再生するために使用されました。</td></tr>
+<tr><td><strong>Particle Destroy VFX</strong></td><td>粒子VFXは、破壊のプロポジションにインスタント。</td></tr>
+<tr><td><strong>Break Sounds</strong></td><td>プロップが破壊されたときに演奏する音。</td></tr>
+<tr><td><strong>Contact Sounds</strong></td><td>このプロップが他のオブジェクトへの接触損傷を処理するときに演奏される音。</td></tr>
+<tr><td><strong>Always Play Contact Sound</strong></td><td>もし真実なら、接触音はあらゆる衝突で演奏され、もし偽物なら、損害が有効なターゲットに取り組むときにのみ演奏されます。</td></tr>
+<tr><td><strong>Pitch Variance</strong></td><td>ランダムフィッチ変動は、オーディオプレイバック(0〜0.5)に適用されました。</td></tr>
+<tr><td><strong>onDamagedEvent</strong></td><td>プロップが損傷するたびに解放される。</td></tr>
+<tr><td><strong>onDestroyedEvent</strong></td><td>プロップが0の健康に到達したときに解放され、断裂します。</td></tr>
+</tbody>
+</table>
+<h2 id="scripting-api">スクリプト API</h2>
+<p>あなたのカスタマイズされたプロジェクトまたはプレイヤーのスクリプトから Breakable Prop とインターフェイスすることは、簡単です:</p>
+<table>
+<thead><tr><th style="width:40%;">メソッド</th><th>説明</th></tr></thead>
+<tbody>
+<tr><td><code>TakeDamage(float amount, Vector3 hitPoint, Vector3 hitDirection = default)</code></td><td>健康が0に達した場合、プロフは、爆発が中心に近いプロフを打ち切る。<code>hitPoint</code>.<code>hitDirection</code>動きを破壊に転送する。</td></tr>
+<tr><td><code>DestroyProp()</code></td><td>健康を乗り越え、その中心から直ちにプロップを取り除き、<code>explosionYOffset</code>を計算します。</td></tr>
+</tbody>
+</table>
+<hr class="divider"/>
+<h2 id="support">サポートとお問い合わせ</h2>
+<p>技術的な質問や不具合の報告は、DPT Games のお問い合わせフォームからお送りください。</p>
+<p>カスタムのテクニカルアート制作についても、同じフォームからご相談いただけます。</p>
+<div class="note"><strong>メール連絡先(すべてのサポートを好む):</strong> <br/> トラブル解決、バグレポート、出版者ライセンスおよびフリーランスのリクエストについては、<strong><a href="https://dptgames.github.io/#contact">Contact Form on the DPT Games Hub</a></strong> を使用してください。</div>
+<div class="note"><strong>DPTコミュニティ・ディスコード:</strong> <br/> 連絡フォームは問題に関する直接の助けを得るための最善の方法ですが、他のユーザーとフィードバックを共有し、接続するために <strong><a href="https://discord.gg/EkQykfzP5X" target="_blank">Discord Server</a></strong> に加わることを歓迎します。</div>
+<!-- Cloudflare Web Analytics --><script data-cf-beacon='{"token": "8e179a1cf8eb4d4abe8a988a18e4a97b"}' src="https://static.cloudflareinsights.com/beacon.min.js" type="module"></script><!-- End Cloudflare Web Analytics -->
+</body>
+</html>

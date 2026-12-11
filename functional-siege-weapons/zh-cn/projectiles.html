@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"/>
+<title>DPT Games 攻城武器：投射物系统</title>
+<style>
+        *, *::before, *::after { box-sizing: border-box; }
+        @page { size: A4; margin: 15mm 15mm; background-color: #0f172a; }
+        body {
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            color: #f8fafc;
+            background-color: #0f172a;
+            margin: 0; padding: 40px;
+            font-size: 11pt; line-height: 1.5;
+        }
+        h1, h2, h3 { color: #38bdf8; margin-bottom: 10px; }
+        h1 { font-size: 26pt; border-bottom: 2px solid #1e293b; padding-bottom: 10px; margin-top: 0; color: #bae6fd; }
+        h2 { font-size: 16pt; background-color: #1e293b; padding: 8px 12px; border-left: 5px solid #38bdf8; page-break-after: avoid; margin-top: 25px; }
+        h3 { font-size: 13pt; page-break-after: avoid; color: #7dd3fc; margin-top: 20px; }
+        p { margin: 0 0 12px 0; }
+        hr { border: 0; border-top: 1px solid #1e293b; margin: 20px 0; }
+        table { width: 100%; border-collapse: collapse; margin: 15px 0; page-break-inside: auto; }
+        tr { page-break-inside: avoid; }
+        th, td { border: 1px solid #334155; padding: 10px; text-align: left; vertical-align: top; }
+        th { background-color: #1e293b; color: #7dd3fc; font-weight: bold; font-size: 10.5pt; }
+        td { background-color: #0f172a; }
+        td strong { color: #bae6fd; }
+        ul, ol { margin: 10px 0 15px 0; padding-left: 25px; }
+        li { margin-bottom: 6px; }
+        .subtitle { font-size: 14pt; color: #94a3b8; margin-bottom: 25px; font-style: italic; }
+        .subtitle-desc { font-size: 11pt; font-style: normal; display: block; margin-top: 5px; }
+        .top-nav {
+            background: #1e293b;
+            padding: 10px;
+            border-bottom: 2px solid #38bdf8;
+            margin-bottom: 20px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            align-items: center;
+        }
+        .top-nav a { color: #f8fafc; text-decoration: none; }
+        .top-nav a:hover { text-decoration: underline; }
+        .top-nav a.home-link { color: #38bdf8; }
+        .top-nav .divider { color: #64748b; }
+        .quick-nav {
+            background-color: #1e293b;
+            padding: 15px;
+            border-radius: 6px;
+            margin-bottom: 30px;
+            border: 1px solid #334155;
+            line-height: 1.8;
+        }
+        .quick-nav strong {
+            color: #38bdf8;
+            display: block;
+            margin-bottom: 8px;
+        }
+        .quick-nav-links {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            list-style: none;
+            margin: 0;
+            padding: 0;
+        }
+        .quick-nav-links a { color: #a5f3fc; text-decoration: none; }
+        .quick-nav-links a:hover { text-decoration: underline; }
+
+        .note { background-color: #1e293b; border-left: 4px solid #10b981; padding: 12px; margin: 15px 0; page-break-inside: avoid; }
+        .warning { background-color: #1e293b; border-left: 4px solid #ef4444; padding: 12px; margin: 15px 0; page-break-inside: avoid; }
+    
+        code, pre { font-family: 'Consolas', 'Courier New', monospace; background-color: #020617; color: #a5f3fc; border-radius: 4px; font-size: 10pt; }
+        code { padding: 2px 5px; }
+    
+        .troubleshooting-q { font-weight: bold; color: #bae6fd; margin-top: 15px; margin-bottom: 5px; page-break-after: avoid; }
+        .troubleshooting-a { margin-bottom: 15px; }
+        .divider { border: none; border-top: 1px solid #1e293b; margin: 30px 0; }
+     .note a {
+        color: #38bdf8;
+        text-decoration: none; 
+        transition: color 0.2s ease-in-out;
+    }
+
+    .note a:hover {
+        color: #7dd3fc;
+        text-decoration: underline; 
+    }
+        a:link, a:visited { color: #7dd3fc; }
+        a:hover, a:focus-visible { color: #e0f2fe; }
+        a:focus-visible { outline: 2px solid #7dd3fc; outline-offset: 3px; }
+    </style>
+</head>
+<body>
+<nav class="top-nav">
+<a class="home-link" href="https://dptgames.github.io/">← DPT Games 首页</a>
+<span class="divider">|</span>
+<a href="index.html">DPT Games 功能型攻城武器</a>
+<a href="breakable_props.html">可破坏道具</a>
+<a href="projectiles.html">投射物系统</a>
+<a href="projectile_surface_impact.html">投射物表面撞击效果</a>
+<a href="procedural_mechanical_drive.html">程序化机械驱动</a>
+<a href="rope_anchor.html">绳索锚点</a>
+<a href="cannon_barrel_heat.html">炮管热效应</a>
+<div aria-label="语言" class="language-switcher" style="display:flex; flex-wrap:wrap; gap:1em; padding-top:.65em"><a href="../projectiles.html" hreflang="en" lang="en" style="color:#a5f3fc">English</a><a href="../ja/projectiles.html" hreflang="ja" lang="ja" style="color:#a5f3fc">日本語</a><a href="../ko/projectiles.html" hreflang="ko" lang="ko" style="color:#a5f3fc">한국어</a><a aria-current="page" href="../zh-cn/projectiles.html" hreflang="zh-CN" lang="zh-CN" style="color:#a5f3fc">简体中文</a></div></nav>
+<h1>DPT_Projectile 框架</h1>
+<div class="subtitle">本指南介绍随附炮弹、巨石和弩箭 Unity 预制件的设置。建议先看共用的碰撞处理，再查看各投射物的不同设置以及可选的屏幕震动组件。</div>
+<nav aria-label="快速导航" class="quick-nav">
+<strong>Quick Navigation Reference:</strong>
+<ul class="quick-nav-links">
+<li><a href="#base-projectile">核心项目设置</a></li>
+<li><a href="#cannonball">球场Spec</a></li>
+<li><a href="#boulder">布莱德Spec</a></li>
+<li><a href="#ballista">球迷Bolt Spec</a></li>
+<li><a href="#modular-components">屏幕 Shake 模块</a></li>
+<li><a href="#troubleshooting">麻烦解决</a></li>
+<li><a href="#support">支持</a></li>
+</ul>
+</nav>
+<h2 id="base-projectile">投射物基类（抽象类）</h2>
+<p><code>DPT_Projectile</code>是一个抽象的<code>MonoBehaviour</code>,它控制了所有的弹药生命周期习惯,一旦被喷入世界空间。 它包容冲突检测过滤,动态损害规模,框架破裂影响音频编译,废物分裂和结构清洁. 定制的火箭架构直接继承这个脚本并超越<code>OnImpact()</code>习惯,以补充不同的行为。</p>
+<p>基脚本需要一个<code>Rigidbody</code>和最少两个<code>AudioSource</code>组件在根对象层上. 主要音源处理框门的影响声音; 二级音源执行旋转空气动力特性(例如,风流动旋转)。</p>
+<div class="note">
+<strong>The Dual-Layer Audio Paradigm: Core Projectile Sounds vs. Surface Sweeteners</strong><br/><br/>
+        To preserve memory and streamline assembly configurations, impact audio is divided into two operational segments:
+        <ul>
+<li><strong>项目式音频插槽(基级):</strong> 位于核心火箭预防板(Boulder、Cannonball、Ballista Bolt)上,该游泳池代表了<strong>普遍的金能,火箭本身的质量和重量</strong>(例如,重型子基地或金属分散裂缝)。这个配置板保持不稳定,无论对象被打什么,因为火箭的质量不会改变。</li>
+<li><strong>表面影响音频插槽(模块化扩展组件):</strong> 由 <code>DPT_ProjectileSurfaceImpact</code> 伴随组件背景处理,这代表了高频废物层或环境反应(例如,喷木纤维,散岩石裂缝或空尘爆炸)仅地图到特定目标物理层。</li>
+</ul>
+</div>
+<div class="note"><strong>表面驱动的行为过度:</strong> <br/> <br/> 虽然基地<code>DPT_Projectile</code>处理其自己的基线渗透和分裂逻辑,它本质上支持由<code>DPT_ProjectileSurfaceImpact</code>伴侣组件发起的<strong>Behavior Overrides</strong>. 如果表面脚本指示一个特定的层应该立即分裂或强迫通过渗透点,它将超越火箭的内部影响计数器并执行结构反应。</div>
+<h3>检视器字段</h3>
+<table>
+<thead>
+<tr>
+<th style="width: 28%;">属性</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Impact Sounds</strong></td>
+<td>一个游泳池的<code>AudioClip</code>代表资产的资产<strong>全世界投射声音</strong>(核心基因重量或基线“thud”)。在有效碰撞时,随机选择一个。<em>注意: 如果您更喜欢由伴侣表面脚本模块背景处理的百分之百的影响音频跟踪。</em></td>
+</tr>
+<tr>
+<td><strong>Pitch Variance</strong></td>
+<td>播放撞击音效时在基准音高 1.0 上随机增加或减少的幅度。默认值为 ±0.15。</td>
+</tr>
+<tr>
+<td><strong>Velocity Threshold</strong></td>
+<td>触发碰撞流程所需的最低相对撞击速度（m/s）。轻微擦碰或低速滚动不会触发。默认值为 2 m/s。</td>
+</tr>
+<tr>
+<td><strong>Scale Volume With Velocity</strong></td>
+<td>如果启用,冲击音量以冲击速度为基础,动态规模。</td>
+</tr>
+<tr>
+<td><strong>Scale Pitch With Velocity</strong></td>
+<td>如果启用,冲击音的字段在较慢的速度稍微低一点,以模拟更弱的物理动态相互作用。</td>
+</tr>
+<tr>
+<td><strong>Volume Scaling Reference Speed</strong></td>
+<td>音量和音高达到上限（100%）时的撞击速度（m/s）。速度低于该值时会按比例降低。默认值为 15 m/s。</td>
+</tr>
+<tr>
+<td><strong>Min Pitch Multiplier</strong></td>
+<td>只有在 <strong>Scale Pitch With Velocity</strong> 启用时才使用,这是在非常低的冲击速度应用的最低字段多元器,可顺利扩展到 1.0 在参考速度上。 默认值为 <code>0.8</code>。</td>
+</tr>
+<tr>
+<td><strong>Min Damage</strong></td>
+<td>该火箭的最小损害将始终处理有效的冲击,直接交给一个<code>DPT_SiegeWeapon</code>或<code>DPT_BreakableProp</code>被抓在碰撞路线内,无论冲击速度。</td>
+</tr>
+<tr>
+<td><strong>Scale Damage With Velocity</strong></td>
+<td>如果是真的, <strong>Min Damage</strong> 和 <strong>Max Damage</strong> 之间的损害规模基于与 <strong>Damage Scaling Reference Speed</strong> 相比的影响速度. 影响在或低于参考速度总是处理准确的 Min 损害. 影响在参考速度规模上方,被捕到 Max 损害。</td>
+</tr>
+<tr>
+<td><strong>Max Damage</strong></td>
+<td>这种安全地覆盖上限,所以意想不到的物理滑动或极端碰撞速度不会立即超越目标卫生池。</td>
+</tr>
+<tr>
+<td><strong>Damage Scaling Reference Speed</strong></td>
+<td>损害速度(m/s)相当于<strong>Min Damage</strong>. 在此速度下,损害粘贴到Min Damage;在其上方,损害规模高达Max Damage。 默认值为 <code>20 m/s</code>。</td>
+</tr>
+<tr>
+<td><strong>Break On Impact</strong></td>
+<td>如果启用,立即将火箭结构切成冲击时分裂的差距;如果禁用,则默认到终端排放设置。</td>
+</tr>
+<tr>
+<td><strong>Impacts Before Break</strong></td>
+<td>有效的数量影响了火箭生存(参见下面的渗透)之前,它分裂于下一个。<code>0</code>上一篇: 第一印象的破裂;一个价值的<code>1</code>一个影响生存,另一个打破;等等等。<strong>Break On Impact</strong>被允许。</td>
+</tr>
+<tr>
+<td><strong>Transfer Velocity To Debris</strong></td>
+<td>如果是真的,碎片碎片继承了母型射击的线性速度矩阵的50%之前分裂冲动被处理。</td>
+</tr>
+<tr>
+<td><strong>Debris Scatter Force</strong></td>
+<td>外部爆炸冲动大小适用于儿童破碎的紧体在接触中心时结构性裂缝。</td>
+</tr>
+<tr>
+<td><strong>Projectile Shatter VFX</strong></td>
+<td>粒子VFX在火箭本身发射时被切断(例如,一块石尘或冰)以掩盖从未破碎的到分散的废物碎片的过渡。</td>
+</tr>
+<tr>
+<td><strong>Enable Penetration</strong></td>
+<td>如果是真的,火箭在不破裂的冲击后积极恢复其动力,使其能够通过可破坏的地质物理上进行物理冲击。</td>
+</tr>
+<tr>
+<td><strong>Velocity Retention</strong></td>
+<td>百分比多元(0.0 到 1.0)指示一个目标成功突破后保持多少动态速度,1 的值忽略了所有结构抵抗。</td>
+</tr>
+<tr>
+<td><strong>Embed On Impact</strong></td>
+<td>如果是真的,火箭将沉浸在攻击对象中并冻结其物理学的位置,它使用无矩阵跟踪保持紧密的目标移动(如旋转封锁塔)而不会被层次变化所干扰。</td>
+</tr>
+<tr>
+<td><strong>Embed Depth</strong></td>
+<td>到什么远(米)的火箭应该在影响时将其投入到目标地质中,以模拟一个旋转表面。</td>
+</tr>
+<tr>
+<td><strong>Min Embed Depth</strong></td>
+<td>最小渗透深度需要粘贴. 如果动态计算的深度低于这个边界,火箭将跳跃或破裂而不是插入。</td>
+</tr>
+<tr>
+<td><strong>Scale Embed With Velocity</strong></td>
+<td>如果是真的,最终的嵌入深度规模以对投射器的影响速度与参考速度相对动态。</td>
+</tr>
+<tr>
+<td><strong>Embed Scaling Reference Speed</strong></td>
+<td>射击速度(m/s)在该射击器进入其完整的最大<strong>Embed Depth</strong>。</td>
+</tr>
+<tr>
+<td><strong>On Despawn Requested</strong></td>
+<td>外部对象池管理员可以订阅此活动,以阻止该项目被发动机摧毁。</td>
+</tr>
+<tr>
+<td><strong>Should Despawn</strong></td>
+<td>默认情况下,它会呼叫<code>Destroy()</code>,但先进的开发人员可以通过<code>Despawn()</code>方法来阻止这个呼叫并将火箭返回自定义的Object Pool。</td>
+</tr>
+<tr>
+<td><strong>Despawn Delay</strong></td>
+<td>跟踪时间框架(秒内)等待后一个冲击,直到完全从记忆中删除对象树,允许音频跟踪或VFX粒子系统以原始的方式完成。</td>
+</tr>
+<tr>
+<td><strong>Enable Inaccuracy</strong></td>
+<td>如果是真的,注射一个随机发射传播角度转换和使用Perlin噪音漏洞不断的空气动力侧驱动物理更新。</td>
+</tr>
+<tr>
+<td><strong>Initial Spread Angle</strong></td>
+<td>最大角偏差窗口在度应用为结构旋转/yaw旋转折扣,在启动点。</td>
+</tr>
+<tr>
+<td><strong>Continuous Drift Force</strong></td>
+<td>侧加速力扩展器不断应用,以推出火箭的轨道,模拟微波转换的交叉风。</td>
+</tr>
+<tr>
+<td><strong>Drift Fluctuation Speed</strong></td>
+<td>频率多元器控制了连续侧驱动的速度,其方向 vector 通过三维空间转换。</td>
+</tr>
+<tr>
+<td><strong>Enable Aerodynamic Drag</strong></td>
+<td>如果是真的,则对火箭的重量意识减速力量在飞行期间应用。 因为这种力量使用<code>ForceMode.Force</code>而不是<code>ForceMode.Acceleration</code> ,它被火箭的Rigidbody质量自动分裂。</td>
+</tr>
+<tr>
+<td><strong>Aerodynamic Drag Coefficient</strong></td>
+<td>拖力规模应用于每个速度四方单位,较高的值减速射击的速度更快,因为大小因素进入结果,轻型弹药(火箭,子)将比重型弹药(弹药)使用相同的比例值更容易脱血。</td>
+</tr>
+<tr>
+<td><strong>Enable Cinematic Hang-Time</strong></td>
+<td>如果是真的,则使用不断的上向力量来对抗全球重力,允许更慢、更有动画发射速度,但仍然在没有改变发动机的全球物理矩阵的情况下走得很远。</td>
+</tr>
+<tr>
+<td><strong>Upward Hang Time Force</strong></td>
+<td>单位的默认重力为 -9.81.将这一点设置到 4.9 将有效地将火箭的重量减少一半,导致一个巨大的浮动弓。</td>
+</tr>
+<tr>
+<td><strong>Unbroken Ammo Object</strong></td>
+<td>儿童GameObject包含无缝飞行模型容器及其主要物理碰撞物,在碰撞时立即隐藏。</td>
+</tr>
+<tr>
+<td><strong>Embedded Debris Root</strong></td>
+<td>一个预先分配的儿童容器资产模型配置与单独的硬体。 激活,不受父母的,并在影响上投入根世界空间. 必须默认地在预算中被禁用。</td>
+</tr>
+<tr>
+<td><strong>Randomize Initial Rotation</strong></td>
+<td>如果是真的,则适用于视觉轴上的随机旋转,以便火箭不每次看起来相同;这只会局部旋转火箭,保持物理碰撞方向和火箭轨道稳定。</td>
+</tr>
+<tr>
+<td><strong>Enable Flight Spin</strong></td>
+<td>如果是真的,强迫在通过空气旅行时沿着指定的轴 vector的连续跟踪旋转。</td>
+</tr>
+<tr>
+<td><strong>Local Spin Axis</strong></td>
+<td>指定持续旋转所沿的局部轴。例如用模型前向为旋转轴时，填写 <code>0, 0, 1</code>。</td>
+</tr>
+<tr>
+<td><strong>Randomize Spin Axis Signs</strong></td>
+<td>如果启用,随机会在发射时放松每个轴组件的积极或负面迹象(例如,一个轴配置为1.1,1可以有机转换为 -1,1,-1),引入旋转方向的变化。</td>
+</tr>
+<tr>
+<td><strong>Spin Speed</strong></td>
+<td>连续跟踪旋转速度以每秒度计算。</td>
+</tr>
+<tr>
+<td><strong>Spin Visuals Only</strong></td>
+<td>如果是真的,只会旋转视觉儿童容器(无缝的 Ammo 对象),确保根硬体和主要物理碰撞者在物理技巧中保持完美稳定。</td>
+</tr>
+<tr>
+<td><strong>Impact Audio Source</strong></td>
+<td>指定为影响设置的音频源;如果留下空白,则将自动创建一个。</td>
+</tr>
+<tr>
+<td><strong>Travel Audio Source</strong></td>
+<td>指定为旅行配置的音频源(whistle/roll)。如果留下空白,则将自动创建一个。</td>
+</tr>
+<tr>
+<td><strong>Travel Audio Clip</strong></td>
+<td>音频剪辑在火箭正在移动时播放(例如,飞风或地面旋转)。</td>
+</tr>
+<tr>
+<td><strong>Loop Travel Audio</strong></td>
+<td>如果是真的,旅行音频将不断旋转。</td>
+</tr>
+<tr>
+<td><strong>Blend Loop Seam</strong></td>
+<td>如果真實和旋轉是啟用的,使用二次音源跨越旋轉,以無缝防止音訊點擊或跳動。</td>
+</tr>
+<tr>
+<td><strong>Loop Blend Duration</strong></td>
+<td>交叉混合物的长度在几秒钟内。</td>
+</tr>
+<tr>
+<td><strong>Min Audio Speed</strong></td>
+<td>旅行音频所需的最低速度(m/s)可听。</td>
+</tr>
+<tr>
+<td><strong>Travel Fade Speed</strong></td>
+<td>旅行音频在冲击后或休息时会如何快速下降到零容量。</td>
+</tr>
+<tr>
+<td><strong>Local Cooldown</strong></td>
+<td>每项目的最低时间(秒内)在影响记录之间进行,以保护免受虚假双碰撞事件。 默认值为 <code>0.3s</code>。</td>
+</tr>
+</tbody>
+</table>
+<h3>扩展框架</h3>
+<p>要实施替代弹药品种,写作一个儿童脚本直接继承<code>DPT_Projectile</code>并超越<code>OnImpact(Collision collision, float speed)</code>的习惯。 基础引擎自动处理结构损坏,框架门音频混合器和碎片破裂之前执行您的自定义超级逻辑。</p>
+<pre><code>using UnityEngine;
+using DPT.SiegeWeapons;
+
+public class MortarShellProjectile : DPT_Projectile
+{
+    protected override void OnImpact(Collision collision, float speed)
+    {
+        // Custom area-of-effect calculations, ground deformation, or unique damage interactions
+        // Core audio, structural damage, and debris logic are pre-processed by the base script
+    }
+}</code></pre>
+<div class="note"><strong>将通信归还武器:</strong><br/><br/>每枚火箭都保留了一个明确的引用,即通过公众启动的封锁武器集合。<code>Launcher</code>属性,自动设置在 spawn. 您可以呼吁<code>Launcher.ImpactEffect(contactPoint)</code>在您的自定义上线内,以启动母枪的专门影响音频行为在击曲线上。</div>
+<div class="note"><strong>先进建筑:对象包装兼容性和缓存</strong><br/><br/>为了支持大规模封锁和严格的硬件性能限制,<code>DPT_Projectile</code>框架严格<strong>Pool-Ready</strong>为零运行时间分配而设计。<br/><br/>期间<code>Awake()</code>,火箭永久隐藏所有内部<code>Rigidbody</code>和<code>Collider</code>当一枚火箭射击时,它安全地将其废物的硬体脱离,以防止它们继承移动目标的旋转动力。<br/><br/>要实施一个Object Pool,订阅您的游泳池经理到项目的<code>OnDespawnRequested</code>行动代表:火箭将自我转移到你的脚本而不是呼叫<code>Destroy()</code>当你准备好再次点燃它时,打电话。<code>ResetForPooling()</code>即时空白其破碎的废物碎片,冻结他们的物理,并重新启动根碰撞器,使弹药清洁,而不会发出Garbage Collection的尾巴。</div>
+<hr/>
+<h2 id="cannonball">DPT_Cannonball：标准炮弹</h2>
+<p><code>DPT_Cannonball</code>是一款专门的扩展,用于重型、高速投射资产,它跟踪高速弹道路径,动态规模其旅行旋转板与其物理速度大小相似,以便给玩家一个潜意识的音响曲线其动力能量。</p>
+<h3>检视器字段</h3>
+<table>
+<thead>
+<tr>
+<th style="width: 28%;">属性</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Min Flight Whistle Pitch</strong></td>
+<td>低速或零速的滑板路径,默认: 0.8。</td>
+</tr>
+<tr>
+<td><strong>Max Flight Whistle Pitch</strong></td>
+<td>直升路径,一旦球达到参考速度。 默认值为 <code>1.4</code>。</td>
+</tr>
+<tr>
+<td><strong>Whistle Reference Speed</strong></td>
+<td>影响速度(m/s)在哪个旋转器达到 Max Flight Whistle Pitch. 上面的速度被粘贴到最大速度。 默认值为 <code>40 m/s</code>。</td>
+</tr>
+</tbody>
+</table>
+<hr/>
+<h2 id="boulder">DPT_Boulder：滚动巨石投射物</h2>
+<p><code>DPT_Boulder</code> 改变了常规的火箭生命周期机械,通过从自由飞翔的空气跟踪对象中无缝转移到一个基于物理资产的资产而不是依靠重型 <code>OnCollisionStay</code> 冲击接触器来跟踪其基于状态。 这防止微波动音频传感器,并动态地将音频优先事项从飞翔的风吹向重型地面振动旋转板,相当于轴承的活跃速度大小。</p>
+<h3>检视器字段</h3>
+<table>
+<thead>
+<tr>
+<th style="width: 28%;">属性</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Roll Volume Smoothing</strong></td>
+<td>速度突变或经过地形落差时，平滑调整循环滚动声音的插值系数。默认值为 3。</td>
+</tr>
+<tr>
+<td><strong>Max Roll Speed</strong></td>
+<td>速度边界(m/s)在地旋动音频曲线达到其最大字段转变和量规模限制的位置。 默认值为 <code>15 m/s</code>。</td>
+</tr>
+<tr>
+<td><strong>Launch Angular Velocity</strong></td>
+<td>应用实体旋转在螺旋上,所以泡沫击中已经旋转的地面。</td>
+</tr>
+<tr>
+<td><strong>Settled Threshold</strong></td>
+<td>物理速度楼下,布局被认为是完全静态后影响,终止旋转阶段。 默认值为 <code>0.2 m/s</code>。</td>
+</tr>
+<tr>
+<td><strong>On Settled</strong></td>
+<td><code>UnityEvent</code> 发出正確的框架,旋轉板落在固定邊界以下,理想用于滑動永久環境克拉特或移動航行面板。</td>
+</tr>
+<tr>
+<td><strong>Rolling VFX Prefab</strong></td>
+<td>尘埃粒子系统预先在泡沫冲动时立即进行。</td>
+</tr>
+<tr>
+<td><strong>Emission Rate Over Distance</strong></td>
+<td>每個單位的距離移動的粒子數量。 默认值为 <code>5</code>。</td>
+</tr>
+<tr>
+<td><strong>VFX Scale</strong></td>
+<td>统一的规模多元器适用于即时旋转VFX。</td>
+</tr>
+</tbody>
+</table>
+<h3>行为特点</h3>
+<ul>
+<li><strong>生命周期延长:</strong>完全脱离初级基层排泄链内部<code>Awake()</code>它明确强加其内部<code>shouldDespawn</code>在启动时,确保终身清洁计数器不会开始处理,直到岩石完全完成旋转阶段并到达完全停止。</li>
+<li><strong>动态Pitch计算:</strong>线性间隔旋转曲线音频播放器的字段转换基线之间<code>0.8f</code>和<code>1.2f</code>基于其当前的动态速度跟踪数据。</li>
+<li><strong>音频视觉速度同步:</strong> 脚本共享一个单计算的多元器(0.0 到 1.0)从 Rigidbody 的速度大小驱动,同时运行旋转振动音频和尘粒子排放率。 这保证视觉尘土顺利地向零滑动,正如重旋转音频跳出时,防止突然的粒子切割,直到泡沫完全安排。</li>
+</ul>
+<hr/>
+<h2 id="ballista">DPT_BallistaBolt：可嵌入的弩炮箭</h2>
+<p><code>DPT_BallistaBolt</code>提供专门的特性,重型 ⁇ 射弹资产,它不断地调节其物理硬体调整,以直接在飞行期间直观其速度 vector,处理先进的多轴空气化妆品振动,处理渗透的旋转深度,并包含一个结构性滑动机械,从结构粘贴上嵌入的尾部切割分开。</p>
+<div class="note"><strong>包含在影响和破坏在影响是预先缺陷,不固定行为:</strong><br/><br/>与以前的内部建筑不同,<code>DPT_BallistaBolt</code>不再强迫继承人<strong>Embed On Impact</strong>和<strong>Break On Impact</strong>任何你设置在 prefab 的 Inspector 被尊重为,所以相同的脚本可以重定向的非打击弹药(火柴,火柴,练习轮)简单通过不检查<strong>Embed On Impact</strong>代码不需要更改。<br/><br/>对于标准皮尔辛球的推荐工厂缺陷是:<strong>与影响相结合 = 真实</strong>和<strong>破效 = 假</strong>,直接在预告片上写的。<br/><br/>⁇   ⁇   ⁇   ⁇   ⁇   ⁇   ⁇  (<strong>Snap Trigger Collider</strong>,<strong>Snapped Visual</strong>)只有当球实际上被嵌入时才有武装。<strong>Embed On Impact</strong>在某个预防器上被禁用,扫描系统自动保持睡眠,而不是扔错误,所以安全地将不打破的弹药变量放开。</div>
+<h3>检视器字段</h3>
+<table>
+<thead>
+<tr>
+<th style="width: 28%;">属性</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Alignment Speed</strong></td>
+<td>交叉速度多元器,在那里物理硬体将其前方视图矩阵转移到与其方向速度路径相匹配。</td>
+</tr>
+<tr>
+<td><strong>Enable Wobble</strong></td>
+<td>它在旅行期间在球的交叉轴上进行复杂、动态的振动多轴冲击。</td>
+</tr>
+<tr>
+<td><strong>Restrict Wobble To X Axis</strong></td>
+<td>如果是真的,则将限于仅限于X轴(上/下地板)而不是复杂的多轴滑板。</td>
+</tr>
+<tr>
+<td><strong>Wobble Frequency</strong></td>
+<td>多么快速,泡沫的框架在先进的泡沫处理中振动后向。</td>
+</tr>
+<tr>
+<td><strong>Wobble Amplitude</strong></td>
+<td>最大角偏差为振动窗口的度。</td>
+</tr>
+<tr>
+<td><strong>Decay Wobble</strong></td>
+<td>如果启用,振动会自动稳定并在飞行路径的长度上顺利蒸发。</td>
+</tr>
+<tr>
+<td><strong>Wobble Decay Speed</strong></td>
+<td>加速器的速度,随着时间的推移,先进的飞行窗会下降。</td>
+</tr>
+<tr>
+<td><strong>Impact Force Multiplier</strong></td>
+<td>一个扩展因素适用于对球的质量和速度矩阵,当提供一个直接的动态冲动力量打击硬体时。</td>
+</tr>
+<tr>
+<td><strong>Broken Root</strong></td>
+<td>儿童GameObject容器代表顶部和前面模型部分,在发生冲击时永久粘贴到目标。</td>
+</tr>
+<tr>
+<td><strong>Snapped Visual</strong></td>
+<td>儿童GameObject容器代表着自由分裂和在发生冲击时进入世界空间的折叠和尾部部分,因为一个独立的物理身体正在破裂。</td>
+</tr>
+<tr>
+<td><strong>Snap Trigger Collider</strong></td>
+<td>一个专门的发射器冲突器跟踪浮动资产区域,允许后影响检测移动的参与者或清算元素应该剪尾。</td>
+</tr>
+<tr>
+<td><strong>Snap Break Force</strong></td>
+<td>外部物理的冲动力被应用,以将被折叠的尾巴视觉从其内置的旋转坐标中推开。</td>
+</tr>
+</tbody>
+</table>
+<h3>行为特点</h3>
+<ul>
+<li><strong>无准确的整合:</strong> 与基级空气动力驱动机械相结合,如果Perlin的噪音加速力通过空气推着硬体侧线,那么球的视觉和调整逻辑会自动曲转视觉容器轴,直接指向其新修改的飞行头。</li>
+<li><strong>免费的 Matrix 目标跟踪:</strong> 使用基层的本地集成架构,以超越标准单位 <code>transform.SetParent</code> 工作流的影响。 通过记录其准确的相对位置和旋转轴,使用逆转转地图,它完全免疫了球板从不均匀的扩展,伸展或滑动结构存在的扭曲。</li>
+<li><strong>迪布里斯修复Fallback:</strong> 超越基级的标准不粘路习惯 如果目标对象被插入,将被打破或分裂,则该弹搜索原子武器组的 <code>brokenParents</code> 线条,发现最接近的活跃废物片段,并更新其跟踪轴承以现实地与破裂相结合而不是只是落下。</li>
+</ul>
+<hr/>
+<h2 id="modular-components">投射物扩展组件</h2>
+<p>为了保持最大性能优化,并保持可扫描的工作流,模块化行为,如环境视觉匹配和摄像机冲击,分为独立的,可选的卫星脚本。<code>DPT_Projectile</code>组件树。</p>
+<div class="note"><strong>Surface Impact &amp; Cleanup Mapping</strong> <br/> <br/> 有关配置背景层基的粒子效应、程序表面标志(折叠、折叠)和自动脚印清洁工具的详细信息,请参见专门的<a href="projectile_surface_impact.html" style="color: #38bdf8;">项目表面影响指南</a>。</div>
+<h3 id="screenshake-setup">A. DPT_ProjectileScreenShake</h3>
+<p>它在有效的弹药影响下,将相机冲浪测量分散到系统范围内,而不是使用高顶旋转参数或重型超层空间分配检查扫描场景物理矩阵,它通过现代、高性能静态C#事件处理模型进行注册。</p>
+<h4>组件属性</h4>
+<table>
+<thead>
+<tr>
+<th style="width: 28%;">属性</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Shake Magnitude</strong></td>
+<td>顶部强度和基线运动强度加倍器适用于在冲击时听摄像机的硬盘。</td>
+</tr>
+<tr>
+<td><strong>Shake Duration</strong></td>
+<td>全生存运行时间窗口(秒内),在相机冲动的转移工作之前返回休息。</td>
+</tr>
+<tr>
+<td><strong>Shake Radius</strong></td>
+<td>最大计算距离从影响中心外面,玩家的视门可以位于记录物理旋转缓解。</td>
+</tr>
+</tbody>
+</table>
+<h4>设置与接入步骤</h4>
+<ol>
+<li><strong>加入 Prefab:</strong> 拖动并将 <code>DPT_ProjectileScreenShake</code> 脚本推到您的火箭预防器的根 GameObject. 由于 <code>[RequireComponent]</code> 属性,它会安全地验证或自动添加基于火箭逻辑。</li>
+<li><strong>设置测量:</strong> 设置基础线空间参数在检视器领域. 例如,重型催眠板可能使用一个大小 <code>1.2</code> ,一个长度 <code>0.5s</code> ,和一个射线 <code>25m</code> ,而轻型球可以下降到 <code>0.3</code> 大小和一个 <code>8m</code> 射线。</li>
+<li><strong>将您的相机系统插入:</strong> 此模块不直接操纵相机;它播放协调到全球 <code>OnProjectileImpactShake</code> 静态事件,以保持完全分解。 要立即听这些数据,而无需手动编写,将伴侣的 <code>DPT_CameraShakeReceiver</code> 辅助组件直接放在相机设置(参见下面的部分)。</li>
+</ol>
+<hr/>
+<h3 id="camerashakereceiver-setup">B. DPT_CameraShakeReceiver（辅助组件）</h3>
+<p>零配置,生产准备的实用脚本设计为您的弹道屏幕冲击系统的原始接收器服务,它自动跟踪影响广播频道,运行快速近距离检查,并应用线性空间冲击以确保近距离影响感到适当破坏,而远程旋转会顺利下降到零。</p>
+<h4>组件属性</h4>
+<div class="note"><strong>无配置工作流:</strong> 此脚本不包含曝光的序列检视器字段,它以相机的基本转型状态为基础,以动态计算所有位置外套,可在运行时间进行真正的下载实施。</div>
+<h4>设置与接入步骤</h4>
+<ol>
+<li><strong>加入相机:</strong> 拖动并将 <code>DPT_CameraShakeReceiver</code> 脚本直接放到您的活跃单位 <code>Camera</code> GameObject。</li>
+<li><strong>电影Rigs &amp; Nested兼容性:</strong> 组件操纵 <code>transform.localPosition</code> 而不是世界空间协调器. 这保证它可以安全地应用到相机内置的复杂玩家跟踪集,第三方春手臂,或切割场景的架子,而不会破坏他们的结构性折叠。</li>
+</ol>
+<hr class="divider"/>
+<h2 id="troubleshooting">故障排查</h2>
+<div class="troubleshooting-q">“项目和破碎的环境区块在影响上飞得太远”</div>
+<div class="troubleshooting-a">这是一个大规模平衡问题. 默认情况下,单位启动新的硬体,重量为 1 (1 kg). 确保您的破坏性块或布里克资产具有现实的质量配置(例如,25至75),并将其<strong>Linear Drag</strong>属性增加到<code>0.5</code>或<code>1.0</code>,以引入现实的振动和空气抵抗。</div>
+<div class="troubleshooting-q">“在墙上跳舞时,球弹伸展或滑向奇怪的比例”</div>
+<div class="troubleshooting-a">这是发生的,如果一个对象在你的场景使用不均匀的规模值(例如,<code>Scale X: 3, Y: 0.5, Z: 1</code> ). 确保你的球前台使用无矩阵跟踪(使用<code>InverseTransformPoint</code>和<code>InverseTransformDirection</code>参数)计算协调分数手而不是物理上通过发动机层树。</div>
+<hr class="divider"/>
+<h2 id="support">支持与联系</h2>
+<p>如需技术支持或报告问题，请使用 DPT Games 联系表单。</p>
+<p>需要定制技术美术服务时，也可以用同一表单说明需求。</p>
+<div class="note"><strong>电子邮件联系(优先支持):</strong> <br/> 要解决问题、错误报告、出版商许可和自由职业查询,请使用 <strong><a href="https://dptgames.github.io/#contact">Contact Form on the DPT Games Hub</a></strong>。</div>
+<div class="note"><strong>公联区分:</strong> <br/> 虽然联系表格是直接帮助问题的最佳方式,您也欢迎加入 <strong><a href="https://discord.gg/EkQykfzP5X" target="_blank">Discord Server</a></strong> 分享反馈并与其他用户联系。</div>
+</body>
+</html>

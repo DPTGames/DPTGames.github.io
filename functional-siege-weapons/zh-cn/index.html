@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"/>
+<title>DPT Games 功能型攻城武器</title>
+<style>
+        *, *::before, *::after { box-sizing: border-box; }
+        @page { size: A4; margin: 15mm 15mm; background-color: #0f172a; }
+        body {
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            color: #f8fafc;
+            background-color: #0f172a;
+            margin: 0; padding: 40px;
+            font-size: 11pt; line-height: 1.5;
+        }
+        h1, h2, h3, h4 { color: #38bdf8; margin-bottom: 10px; }
+        h1 { font-size: 26pt; border-bottom: 2px solid #1e293b; padding-bottom: 10px; margin-top: 0; color: #bae6fd; }
+        h2 { font-size: 16pt; background-color: #1e293b; padding: 8px 12px; border-left: 5px solid #38bdf8; page-break-after: avoid; margin-top: 25px; }
+        h3 { font-size: 13pt; page-break-after: avoid; color: #7dd3fc; margin-top: 20px; }
+        p { margin: 0 0 12px 0; }
+        table { width: 100%; border-collapse: collapse; margin: 15px 0; page-break-inside: auto; }
+        tr { page-break-inside: avoid; }
+        th, td { border: 1px solid #334155; padding: 10px; text-align: left; vertical-align: top; }
+        th { background-color: #1e293b; color: #7dd3fc; font-weight: bold; font-size: 10.5pt; }
+        td { background-color: #0f172a; }
+        td strong { color: #bae6fd; }
+        td code { font-size: 9.5pt; }
+        ul, ol { margin: 10px 0 15px 0; padding-left: 25px; }
+        li { margin-bottom: 6px; }
+        .subtitle { font-size: 14pt; color: #94a3b8; margin-bottom: 25px; font-style: italic; }
+        .note { background-color: #1e293b; border-left: 4px solid #10b981; padding: 12px; margin: 15px 0; page-break-inside: avoid; }
+        .warning { background-color: #1e293b; border-left: 4px solid #ef4444; padding: 12px; margin: 15px 0; page-break-inside: avoid; }
+        .perf { background-color: #0c1f12; border-left: 4px solid #4ade80; padding: 12px; margin: 15px 0; page-break-inside: avoid; }
+        .tip { background-color: #1a1a2e; border-left: 4px solid #a78bfa; padding: 12px; margin: 15px 0; page-break-inside: avoid; }
+        code, pre { font-family: 'Consolas', 'Courier New', monospace; background-color: #020617; color: #a5f3fc; border-radius: 4px; font-size: 10pt; }
+        code { padding: 2px 5px; }
+        pre { padding: 12px; margin: 10px 0; overflow-x: auto; line-height: 1.6; }
+        .badge {
+            display: inline-block;
+            background-color: #166534;
+            color: #4ade80;
+            font-size: 8.5pt;
+            font-weight: bold;
+            padding: 2px 8px;
+            border-radius: 3px;
+            letter-spacing: 0.05em;
+            vertical-align: middle;
+            margin-left: 6px;
+        }
+        .badge-blue { background-color: #1e3a5f; color: #7dd3fc; }
+        .badge-orange { background-color: #431407; color: #fb923c; }
+        .badge-purple { background-color: #2e1065; color: #c4b5fd; }
+        .state-arrow { color: #38bdf8; font-weight: bold; margin: 0 4px; }
+        .state-label {
+            display: inline-block;
+            background-color: #1e293b;
+            border: 1px solid #334155;
+            color: #bae6fd;
+            font-family: 'Consolas', monospace;
+            font-size: 9.5pt;
+            padding: 2px 8px;
+            border-radius: 3px;
+        }
+        .divider { border: none; border-top: 1px solid #1e293b; margin: 30px 0; }
+         .note a {
+        color: #38bdf8;
+        text-decoration: none; 
+        transition: color 0.2s ease-in-out;
+    }
+
+    .note a:hover {
+        color: #7dd3fc;
+        text-decoration: underline; 
+    }
+        a:link, a:visited { color: #7dd3fc; }
+        a:hover, a:focus-visible { color: #e0f2fe; }
+        a:focus-visible { outline: 2px solid #7dd3fc; outline-offset: 3px; }
+    </style>
+</head>
+<body>
+<nav style="background: #1e293b; padding: 10px; border-bottom: 2px solid #38bdf8; margin-bottom: 20px;">
+<a href="https://dptgames.github.io/" style="color: #38bdf8; margin-right: 15px;">← DPT Games 首页</a>
+<span style="color: #64748b;">|</span>
+<a href="index.html" style="color: #f8fafc; margin-left: 15px; margin-right: 15px;">DPT Games 功能型攻城武器</a>
+<a href="breakable_props.html" style="color: #f8fafc; margin-left: 15px; margin-right: 15px;">可破坏道具</a>
+<a href="projectiles.html" style="color: #f8fafc; margin-right: 15px;">投射物系统</a>
+<a href="projectile_surface_impact.html" style="color: #f8fafc; margin-right: 15px;">投射物表面撞击效果</a>
+<a href="procedural_mechanical_drive.html" style="color: #f8fafc; margin-right: 15px;">程序化机械驱动</a>
+<a href="rope_anchor.html" style="color: #f8fafc; margin-right: 15px;">绳索锚点</a>
+<a href="cannon_barrel_heat.html" style="color: #f8fafc;">炮管热效应</a>
+<div aria-label="语言" class="language-switcher" style="display:flex; flex-wrap:wrap; gap:1em; padding-top:.65em"><a href="../index.html" hreflang="en" lang="en" style="color:#a5f3fc">English</a><a href="../ja/index.html" hreflang="ja" lang="ja" style="color:#a5f3fc">日本語</a><a href="../ko/index.html" hreflang="ko" lang="ko" style="color:#a5f3fc">한국어</a><a aria-current="page" href="../zh-cn/index.html" hreflang="zh-CN" lang="zh-CN" style="color:#a5f3fc">简体中文</a></div></nav>
+<h1>DPT Games 功能型攻城武器</h1>
+<p>本包随附的弩炮、火炮、投石车和配重式投石机均已在 Unity 中配置好，可以直接使用。只有在使用自己的模型或想改变随附预制件的行为时，才需要按下面的步骤配置。</p>
+<div style="background-color: #1e293b; padding: 15px; border-radius: 6px; margin-bottom: 30px; border: 1px solid #334155; line-height: 1.8;"><strong style="color: #38bdf8; display: block; margin-bottom: 8px;">On this page</strong> <a href="#included-prefabs" style="color: #a5f3fc; margin-right: 20px; text-decoration: none;">使用随附的预制件</a> <a href="#setup-checklist" style="color: #a5f3fc; margin-right: 20px; text-decoration: none;">设置自己的模型</a> <a href="#state-machine" style="color: #a5f3fc; margin-right: 20px; text-decoration: none;">武器国家机械</a> <a href="#inspector-reference" style="color: #a5f3fc; margin-right: 20px; text-decoration: none;">检视器参考</a> <a href="#fracture-destruction" style="color: #a5f3fc; margin-right: 20px; text-decoration: none;">破坏与破坏</a> <a href="#kinetic-transfer" style="color: #a5f3fc; margin-right: 20px; text-decoration: none;">金正恩转换</a> <a href="#audio-vfx-effects" style="color: #a5f3fc; margin-right: 20px; text-decoration: none;">音频、VFX和效果</a> <a href="#unity-events" style="color: #a5f3fc; margin-right: 20px; text-decoration: none;">团结活动与动画</a> <a href="#scripting-api" style="color: #a5f3fc; margin-right: 20px; text-decoration: none;">脚本 API</a> <a href="#scene-gizmos" style="color: #a5f3fc; margin-right: 20px; text-decoration: none;">景点:Gizmos</a> <a href="#editor-tools" style="color: #a5f3fc; margin-right: 20px; text-decoration: none;">编辑器测试工具</a> <a href="#player-controller" style="color: #a5f3fc; margin-right: 20px; text-decoration: none;">演示玩家控制器</a> <a href="#screen-shake" style="color: #a5f3fc; margin-right: 20px; text-decoration: none;">相机与屏幕 Shake</a> <a href="#breakable-props" style="color: #a5f3fc; margin-right: 20px; text-decoration: none;">可折断的提议</a> <a href="#compatibility" style="color: #a5f3fc; margin-right: 20px; text-decoration: none;">兼容性和整合性</a> <a href="#support" style="color: #a5f3fc; text-decoration: none;">支持</a></div>
+<h2 id="included-prefabs">使用随附的预制件</h2>
+<ol>
+<li>在 URP 项目中打开随附的演示场景，进入播放模式。走近攻城武器，按 <kbd>E</kbd> 接管，再按一次 <kbd>E</kbd> 退出操控。</li>
+<li>在自己的场景中使用已配置好的功能预制件，不要拖入原始模型。动画、投射物和效果的引用已经接好。想保留原件时，可以复制预制件，也可以创建预制件变体（Prefab Variant）。</li>
+<li>可以用<a href="#player-controller">演示控制器</a>处理玩家输入，也可以从自己的控制器调用<a href="#scripting-api">武器 API</a>。将预制件放入场景不会添加玩家控制器，也不会绑定项目里的输入。</li>
+</ol>
+<h2 id="setup-checklist">设置自己的 Unity 模型</h2>
+<p>先选择一个动作最接近你的模型的随附预制件。保留已经能用的投射物、声音和效果，只替换外观。如果部件或层级不同，请按下列步骤设置一个新的预制件。</p>
+<ol>
+<li><strong>整理层级。</strong> 将 <code>DPT_SiegeWeapon</code> 加到预制件的根对象，将底架和活动部件放在子对象上。若要让演示控制器选中它，请添加 Collider。在 <strong>Pristine Meshes</strong> 中加入完好时显示的网格对象，不要加入根对象，以免隐藏网格时控制器也停用。</li>
+<li><strong>指定活动部件。</strong> 在 <strong>Animated Parts &amp; Launch Setup</strong> 中，将左右转动的枢轴分配给 <strong>Traverse Pivot</strong>，上下转动的枢轴分配给 <strong>Elevation Pivot</strong>。需要一起移动的部件放在相应枢轴下，不需要的枢轴留空即可。<strong>Firing Arm</strong> 只引用动画所控制的部件，赋值不会自动创建动画。</li>
+<li><strong>设置游戏内投射物。</strong> 在投射物应出现的位置新建空子对象，并将它指定为 <strong>Launch Point</strong>。确认 Scene 视图中的黄色箭头方向正确。将随附且可用的投射物预制件指定到 <strong>Combat &amp; Firing</strong> 下的 <strong>Projectile Prefab</strong>。只测试动画时可以留空。装填状态单独显示的网格请指定到 <strong>Ammo Visual</strong>。</li>
+<li><strong>接好动画。</strong> 将发射和再装填的片段加入 Animator Controller，创建状态过渡所需的触发器。在 <strong>Expanded Unity Events</strong> 中，将 <code>onFireEvent</code> 和 <code>onReloadStartEvent</code> 接到 <code>Animator.SetTrigger</code>，填入相应的参数名。计时可选 <strong>Animation Clip</strong> 并指定片段，也可选 <strong>Manual Timer</strong> 并输入时长。参见 <a href="#unity-events">Animator 接线示例</a>。</li>
+<li><strong>先跑通一个发射循环。</strong> 首次测试时启用 <strong>Start Loaded</strong> 和 <strong>Auto Reload</strong>。进入播放模式，选中武器，点击检视器里的 <strong>Fire Weapon</strong>。确认动画正常播放、装填网格隐藏、投射物从标记位置出现，并且再装填后可以再次发射。如果检视器能触发但玩家无法操作，请检查<a href="#player-controller">控制器和输入绑定</a>。</li>
+</ol>
+<p>基本流程跑通后，再按需添加<a href="#audio-vfx-effects">声音和效果</a>、<a href="#fracture-destruction">破坏后的版本</a>或<a href="procedural_mechanical_drive.html">车轮和机械部件的动画</a>。第一次测试不需要这些功能。</p>
+<h2 id="state-machine">武器状态机</h2>
+<p>武器始终处于下列状态之一。状态会随着发射与再装填流程自动切换，也可以通过脚本 API 触发切换。</p>
+<div style="background-color:#1e293b; border:1px solid #334155; padding:16px; margin:15px 0; border-radius:4px; font-size:10pt; line-height:2;">
+<span class="state-label">空闲</span>
+<span class="state-arrow">→</span>
+<span class="state-label">移动中</span> / <span class="state-label">瞄准中</span>
+<span class="state-arrow">→</span>
+<span class="state-label">已装填</span>
+<span class="state-arrow">→</span>
+<span class="state-label">发射中</span>
+<span class="state-arrow">→</span>
+<span class="state-label">重新装填中</span>
+<span class="state-arrow">→</span>
+<span class="state-label">已装填</span>
+<span class="state-arrow">→...</span>
+<br/>
+<span style="color:#94a3b8; font-size:9.5pt;">任意状态</span>
+<span class="state-arrow">→</span>
+<span class="state-line" style="border-color:#ef4444; color:#fca5a5;">已破坏</span>
+<span style="color:#94a3b8; font-size:9.5pt; margin-left:8px;">（<code>TakeDamage</code> 或 <code>DestroyWeapon</code>）</span>
+</div>
+<table>
+<thead>
+<tr>
+<th style="width:16%;">状态</th>
+<th>说明</th>
+<th style="width:32%;">退出条件</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>空闲</td>
+<td>初始空闲状态，没有运行输入或流程。</td>
+<td>调用 <code>Move()</code> 或 <code>AimAt()</code>，或者在 <code>startLoaded</code> 为真时装填。</td>
+</tr>
+<tr>
+<td>移动中</td>
+<td>通过 <code>Move()</code> 移动整个武器。这里只调整位置，车架音效由其他组件处理。</td>
+<td>调用 <code>StopMoving()</code>。根据 <code>startLoaded</code> 回到已装填或空闲状态。</td>
+</tr>
+<tr>
+<td>瞄准中</td>
+<td>正在应用水平或俯仰瞄准输入。</td>
+<td>调用 <code>StopAiming()</code>，回到已装填或空闲状态。</td>
+</tr>
+<tr>
+<td>已装填</td>
+<td>发射准备就绪，装填网格可见。若已设置 Fuse Effect，会开始播放。<code>CanFire</code> 返回 <code>true</code>。</td>
+<td>调用 <code>Fire()</code>，或在 <code>autoFire</code> 启用时自动发射。</td>
+</tr>
+<tr>
+<td>发射中</td>
+<td>播放发射动画，停止 Fuse Effect 并隐藏装填网格。在 <code>fireDuration</code> 的 20% 处生成投射物。</td>
+<td>经过 <code>fireDuration</code> 秒后自动进入重新装填状态。</td>
+</tr>
+<tr>
+<td>重新装填中</td>
+<td>正在运行再装填流程，并播放再装填音效。</td>
+<td>经过 <code>reloadDuration</code> 秒后回到已装填状态。</td>
+</tr>
+<tr>
+<td>已破坏</td>
+<td>武器已破坏。协程停止，Fuse Effect 停止并清除，然后开始模拟碎片物理。调用 <code>ResetWeapon()</code> 可以恢复。</td>
+<td>不会自动切换状态。若通过对象池等方式复用，调用 <code>ResetWeapon()</code> 恢复。</td>
+</tr>
+</tbody>
+</table>
+<div class="note"><strong>投射物生成时点：</strong><br/><br/>默认会在 <code>fireDuration</code> 进行到指定时点时生成投射物预制件，以配合发射动画。<code>onProjectileLaunchEvent</code> 同时触发，可以在这里接上发射视觉效果和相机震动。</div>
+<h2 id="inspector-reference">检视器参考</h2>
+<h3>基本对象设置</h3>
+<table>
+<thead><tr><th style="width:26%;">属性</th><th>说明</th></tr></thead>
+<tbody>
+<tr><td><strong>Pristine Meshes</strong></td><td>武器完好时显示的网格 GameObject。破坏后隐藏，改为显示 Broken Parent。</td></tr>
+</tbody>
+</table>
+<h3>活动部件与发射设置</h3>
+<table>
+<thead><tr><th style="width:26%;">属性</th><th>说明</th></tr></thead>
+<tbody>
+<tr><td><strong>Firing Arm</strong></td><td>发射时由 Animator 驱动的投掷臂、炮管或其他 Transform。脚本不会直接驱动它，其他工具可通过该字段取得引用。</td></tr>
+<tr><td><strong>Counterweight</strong></td><td>可选。指定配重式投石机的配重或张紧部件。通常与投掷臂配合做动画。</td></tr>
+<tr><td><strong>Traverse Pivot</strong></td><td>调用 <code>Traverse()</code> 时左右转动的 Transform。指定后，Scene 视图会用绿色圆弧标出活动范围，检视器会显示转动速度和角度限制。</td></tr>
+<tr><td><strong>Elevation Pivot</strong></td><td>调用 <code>Elevate()</code> 时上下转动的 Transform。指定后检视器会显示角度限制和转动速度。发射时的角度也会影响游戏中的发射速度。</td></tr>
+<tr><td><strong>Ammo Visual</strong></td><td>已装填时显示、调用 <code>Fire()</code> 就隐藏的 GameObject，例如巨石、弩箭或炮弹的外观对象。</td></tr>
+<tr><td><strong>Broken Ammo Visual</strong></td><td>武器在已装填时被破坏后使用的 <code>ammoVisual</code> 的破碎版父对象。</td></tr>
+<tr><td><strong>Launch Point</strong></td><td>生成投射物和 Fire VFX 的位置 Transform。Scene 视图中的黄色箭头显示发射方向。留空时使用武器根对象。</td></tr>
+<tr><td><strong>Fuse Point</strong></td><td>Unity 模型中放置引线效果的空 Transform。将火花网格与引线 ParticleSystem 作为子对象，装填时整体开启，发射或破坏时整体关闭。</td></tr>
+</tbody>
+</table>
+<h3>战斗与发射</h3>
+<table>
+<thead><tr><th style="width:26%;">属性</th><th>说明</th></tr></thead>
+<tbody>
+<tr><td><strong>Projectile Prefab</strong></td><td>发射时从 Launch Point 生成的 GameObject。只想播放动画时可以留空，事件仍会触发。</td></tr>
+<tr><td><strong>Launch Speed</strong></td><td>生成投射物时施加给 Rigidbody 的游戏内速度（m/s）。该值受发射俯仰角影响，并限制在 Min Launch Speed 与 Max Launch Speed 之间。</td></tr>
+<tr><td><strong>Min Launch Speed</strong></td><td>Launch Speed 的下限。<code>AdjustLaunchSpeed()</code> 不会把速度调到该值以下。默认值为 5 m/s。</td></tr>
+<tr><td><strong>Max Launch Speed</strong></td><td>Launch Speed 的上限。<code>AdjustLaunchSpeed()</code> 和 <code>AimAt()</code> 的计算结果不会超过该值。默认值为 60 m/s。</td></tr>
+<tr><td><strong>Launch Direction</strong></td><td>相对于 Launch Point 的局部发射方向。默认值为 <code>Vector3.forward</code>。</td></tr>
+<tr><td><strong>Fire Timing Mode</strong></td><td>选择手动输入发射时长（Manual Timer），或从动画片段读取时长（Animation Clip）。</td></tr>
+<tr><td><strong>Fire Duration</strong></td><td>发射状态的持续时间（秒）。只在 Manual Timer 模式下显示。默认值为 1.2 秒。</td></tr>
+<tr><td><strong>Fire Animation Clip</strong></td><td>决定发射状态时长的片段。只在 Fire Timing Mode 设为 Animation Clip 时显示。</td></tr>
+<tr><td><strong>Reload Timing Mode</strong></td><td>选择手动输入再装填时长（Manual Timer），或从动画片段读取时长（Animation Clip）。</td></tr>
+<tr><td><strong>Reload Duration</strong></td><td>回到已装填状态所需的秒数。只在 Manual Timer 模式下显示。默认值为 3 秒。</td></tr>
+<tr><td><strong>Reload Animation Clip</strong></td><td>决定再装填时长的片段。只在 Reload Timing Mode 设为 Animation Clip 时显示。</td></tr>
+<tr><td><strong>Ignore Projectile Collisions</strong></td><td>启用后，武器会忽略与自身生成的投射物的碰撞。也可使用专用项目层，通过碰撞矩阵隔离两者。</td></tr>
+<tr><td><strong>Start Loaded</strong></td><td>启用后，进入播放模式时从已装填状态开始，而不是空闲状态。</td></tr>
+<tr><td><strong>Auto Fire</strong></td><td>启用后，每次装填完毕都会等待 Auto Fire Interval 指定的时间，然后自动发射。</td></tr>
+<tr><td><strong>Auto Fire Interval</strong></td><td>再装填完成后，等待下一次自动发射的秒数。只在 Auto Fire 启用时显示。</td></tr>
+<tr><td><strong>Auto Reload</strong></td><td>启用后，发射流程结束便会自动再装填。关闭后需手动调用 <code>Reload()</code>。</td></tr>
+</tbody>
+</table>
+<h3>移动与瞄准</h3>
+<div class="note"><strong>过渡和升高分区只在检视器中出现,当它们的相关转变分配时。</strong> 如果您正在建造固定武器(例如,墙壁装饰的弹道)只需让这些字段不分配保持检视器清洁。</div>
+<table>
+<thead><tr><th style="width:26%;">属性</th><th>说明</th></tr></thead>
+<tbody>
+<tr><td><strong>Traverse Speed</strong></td><td>以归一化输入调用 <code>Traverse()</code> 时的左右转速（度/秒）。</td></tr>
+<tr><td><strong>Min / Max Traverse</strong></td><td>相对于初始朝向的左右角度范围，Scene 视图会在水平面绘制该圆弧。</td></tr>
+<tr><td><strong>Elevation Speed</strong></td><td>调用 <code>Elevate()</code> 时的上下转速（度/秒）。</td></tr>
+<tr><td><strong>Min / Max Elevation</strong></td><td>上下活动的角度限制。最小值设为负数可让武器朝向水平线以下。</td></tr>
+<tr><td><strong>Move Speed</strong></td><td>通过 <code>Move()</code> 移动车架时使用的世界空间速度（m/s）。</td></tr>
+</tbody>
+</table>
+<h3>耐久值与撞击伤害</h3>
+<table>
+<thead><tr><th style="width:26%;">属性</th><th>说明</th></tr></thead>
+<tbody>
+<tr><td><strong>Max Health</strong></td><td>武器的最大耐久值。<code>HealthNormalised</code> 返回 0 到 1 之间的当前比例，可用于界面或材质效果。</td></tr>
+<tr><td><strong>Break On Impact</strong></td><td>启用后，与其他 Rigidbody 碰撞可能破坏武器。</td></tr>
+<tr><td><strong>Impact Velocity Threshold</strong></td><td>触发伤害所需的最低相对撞击速度（m/s）。只在 Break On Impact 启用时显示。</td></tr>
+</tbody>
+</table>
+<h2 id="fracture-destruction">破碎与破坏</h2>
+<p>破坏系统是<code>DPT_InteractiveProp</code>分裂管道的直接港口,当一个<strong>Broken Parent</strong>被分配时,武器获得了完整的废物爆炸物理学,方向冲击力量,动态转移到附近的对象,以及自动的扫描和清洁习惯。</p>
+<div class="tip"><strong>破产的父母是可选的。</strong> 如果你放弃它不分配,武器仍然可以承担损害和火灾<code>onDestroyedEvent</code> ,但它不会显示碎片。</div>
+<h3>层级设置</h3>
+<p>破碎的父母应该有一个根GameObject包含所有废物 Rigidbodies 作为直接或粘着的儿童. 此根默认被禁用并仅在武器破裂时激活。Rigidbody站点和旋转在初创中这样<code>ResetWeapon()</code>可以清洁地恢复。</p>
+<p>对于具有共享组件的模块武器,如轴、直径或作为单独预防器存在的旋转机制,使用<strong>Attached Debris Pieces</strong>将其破碎的基因转换连接,而无需在序列中解包或修复它们。</p>
+<h3>碎片物理设置</h3>
+<table>
+<thead><tr><th style="width:26%;">属性</th><th>说明</th></tr></thead>
+<tbody>
+<tr><td><strong>Broken Parent</strong></td><td>根底层层层:启动此字段,将下面的所有分裂属性解锁。</td></tr>
+<tr><td><strong>Broken Base Pieces</strong></td><td>硬体被视为主要结构成员(主框、切西或基地)。这些受到了严重减少的爆炸力(<code>baseForceMultiplier</code> )以保持它们在地面上,而小废物则会发出。</td></tr>
+<tr><td><strong>Attached Debris Pieces</strong></td><td>破碎的基转属于模块附属物体(轴,直径,旋转机制),应该在武器被摧毁时跟随原始破碎的基组件. 这些转换在破裂时重复到<code>Broken Base Pieces[0]</code>,并返回他们的原来的父母当<code>ResetWeapon()</code>被召唤时。 这允许模块组件保持不干净的预备在层次上同时仍然有它们的废物保持物理地挂在破碎的框架上。 如果一个模块组件没有破碎的变量,如轮子应该留在破裂时,将其根转换直接在这里,它将与破碎的基组移动。</td></tr>
+<tr><td><strong>Explosion Force</strong></td><td>放射性冲动适用于所有非基废物碎片,在破裂时刻。</td></tr>
+<tr><td><strong>Internal Shatter Radius</strong></td><td>内部爆炸的射线. 比此更远的碎片获得相对较少的力量. 视为红磁盘的神秘。</td></tr>
+<tr><td><strong>Explosion Y Offset</strong></td><td>垂直的爆炸起源与武器根相似,将这种举起稍微在基地上分发力量更平等地跨越高结构如腹部。</td></tr>
+<tr><td><strong>Base Force Multiplier</strong></td><td>将爆炸力扩展到破碎基块中列出的零件,保持这一点非常低(默认: 0.08)意味着基地在飞行时保持着位置。</td></tr>
+<tr><td><strong>Use Directional Impact</strong></td><td>启动时,攻击的方向被引入废物轨道;武器远方的碎片从冲击中飞行;与火箭驱动的破坏呼叫相结合。</td></tr>
+<tr><td><strong>Directional Impact Force</strong></td><td>添加额外的冲动,以非基点的漏洞向进攻的方向。</td></tr>
+<tr><td><strong>Show Explosion Gizmo</strong></td><td>将爆炸射线和强度规模的神秘在场景视图中聚集在一起,而武器则被选择。</td></tr>
+</tbody>
+</table>
+<h3>清理碎片</h3>
+<table>
+<thead><tr><th style="width:26%;">属性</th><th>说明</th></tr></thead>
+<tbody>
+<tr><td><strong>Time Before Cleanup</strong></td><td>破坏后几秒钟,在废物之前,物理会冻结,流浪习惯开始。</td></tr>
+<tr><td><strong>Sink Speed</strong></td><td>速度在 m/s 在清洁过程中,所有的废物都落入地面,这掩盖了没有刹车的斑点消失的对象。</td></tr>
+<tr><td><strong>Sink Duration</strong></td><td>沉没动画在对象被摧毁/关闭之前持续了多少秒钟。</td></tr>
+<tr><td><strong>Destroy On Cleanup</strong></td><td>如果是真的,整个武器GameObject在点末通过<code>Destroy()</code>被摧毁;如果是假的,它被取消,而不是有用于对象合并。</td></tr>
+<tr><td><strong>Despawn Base Piece</strong></td><td>如果缺陷,在破碎基地部件中列出的基块将从清洁习惯中分开,并永久留在现场。</td></tr>
+</tbody>
+</table>
+<h2 id="kinetic-transfer">冲击传递</h2>
+<p>在破坏时,武器可以放射性推进附近轻重的Rigidbodies,模拟大结构崩溃的冲击波。<strong>Max Pushable Mass</strong>受影响,阻止炮兵发射封锁塔。</p>
+<table>
+<thead><tr><th style="width:26%;">属性</th><th>说明</th></tr></thead>
+<tbody>
+<tr><td><strong>Transfer Kinetic Energy</strong></td><td>主持人:当失业时,所有子属性都隐藏。</td></tr>
+<tr><td><strong>Kinetic Transfer Radius</strong></td><td>超层的光线,识别附近的Rigidbodies. 视为蓝线的光线 gizmo。</td></tr>
+<tr><td><strong>Kinetic Transfer Force</strong></td><td>爆炸力适用于每个受影响的Rigidbody。</td></tr>
+<tr><td><strong>Kinetic Upward Modifier</strong></td><td>向上转向爆炸力方向,增加这一点给附近物体一个轻微的垂直升降。</td></tr>
+<tr><td><strong>Max Pushable Mass</strong></td><td>重于此值的硬体被完全忽略,不会被推。</td></tr>
+</tbody>
+</table>
+<h2 id="audio-vfx-effects">音效与视觉效果</h2>
+<p>为了防止音频切割,并允许自然的回归曲线,操作资产音频切割通过专门的<code>AudioSource</code>组件进行路由。</p>
+<h3>专用 AudioSource</h3>
+<table>
+<thead><tr><th style="width:26%;">属性</th><th>说明</th></tr></thead>
+<tbody>
+<tr><td><strong>Fire Source</strong></td><td>使用 <code>PlayOneShot</code> 允许快速超越的泡沫爆炸,而不会停止之前的爆炸。</td></tr>
+<tr><td><strong>Reload Source</strong></td><td>使用标准播放机械旋转曲线,使其顺利滑动。</td></tr>
+<tr><td><strong>Loaded Source</strong></td><td>专门用于旋转紧张的声音(例如,尖叫的绳子,压缩的木材),而武器坐着武装。</td></tr>
+<tr><td><strong>Break Source</strong></td><td>播放破坏声音使用框架协议系统,以防止在多个武器同时爆炸时剪辑和音频爆炸。</td></tr>
+</tbody>
+</table>
+<h3>音频片段</h3>
+<table>
+<thead><tr><th style="width:22%;">克里普·阿雷</th><th>当它玩</th></tr></thead>
+<tbody>
+<tr><td><strong>Fire Sounds</strong></td><td>火焰状态的开始,在火箭喷射之前。</td></tr>
+<tr><td><strong>Reload Sounds</strong></td><td>当重新充电状态开始时,清洁切断任何滑动操作漏洞。</td></tr>
+<tr><td><strong>Loaded Sounds</strong></td><td>当武器转移到加载状态(旋转点击,链锁等)。</td></tr>
+<tr><td><strong>Break Sounds</strong></td><td>使用相同的框架协议系统与互动程序:如果多个武器破裂在同一框架,后者播放在减少容量,以防止音频剪辑。</td></tr>
+</tbody>
+</table>
+<div class="note">
+<strong>The Dual-Layer Audio Paradigm: Projectiles vs. Surface Materials</strong><br/><br/>
+        To protect runtime memory and eliminate channel masking conflicts, weapon impacts are split away from the chassis:
+        <ul>
+<li><strong>Core Kinetic Mass Thuds</strong>位于核心投射脚本内部的<code>impactSounds</code>线内,在世界空间中突出,正是罢工发生的地方。</li>
+<li><strong>Contextual Surface Splintering</strong>(例如,石折、干碎、木折)被分载到基于目标物理层的<code>DPT_ProjectileSurfaceImpact</code>组件。</li>
+</ul>
+</div>
+<h3>音频设置</h3>
+<table>
+<thead><tr><th style="width:26%;">属性</th><th>说明</th></tr></thead>
+<tbody>
+<tr><td><strong>Pitch Variance</strong></td><td>每个声音都以偶然从 ± 这个值样本的字段折扣播放,在 0.15 (默认) 时,字段在 0.85× 和 1.15× 之间变化,防止相同的声音感到机械。</td></tr>
+</tbody>
+</table>
+<h3>华为</h3>
+<table>
+<thead><tr><th style="width:26%;">属性</th><th>说明</th></tr></thead>
+<tbody>
+<tr><td><strong>Fuse Effect</strong></td><td>A<code>ParticleSystem</code>代表燃烧合并,通常在<strong>Fuse Point</strong>玩,当武器进入加载状态并停止(与<code>Clear()</code>)当武器燃烧时,它被摧毁,或者重新设置。<code>ParticleSystem</code>如脚本直接管理播放。</td></tr>
+<tr><td><strong>Fire VFX</strong></td><td>投射物生成时（Fire Duration 的 20% 处）在 Launch Point 生成的 ParticleSystem 预制件。可用于闪光、扬尘等一次性发射效果，5 秒后自动销毁。</td></tr>
+<tr><td><strong>Reload VFX</strong></td><td>粒子系统在重载序列完成时,在武器根上安装,自动在5秒后破坏。</td></tr>
+<tr><td><strong>Particle Destroy VFX</strong></td><td>粒子系统在被摧毁时在武器位置安装,<code>timeBeforeCleanup</code>秒后自动清理。</td></tr>
+</tbody>
+</table>
+<div class="tip"><strong>混合点:</strong> 将其 <code>ParticleSystem</code> 归分为 <strong>Fuse Effect</strong>. 组件在装载和消除武器时转动视觉,当它燃烧或被摧毁时。</div>
+<h2 id="unity-events">连接 UnityEvent 与 Animator</h2>
+<p>武器管的每个阶段都显示在检视器中一个<code>UnityEvent</code>,主要使用案例是将这些直接传输到<code>Animator.SetTrigger()</code>通话。</p>
+<h3>Animator 接线示例</h3>
+<table>
+<thead><tr><th style="width:30%;">UnityEvent</th><th>推荐动画家呼叫</th><th>备注</th></tr></thead>
+<tbody>
+<tr><td><strong>onFireEvent</strong></td><td><code>Animator.SetTrigger("Fire")</code></td><td>火焰在火焰状态的开始,在火箭喷射前。</td></tr>
+<tr><td><strong>onProjectileLaunchEvent</strong></td><td>相机冲击 / 启动 VFX 发射器</td><td>火焰即时发射,20%进入火长。</td></tr>
+<tr><td><strong>onReloadStartEvent</strong></td><td><code>Animator.SetTrigger("Reload")</code></td><td>火在重新充电开始时。</td></tr>
+<tr><td><strong>onReloadCompleteEvent</strong></td><td><code>Animator.SetTrigger("Loaded")</code></td><td>重载完成时,火焰又被武装了。</td></tr>
+<tr><td><strong>onLoadedEvent</strong></td><td><code>Animator.SetBool("Loaded", true)</code></td><td>此外,在启动时也會發生火災,如果启動充電已啟用。</td></tr>
+<tr><td><strong>onMoveStartEvent</strong></td><td><code>Animator.SetBool("Moving", true)</code></td><td>火焰一旦运动开始,配有单独的轮子旋转动画参数。</td></tr>
+<tr><td><strong>onMoveStopEvent</strong></td><td><code>Animator.SetBool("Moving", false)</code></td><td>當 <code>StopMoving()</code> 被召喚時,火焰會發生。</td></tr>
+<tr><td><strong>onDestroyedEvent</strong></td><td><code>Animator.SetTrigger("Destroy")</code></td><td>火焰在物理破坏开始之前,请在这里发出任何死亡动画。</td></tr>
+</tbody>
+</table>
+<div class="perf"><strong>全集事件列表:</strong> <br/> <br/> <strong>伊德尔和运动:</strong> <code>onIdleEvent</code>, <code>onMoveStartEvent</code>, <code>onMoveStopEvent</code> <br/> <strong>爱情:</strong> <code>onAimStartEvent</code>, <code>onAimStopEvent</code> <br/> <strong>武器跳:</strong> <code>onLoadedEvent</code>, <code>onFireEvent</code>, <code>onProjectileLaunchEvent</code>, <code>onReloadStartEvent</code>, <code>onReloadCompleteEvent</code> <br/> <strong>破坏与破坏:</strong> <code>onDamagedEvent</code>, <code>onDestroyedEvent</code></div>
+<h2 id="scripting-api">脚本 API</h2>
+<p>以下公共方法是安全的从任何外部脚本,NavMeshAgent或AI控制器打电话。</p>
+<h3>武器操控</h3>
+<table>
+<thead><tr><th style="width:40%;">方法 / 财产</th><th>说明</th></tr></thead>
+<tbody>
+<tr><td><code>Fire()</code></td><td>开始发射流程。只有武器处于已装填状态时才会执行。</td></tr>
+<tr><td><code>Reload()</code></td><td>开始再装填。武器已装填或已破坏时没有效果。</td></tr>
+<tr><td><code>Traverse(float degrees)</code></td><td>每帧将水平枢轴旋转 <code>degrees × traverseSpeed × Time.deltaTime</code>。传入 −1 到 1 的归一化输入轴值。</td></tr>
+<tr><td><code>Elevate(float degrees)</code></td><td>转动俯仰枢轴，传入值的约定与 <code>Traverse</code> 相同。</td></tr>
+<tr><td><code>AimAt(Vector3 worldPos)</code></td><td>立即解决并应用需要面对一个世界空间点的通道和高度角。对于没有高度转向的武器,弹道溶剂调整<code>launchSpeed</code>到达目标,粘贴到<code>minLaunchSpeed</code>和<code>maxLaunchSpeed</code>。</td></tr>
+<tr><td><code>StopAiming()</code></td><td>结束瞄准并触发 <code>onAimStopEvent</code>。</td></tr>
+<tr><td><code>Move(Vector3 worldDelta)</code></td><td>将整个武器移动 <code>worldDelta × moveSpeed × Time.deltaTime</code>。停止后首次调用时，也会触发 <code>onMoveStartEvent</code>。</td></tr>
+<tr><td><code>StopMoving()</code></td><td>触发 <code>onMoveStopEvent</code>，并回到空闲或已装填状态。</td></tr>
+<tr><td><code>AdjustLaunchSpeed(float delta)</code></td><td>将 <code>delta</code> 加到当前发射速度，并限制在 <code>minLaunchSpeed</code> 和 <code>maxLaunchSpeed</code> 之间。玩家控制器无需重复实现这些限制。</td></tr>
+</tbody>
+</table>
+<h3>伤害与破坏</h3>
+<table>
+<thead><tr><th style="width:40%;">方法</th><th>说明</th></tr></thead>
+<tbody>
+<tr><td><code>TakeDamage(float amount, Vector3 hitPoint)</code></td><td>扣除 <code>amount</code> 点耐久值，归零时触发破坏。<code>hitPoint</code> 用于决定碎片飞散方向。</td></tr>
+<tr><td><code>DestroyWeapon()</code></td><td>立刻破坏武器，以无指定方向的爆炸效果散开碎片。</td></tr>
+<tr><td><code>DestroyWeapon(Vector3 hitPoint)</code></td><td>破坏武器，产生以 <code>hitPoint</code> 为起点的定向爆炸效果。</td></tr>
+<tr><td><code>ResetWeapon()</code></td><td>将耐久值、位置、Rigidbody 姿态、完好网格、引线状态、相关组件字段和状态机恢复到初始设置。可在从对象池复用时调用。</td></tr>
+</tbody>
+</table>
+<h3>只读状态属性</h3>
+<table>
+<thead><tr><th style="width:40%;">属性</th><th>说明</th></tr></thead>
+<tbody>
+<tr><td><code>WeaponState State</code></td><td>当前 <code>WeaponState</code> 枚举值，可供外部 Animator 驱动或界面读取。</td></tr>
+<tr><td><code>float HealthNormalised</code></td><td>返回 0 到 1 之间的当前耐久比例，可直接驱动耐久条。</td></tr>
+<tr><td><code>bool CanFire</code></td><td>只有在已装填状态才返回 <code>true</code>。</td></tr>
+</tbody>
+</table>
+<h3>示例：AI 发射控制器</h3>
+<pre>
+// Fire at the player when within range and weapon is ready
+void Update()
+{
+    if (!weapon.CanFire) return;
+
+    float dist = Vector3.Distance(transform.position, player.position);
+    if (dist &lt; attackRange)
+    {
+        weapon.AimAt(player.position);
+        weapon.Fire();
+    }
+}
+    </pre>
+<h3>示例：从自定义控制器调节游戏内发射力度</h3>
+<pre>
+// Call AdjustLaunchSpeed rather than setting launchSpeed directly.
+// The weapon enforces its own min/max clamp internally.
+void Update()
+{
+    float mouseY = Input.GetAxis("Mouse Y");
+    weapon.AdjustLaunchSpeed(mouseY * powerAdjustmentSpeed * Time.deltaTime);
+}
+    </pre>
+<h2 id="scene-gizmos">Scene 视图辅助图标</h2>
+<p>选择任何具有 <code>DPT_SiegeWeapon</code> 组件的 GameObject 以查看以下 gizmos:</p>
+<table>
+<thead><tr><th style="width:22%;">吉斯莫</th><th style="width:14%;">颜色</th><th>说明</th></tr></thead>
+<tbody>
+<tr><td><strong>Explosion Origin</strong></td><td>红色DOT</td><td>世界位置,从那里内部裂缝爆炸起源,由爆炸 Y Offset 补偿。</td></tr>
+<tr><td><strong>Shatter Radius</strong></td><td>红色磁盘</td><td>内部爆炸射线. 在此磁盘内的Debris接收最大功率。</td></tr>
+<tr><td><strong>Force Scale Ring</strong></td><td>橙色磁盘</td><td>外部指环显示大约的力量范围,由爆炸力和方向影响力规模。</td></tr>
+<tr><td><strong>Kinetic Transfer</strong></td><td>蓝色空间</td><td>附近的Rigidbodies将被推到破坏的射线,只有当转动 Kinetic Energy 启用时才显示。</td></tr>
+<tr><td><strong>Traverse Arc</strong></td><td>绿色弓</td><td>允许的水平旋转范围. 仅显示在分配过渡环时。</td></tr>
+<tr><td><strong>Launch Direction</strong></td><td>黄色雷</td><td>一个从启动点的雷线显示了火箭发射方向,按启动速度进行规模,仅在被分配起飞点时显示。</td></tr>
+</tbody>
+</table>
+<h2 id="editor-tools">编辑器测试工具</h2>
+<p><code>DPT_SiegeWeaponEditor</code> 工具栏在检视器的顶部出现,每次选择一个封锁武器时,所有按钮都在编辑模式和播放模式工作。</p>
+<table>
+<thead><tr><th style="width:26%;">按钮</th><th>说明</th></tr></thead>
+<tbody>
+<tr><td><strong>Destroy Weapon</strong></td><td>调用 <code>DestroyWeapon()</code> 并运行 2.5 秒的物理模拟。不进入播放模式也可在 Scene 视图查看碎片散落效果。</td></tr>
+<tr><td><strong>Fire Weapon</strong></td><td>调用 <code>Fire()</code>，可检查事件接线和投射物是否正常生成。</td></tr>
+<tr><td><strong>Reset Weapon</strong></td><td>调用 <code>ResetWeapon()</code>，并通知编辑器对象已更改。在场景中测试破坏后可用它恢复。</td></tr>
+<tr><td><strong>Reload</strong></td><td>手动调用 <code>Reload()</code>，让武器回到已装填状态。</td></tr>
+<tr><td><strong>Take Damage (50)</strong></td><td>在武器位置施加 50 点伤害，可检查耐久临界值和部分损伤时的表现。</td></tr>
+</tbody>
+</table>
+<div class="note"><strong>自动重新设置现场:</strong> <br/> <br/> <code>DPT_SiegeWeaponEditor</code> 会进入 <code>EditorApplication.playModeStateChanged</code>. 每次您输入播放模式时,现场的所有 <code>DPT_SiegeWeapon</code> 例子,包括不活跃的例子,都会自动重新设置到其原始状态。</div>
+<h2 id="player-controller">DPT_SiegeWeaponController（演示玩家控制器）</h2>
+<p><code>DPT_SiegeWeaponController</code>这是一个准备好使用的第一人控制器,允许玩家走到任何封锁武器,打印<kbd>E</kbd>要控制它,目标和火,然后按下<kbd>E</kbd>它是作为一个功能性起点,并展示了<code>DPT_SiegeWeapon</code>API. 您预计将取代或扩展为您自己的项目。</p>
+<div class="tip"><strong>这是一个Demo脚本。</strong>它完全通过公共 API 驱动武器(<code>Traverse()</code>,<code>Elevate()</code>,<code>Fire()</code>,<code>AdjustLaunchSpeed()</code>)并且不包含武器逻辑自己的. 随时交换它为自己的控制器,而无需修改<code>DPT_SiegeWeapon</code>.</div>
+<h3>检视器字段</h3>
+<p>控制器本地使用现代的单位输入系统通过<code>InputActionReference</code>变量,完全从硬编码的密钥中分解包。 你必须将行动资产地图到相应的检视器插槽,并确保一个<code>PlayerInput</code>组件在你的场景中活跃,以驱动输入。</p>
+<table>
+<thead><tr><th style="width:26%;">属性</th><th>说明</th></tr></thead>
+<tbody>
+<tr><td><strong>Input Actions</strong></td><td>需要的动作是 <code>Interact</code>、<code>Move</code>（Vector2）、<code>Look</code>（Vector2）、<code>Fire</code>、<code>Reload</code>、<code>Zoom</code>、<code>Toggle Auto-Reload</code> 和 <code>Toggle Auto-Fire</code>。</td></tr>
+<tr><td><strong>Player Camera</strong></td><td>用于选择武器的射线检测，也是在接管时移动到武器座位的相机。未指定时使用 <code>Camera.main</code>。</td></tr>
+<tr><td><strong>Interaction Distance</strong></td><td>玩家看向武器时可以接管的最远距离（m）。默认值为 5 m。</td></tr>
+<tr><td><strong>Allow Chassis Movement</strong></td><td>启用后，移动输入会移动整台车架，适用于带轮武器。</td></tr>
+<tr><td><strong>Chassis Rotation Speed</strong></td><td>没有水平枢轴的武器收到水平输入时，车架的转速（度/秒）。默认值为每秒 45 度。</td></tr>
+<tr><td><strong>Mouse Sensitivity</strong></td><td>将视角变化传给 <code>Traverse()</code> 和 <code>Elevate()</code> 前乘用的倍率。</td></tr>
+<tr><td><strong>Power Adjustment Speed</strong></td><td>没有俯仰枢轴时，垂直视角输入改变发射力度的速度。速度范围由武器的 <code>minLaunchSpeed</code> 和 <code>maxLaunchSpeed</code> 限制。</td></tr>
+<tr><td><strong>Zoomed FOV</strong></td><td>按住 Zoom 动作时的相机目标视野角。</td></tr>
+<tr><td><strong>Zoom Speed</strong></td><td>相机在默认视野角与 Zoomed FOV 之间过渡的速度。</td></tr>
+</tbody>
+</table>
+<h3>相机接口集成（IControllableCamera）</h3>
+<p>要清洁地从您的特定字符控制器中解开封锁武器框架,拥有系统依赖于<code>IControllableCamera</code>界面. 简单地将此界面添加到您定制的播放器摄像机脚本(例如<code>public class MyCharacter : MonoBehaviour, IControllableCamera</code> )并实施<code>SetEnabled(bool state)</code>方法以冻结您的字符的运动。</p>
+<h2 id="screen-shake">相机与屏幕震动组件</h2>
+<p>要将视觉影响添加到你的封锁武器,包包含模块化屏幕冲击组件,这些部分完全从主要的武器控制器中分解,依靠公共 UnityEvents 发射。</p>
+<h3>发射时的屏幕震动</h3>
+<p><code>DPT_WeaponFireScreenShake</code>组件列入武器的<code>onProjectileLaunchEvent</code>,每次武器发射时都会发出环境摄像头冲击。</p>
+<table>
+<thead><tr><th style="width:26%;">属性</th><th>说明</th></tr></thead>
+<tbody>
+<tr><td><strong>Shake Magnitude</strong></td><td>相机的原始强度/距离。</td></tr>
+<tr><td><strong>Shake Duration</strong></td><td>冲击效果在几秒钟内持续多久</td></tr>
+<tr><td><strong>Shake Radius</strong></td><td>最远的距离从武器,可以感受到的冲击,强度下降线性向这个射线的边缘。</td></tr>
+<tr><td><strong>Is Possessed</strong></td><td>将此事通过您的玩家控制器掌握逻辑,以便玩家不会经历极端屏幕冲击,当他们是运行武器。</td></tr>
+</tbody>
+</table>
+<h3>相机震动接收器</h3>
+<p>为了让冲击实际移动玩家的视图,将 <code>DPT_CameraShakeReceiver</code> 组件直接附到播放器摄像头上,这款单曲式听器自动订阅武器射击事件(<code>DPT_WeaponFireScreenShake</code> )和火箭冲击事件(<code>DPT_ProjectileScreenShake</code> ),计算距离减轻,并应用当地位置折扣。</p>
+<div class="note"><strong>无缝融入:</strong> 武器和火箭射击模块都传递了一个静态事件,其中包含其癫痫中心和射击参数。</div>
+<h2 id="breakable-props">可破坏道具（DPT_BreakableProp）</h2>
+<p><code>DPT_BreakableProp</code>组件是一个精致的脚本,专为静态破坏性物体如毛巾、壁垒和弹药切割而设计,它使用相同的分裂物理学、手动音频任务和自动清洁习惯作为主要的Siege武器控制器,但切断了所有针对和射击状态机器以获得简单的步骤的最大性能。</p>
+<h3>快速设置</h3>
+<ol>
+<li>在预制件的根对象上添加 <code>DPT_BreakableProp</code> 和 Collider。</li>
+<li>将完好状态的网格指定给 <strong>Pristine Meshes</strong>，将碎片的根对象指定给 <strong>Broken Parents</strong>。</li>
+<li>在 <strong>Audio &amp; VFX</strong> 中指定已配置为空间 3D 音效的 AudioSource，再向 <strong>Break Sounds</strong> 添加音频。</li>
+<li>按道具材质和呈现效果调整 <strong>Max Health</strong>、<strong>Explosion Force</strong> 和 <strong>Time Before Cleanup</strong>。</li>
+</ol>
+<h3>检视器参考</h3>
+<h4>外观、耐久值与伤害</h4>
+<table>
+<thead><tr><th style="width:26%;">属性</th><th>说明</th></tr></thead>
+<tbody>
+<tr><td><strong>Pristine Meshes / Broken Parents</strong></td><td>普里斯汀的面板在断裂时隐藏,破碎的父母被激活以模拟分裂。</td></tr>
+<tr><td><strong>Max Health</strong></td><td>武器的最大耐久值。<code>HealthNormalised</code> 返回 0 到 1 之间的当前比例，可用于界面或材质效果。</td></tr>
+<tr><td><strong>Break On Impact</strong></td><td>启用后，与其他 Rigidbody 碰撞可能破坏武器。</td></tr>
+<tr><td><strong>Simulated Ramming Speed</strong></td><td>模拟速度(m/s)应用于一个动态车辆(如驱动的弹道车)在这个冲击时。</td></tr>
+<tr><td><strong>Push Non Prop Objects</strong></td><td>如果是真的,则适用于所有附近的硬体的爆炸力,而不仅仅是封锁。</td></tr>
+</tbody>
+</table>
+<h4>攻击行为</h4>
+<table>
+<thead><tr><th style="width:26%;">属性</th><th>说明</th></tr></thead>
+<tbody>
+<tr><td><strong>Apply Damage On Contact</strong></td><td>如果是真的,这个防火器会对其它破坏性物品或它击中的封锁武器造成损害。</td></tr>
+<tr><td><strong>Contact Damage</strong></td><td>对其他物体造成的损害。</td></tr>
+</tbody>
+</table>
+<h4>破坏物理与破碎底座</h4>
+<table>
+<thead><tr><th style="width:26%;">属性</th><th>说明</th></tr></thead>
+<tbody>
+<tr><td><strong>Explosion Force / Radius</strong></td><td>放射性冲动在破坏时应用于所有废物。</td></tr>
+<tr><td><strong>Explosion Y Offset</strong></td><td>垂直的反对,以便内部爆炸起源。</td></tr>
+<tr><td><strong>Momentum Transfer</strong></td><td>到来物体的速度多少转移到飞行废物。</td></tr>
+<tr><td><strong>Broken Base Pieces</strong></td><td>Debris 硬体被视为结构“基础”的碎片,它们获得减少爆炸力并在冲击中停留。</td></tr>
+<tr><td><strong>Base Force Multiplier</strong></td><td>强度多重器仅适用于基/结构部件。</td></tr>
+<tr><td><strong>Time Before Cleanup / Sink Speed</strong></td><td>垃圾在物理冻结之前留在现场多久,并清洁地沉浸在地面上。</td></tr>
+<tr><td><strong>Destroy On Cleanup</strong></td><td>如果是真的,GameObject在沉没后完全被摧毁;如果是假的,则被禁用。</td></tr>
+</tbody>
+</table>
+<h4>声音、视觉效果与事件</h4>
+<table>
+<thead><tr><th style="width:26%;">属性</th><th>说明</th></tr></thead>
+<tbody>
+<tr><td><strong>Audio Source</strong></td><td>使用的 AudioSource 组件播放了中断和接触声音。</td></tr>
+<tr><td><strong>Particle Destroy VFX</strong></td><td>粒子VFX在破坏的前置位置上安装。</td></tr>
+<tr><td><strong>Break Sounds</strong></td><td>听起来在打破的 ⁇ 子时播放。</td></tr>
+<tr><td><strong>Contact Sounds</strong></td><td>播放的声音,当这个 prop处理接触损害到另一个对象时。</td></tr>
+<tr><td><strong>Always Play Contact Sound</strong></td><td>如果是真的,接触声音在每个碰撞上播放;如果是假的,它只在损害被处理到有效的目标时播放。</td></tr>
+<tr><td><strong>Pitch Variance</strong></td><td>随机地板波动适用于音频播放(0至0.5)。</td></tr>
+<tr><td><strong>onDamagedEvent</strong></td><td>随时随地,随时随地,随时随地,随时随地,随时随地。</td></tr>
+<tr><td><strong>onDestroyedEvent</strong></td><td>放弃,当前线达到0健康和断裂时。</td></tr>
+</tbody>
+</table>
+<h3>脚本 API</h3>
+<p>从您的自定义投射或播放器脚本中与 Breakable Prop 互动是简单的:</p>
+<table>
+<thead><tr><th style="width:40%;">方法</th><th>说明</th></tr></thead>
+<tbody>
+<tr><td><code>TakeDamage(float amount, Vector3 hitPoint, Vector3 hitDirection = default)</code></td><td>如果健康达到0点, ⁇ 射击,爆炸集中在附近。<code>hitPoint</code>.<code>hitDirection</code>转移动力到破碎的碎片。</td></tr>
+<tr><td><code>DestroyProp()</code></td><td>它超越健康,并立即从中心取出喷雾,考虑到<code>explosionYOffset</code>。</td></tr>
+</tbody>
+</table>
+<h2 id="compatibility">兼容性与集成</h2>
+<h3>与 Interactive Props 共用的功能</h3>
+<p><code>DPT_SiegeWeapon</code> 分享其分裂、废物清洁和物理设置与 <code>DPT_InteractiveProp</code>. 如果您已经使用 Interactive Props,则相应的 Inspector 选项将看起来熟悉。</p>
+<h3>输入系统兼容性</h3>
+<p><code>DPT_SiegeWeaponController</code>正确的对抗遗产<code>UnityEngine.Input</code>火焰和新<code>UnityEngine.InputSystem</code>正确的路径在编辑时间自动选择<code>#if ENABLE_INPUT_SYSTEM</code>在生产中,不合格<code>enableDirectInput</code>并从自己的控制器驱动武器API。</p>
+<h3>对象池（恢复碎片）</h3>
+<p>呼叫<code>ResetWeapon()</code>重复使用合并的例子之前,它恢复了初始武器状态,并将分离的废物放回其起始位置。<strong>Destroy On Cleanup</strong>如果物品需要为游泳池提供。</p>
+<hr class="divider"/>
+<h2 id="support">支持与联系</h2>
+<p>如需技术支持或报告问题，请使用 DPT Games 联系表单。</p>
+<p>需要定制技术美术服务时，也可以用同一表单说明需求。</p>
+<div class="note"><strong>电子邮件联系:</strong> <br/> 要解决问题、错误报告、出版商许可和自由职业查询,请使用 <strong><a href="https://dptgames.github.io/#contact">Contact Form on the DPT Games Hub</a></strong>。</div>
+<div class="note"><strong>公联区分:</strong> <br/> 虽然联系表格是直接帮助问题的最佳方式,您也欢迎加入 <strong><a href="https://discord.gg/EkQykfzP5X" target="_blank">Discord Server</a></strong> 分享反馈并与其他用户联系。</div>
+<!-- Cloudflare Web Analytics --><script data-cf-beacon='{"token": "8e179a1cf8eb4d4abe8a988a18e4a97b"}' src="https://static.cloudflareinsights.com/beacon.min.js" type="module"></script><!-- End Cloudflare Web Analytics -->
+</body>
+</html>

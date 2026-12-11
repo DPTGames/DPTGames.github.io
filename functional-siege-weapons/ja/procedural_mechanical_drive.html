@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+
+<html lang="ja">
+<head>
+<meta charset="utf-8"/>
+<title>DPT Games 攻城兵器：プロシージャル機構ドライブ</title>
+<style>
+        *, *::before, *::after { box-sizing: border-box; }
+        @page { size: A4; margin: 15mm 15mm; background-color: #0f172a; }
+        body {
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            color: #f8fafc;
+            background-color: #0f172a;
+            margin: 0; padding: 40px;
+            font-size: 11pt; line-height: 1.5;
+        }
+        h1, h2, h3 { color: #38bdf8; margin-bottom: 10px; }
+        h1 { font-size: 26pt; border-bottom: 2px solid #1e293b; padding-bottom: 10px; margin-top: 0; color: #bae6fd; }
+        h2 { font-size: 16pt; background-color: #1e293b; padding: 8px 12px; border-left: 5px solid #38bdf8; page-break-after: avoid; margin-top: 25px; }
+        h3 { font-size: 13pt; page-break-after: avoid; color: #7dd3fc; margin-top: 20px; }
+        p { margin: 0 0 12px 0; }
+        table { width: 100%; border-collapse: collapse; margin: 15px 0; page-break-inside: auto; }
+        tr { page-break-inside: avoid; }
+        th, td { border: 1px solid #334155; padding: 10px; text-align: left; vertical-align: top; }
+        th { background-color: #1e293b; color: #7dd3fc; font-weight: bold; font-size: 10.5pt; }
+        td { background-color: #0f172a; }
+        td strong { color: #bae6fd; }
+        ul, ol { margin: 10px 0 15px 0; padding-left: 25px; }
+        li { margin-bottom: 6px; }
+        .subtitle { font-size: 14pt; color: #94a3b8; margin-bottom: 25px; font-style: italic; }
+        .note { background-color: #1e293b; border-left: 4px solid #10b981; padding: 12px; margin: 15px 0; page-break-inside: avoid; }
+        .warning { background-color: #1e293b; border-left: 4px solid #ef4444; padding: 12px; margin: 15px 0; page-break-inside: avoid; }
+        code, pre { font-family: 'Consolas', 'Courier New', monospace; background-color: #020617; color: #a5f3fc; border-radius: 4px; font-size: 10pt; }
+        code { padding: 2px 5px; }
+        .troubleshooting-q { font-weight: bold; color: #bae6fd; margin-top: 15px; margin-bottom: 5px; page-break-after: avoid; }
+        .troubleshooting-a { margin-bottom: 15px; }
+          .divider {
+            border: 0;
+            height: 1px;
+            background: #1e293b;
+            margin: 30px 0;
+        }
+
+ .note a {
+        color: #38bdf8;
+        text-decoration: none; 
+        transition: color 0.2s ease-in-out;
+    }
+
+    .note a:hover {
+        color: #7dd3fc;
+        text-decoration: underline; 
+    }
+        a:link, a:visited { color: #7dd3fc; }
+        a:hover, a:focus-visible { color: #e0f2fe; }
+        a:focus-visible { outline: 2px solid #7dd3fc; outline-offset: 3px; }
+    </style>
+</head>
+<body>
+<nav style="background: #1e293b; padding: 10px; border-bottom: 2px solid #38bdf8; margin-bottom: 20px;">
+<a href="https://dptgames.github.io/" style="color: #38bdf8; margin-right: 15px;">← DPT Games ホームページ</a>
+<span style="color: #64748b;">|</span>
+<a href="index.html" style="color: #f8fafc; margin-left: 15px; margin-right: 15px;">DPT Games 機能付き攻城兵器</a>
+<a href="breakable_props.html" style="color: #f8fafc; margin-left: 15px; margin-right: 15px;">破壊可能な小物</a>
+<a href="projectiles.html" style="color: #f8fafc; margin-right: 15px;">投射物システム</a>
+<a href="projectile_surface_impact.html" style="color: #f8fafc; margin-right: 15px;">投射物の着弾エフェクト</a>
+<a href="procedural_mechanical_drive.html" style="color: #f8fafc; margin-right: 15px;">プロシージャル機構ドライブ</a>
+<a href="rope_anchor.html" style="color: #f8fafc; margin-right: 15px;">ロープアンカー</a>
+<a href="cannon_barrel_heat.html" style="color: #f8fafc;">砲身の加熱表現</a>
+<div aria-label="言語" class="language-switcher" style="display:flex; flex-wrap:wrap; gap:1em; padding-top:.65em"><a href="../procedural_mechanical_drive.html" hreflang="en" lang="en" style="color:#a5f3fc">English</a><a aria-current="page" href="../ja/procedural_mechanical_drive.html" hreflang="ja" lang="ja" style="color:#a5f3fc">日本語</a><a href="../ko/procedural_mechanical_drive.html" hreflang="ko" lang="ko" style="color:#a5f3fc">한국어</a><a href="../zh-cn/procedural_mechanical_drive.html" hreflang="zh-CN" lang="zh-CN" style="color:#a5f3fc">简体中文</a></div></nav>
+<h1>DPT_ProceduralMechanicalDrive</h1>
+<div class="subtitle"><code>DPT_ProceduralMechanicalDrive</code> は、兵器の移動や照準に合わせて、装飾用の部品の位置、回転、スケールを動かします。車輪やハンドルを連動させるほか、重力に沿う振り子も設定できます。</div>
+<div style="background-color: #1e293b; padding: 15px; border-radius: 6px; margin-bottom: 30px; border: 1px solid #334155; line-height: 1.8;"><strong style="color: #38bdf8; display: block; margin-bottom: 8px;">スピードナビゲーション:</strong> <a href="#inspector-config" style="color: #a5f3fc; margin-right: 20px; text-decoration: none;">検察官の財産</a> <a href="#tech-architecture" style="color: #a5f3fc; margin-right: 20px; text-decoration: none;">テクニカル建築</a> <a href="#practical-assembly" style="color: #a5f3fc; margin-right: 20px; text-decoration: none;">会議設定</a> <a href="#troubleshooting" style="color: #a5f3fc; text-decoration: none;">トラブル解決</a> <a href="#support" style="color: #a5f3fc; margin-right: 20px; text-decoration: none;">サポート</a></div>
+<h2 id="inspector-config">Inspector の設定項目</h2>
+<h3>機構の可動部品リスト</h3>
+<p><code>MechanicalElement</code>ブロックの範囲を処理し、プレハブ階級内の異なる化粧品サブメッシュオブジェクトをターゲットにします。</p>
+<table>
+<thead>
+<tr>
+<th style="width: 30%;">項目</th>
+<th>説明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Element Label</strong></td>
+<td>Unity Inspector レイアウト内のエントリーを組織および名称するために使用される説明テキスト ストリップは、簡単な変更のための Unity Inspector レイアウトです。</td>
+</tr>
+<tr>
+<td><strong>Target Transform</strong></td>
+<td>シーンは、動くサブメシュの地質学コンテナ(例えば、ギャラリー、クラック、ワームスクロウ、バルーフ、または対重腕)を参照します。</td>
+</tr>
+<tr>
+<td><strong>Tracking Source</strong></td>
+<td>要素が武器の垂直フィッチ(<code>Elevation</code>)または水平ヤウ(<code>Traverse</code>)に直接反応するかどうかを決定します。</td>
+</tr>
+<tr>
+<td><strong>Drive Mode</strong></td>
+<td><ul><li><code>ContinuousRotation</code>: 照準の上下変化にギア比を掛けて連続回転させます。ハンドルや巻き取りドラム向けです。</li><li><code>MappedRotation</code>: 基準角度から最大角度までなめらかに補間します。ねじりアームやレバーのリンクに使えます。</li><li><code>MappedTranslation</code>: ローカル軸に沿って位置を補間します。伸縮する仰角ネジやピストンロッド向けです。</li><li><code>MappedScale</code>: 選んだローカル軸に沿って長さをなめらかに変えます。ばね、ロープ、ふいごなどに使えます。</li></ul></td>
+</tr>
+<tr>
+<td><strong>Local Axis</strong></td>
+<td>地元方向ベクター(方向マスク)は、変換の変更が処理されている周りまたは周りに。</td>
+</tr>
+<tr>
+<td><strong>Multiplier</strong></td>
+<td>変化の大きさを決めます。回転ではギア比または角度、移動では最大移動量（m）、拡縮では伸び縮みの倍率に使います。</td>
+</tr>
+</tbody>
+</table>
+<h3>重力方向に沿う部品（振り子）</h3>
+<p>ダイナミックな物理学に基づくスウェイと下向きの調和を計算し、自由に吊るすべき物体(対重、スリング、ランター)のために。</p>
+<table>
+<thead>
+<tr>
+<th style="width: 30%;">項目</th>
+<th>説明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Label</strong></td>
+<td>この特定のペンダルムを特定するために使用されたストレッチ UnityEventまたはアニメーションイベントを通じてこの要素をターゲットにするために重要な <code>PausePendulumByLabel</code> を使用します。</td>
+</tr>
+<tr>
+<td><strong>Target Transform</strong></td>
+<td>重力調和によって動かされる吊り物体は、通常、空っぽの親変換でなければなりません。</td>
+</tr>
+<tr>
+<td><strong>Sway Sensitivity</strong></td>
+<td>世界空間の動きに対する反応で体重がどれほど攻撃的に振り回されるか? ネガティブな値を使用して動きの方向を変える。</td>
+</tr>
+<tr>
+<td><strong>Gravity Tension &amp; Damping</strong></td>
+<td>緊張は、オブジェクトがどのように強力に真の下向きのリラックスに戻るかをコントロールします。</td>
+</tr>
+<tr>
+<td><strong>Swing Clamps &amp; Locks</strong></td>
+<td><code>Max Swing Angle X/Z</code>はフレームを通してクリップするのを防ぐために振動の限界を制限します. <code>Disable Z Rotation</code>は完全に2Dプラナールフィッチへの移動を制限します。</td>
+</tr>
+<tr>
+<td><strong>Animated Child</strong></td>
+<td>アニメーターが子オブジェクト(例えば、視覚的なラップ)を動かすと、このスクリプトが非アニメされた親のピートを動かしている場合、ここに子供を割り当てます。</td>
+</tr>
+<tr>
+<td><strong>Recovery Duration</strong></td>
+<td>アニメーターの最終フレームから順調なスペリックインターポレーション(Slerp)を実行するために使用された2秒間の期間は、プロセス上下重力状態に戻り、視覚的なポップを排除します。</td>
+</tr>
+</tbody>
+</table>
+<h3>車輪の設定</h3>
+<p>モバイルプラットフォーム向けの自動車回転を管理し、直訳メトリックと回転スポット回転デルタの両方を統合します。</p>
+<table>
+<thead>
+<tr>
+<th style="width: 30%;">項目</th>
+<th>説明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Left Wheels</strong></td>
+<td>チェスフレーム構造の左側に割り当てられたすべての車輪を代表する変換の連続。</td>
+</tr>
+<tr>
+<td><strong>Right Wheels</strong></td>
+<td>チェスフレーム構造の右側に割り当てられたすべての車輪を代表する変換の連続。</td>
+</tr>
+<tr>
+<td><strong>Wheel Diameter</strong></td>
+<td>車輪メッシュの直径（m）。モデルの寸法に合わせると、移動時に車輪が地面を滑るように見えるのを防げます。</td>
+</tr>
+<tr>
+<td><strong>Track Width</strong></td>
+<td>左と右の車輪セットの間で測定された側面距離は、ステーションポイント回転中に差異速度計算を制御します。</td>
+</tr>
+</tbody>
+</table>
+<h3>移動時のサウンド設定</h3>
+<p>統合されたリアルタイムのダイナミックロコモーションロープチャンネルを制御します. オーディオ機能は、オーディオカットやクリップコンテキストの過書きバグを防ぐために武器行動から独立して動作します。</p>
+<table>
+<thead>
+<tr>
+<th style="width: 30%;">項目</th>
+<th>説明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Loop Source</strong></td>
+<td>移動ループ専用の補助 <code>AudioSource</code>。指定すると、発射シーケンス中に兵器側のスクリプトが移動音を上書きしません。空欄の場合は既存の補助ソースを探し、なければ追加します。</td>
+</tr>
+<tr>
+<td><strong>Locomotion Loop</strong></td>
+<td>台車の移動中に繰り返し再生する、切れ目のないサウンドクリップです。木のきしみや金属部品の音などを使えます。</td>
+</tr>
+<tr>
+<td><strong>Max Audio Speed</strong></td>
+<td>移動ループが最大の音量とピッチに達する移動速度（m/s）。既定値は 4 m/s です。</td>
+</tr>
+<tr>
+<td><strong>Audio Volume Smoothing</strong></td>
+<td>急な加減速に音量とピッチが追従する速さを決める補間係数。既定値は 5 です。</td>
+</tr>
+</tbody>
+</table>
+<h3>照準時の機構音の設定</h3>
+<p>継続的な操作トラッキングオーディオキャップを管理し、トレート・クロスとバレルの高さの調整に取り組み、反応をターゲットに分離し、差別的な行動を引き起こす。</p>
+<table>
+<thead>
+<tr>
+<th style="width: 30%;">項目</th>
+<th>説明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Aim Source</strong></td>
+<td><code>AudioSource</code>の専用ターゲットコンポーネントのための明確なInspector任務スロット。このチャンネルで継続的な回転オーディオを隔離すると、トラッキング変更が銃火や再装填発射器などの主な行動を妨げたり切断したりするのを防ぐ。</td>
+</tr>
+<tr>
+<td><strong>Aim Loop</strong></td>
+<td>無線ローピングオーディオ・アセット・クリップは、機械的な振動、内部のギャラリーの振動、鉄のクランストレッチ、またはアクティブな武器調整の間に構造的な圧力を表しています。</td>
+</tr>
+<tr>
+<td><strong>Aim Audio Smoothing</strong></td>
+<td>照準の動作中と停止時の間で、音量とピッチをなめらかに変える補間速度です。音が突然鳴ったり途切れたりするのを防ぎます。既定値は 8 です。</td>
+</tr>
+</tbody>
+</table>
+<h2 id="tech-architecture">動作の仕組み</h2>
+<ul>
+<li><strong>見た目とゲーム処理の分離:</strong> 可動部品の表示は、発射、耐久値、入力とは別のコンポーネントで扱います。兵器と同じオブジェクトに追加でき、見た目の違いを作るために兵器側のコードを変える必要はありません。</li>
+<li><strong>振り子と Animator の切り替え:</strong> <code>PausePendulumByLabel</code> は重力計算を止め、親 Transform をプレハブの初期状態に戻します。発射中は Animator が子オブジェクトを単独で動かせるため、Transform の制御が競合しません。</li>
+<li><strong>振り子への復帰:</strong> <code>ResumePendulumByLabel</code> は、アニメーション最終フレームでの子メッシュのワールド回転を取得します。<strong>Recovery Duration</strong> の間、SmoothStep を使った球面補間で重力による動きに戻します。</li>
+<li><strong>初期値を基準に計算:</strong> 初期化時に <code>initialLocalPosition</code>、<code>initialLocalRotation</code>、<code>initialLocalScale</code> を保存します。毎フレームの差分を重ねず初期値を基準にすることで、誤差が蓄積しにくくなります。</li>
+<li><strong>車輪の回転:</strong> Transform の前方ベクトルとの <code>Vector3.Dot</code> で移動距離を測り、<code>Mathf.DeltaAngle</code> で向きの変化を求めます。この二つから車輪の回転を計算します。</li>
+<li><strong>仰角ピボットがない場合:</strong> 親の兵器に <code>elevationPivot</code> がなく、ゲーム内の発射速度が変化する場合は、強さに応じて部品の回転を一周へ割り当てます（<code>t * 360f</code>）。固定角のモデルのハンドルなどに使えます。</li>
+<li><strong>速度に応じた移動音:</strong> 入力イベントとは別に、毎フレームのワールド位置から速度を求めます。音量は <code>maxAudioSpeed</code> に対する速度の比で 0 から 1 まで変わり、ピッチは 0.75 倍から 1.25 倍まで変わります。停止すれば無音に戻ります。</li>
+<li><strong>移動音と照準音の分離:</strong> 車輪のループと照準機構のループに別の <code>AudioSource</code> を使います。これらのループ更新で、発射や再装填の単発音が途中で止まることはありません。</li>
+<li><strong>大きな位置変化の保護:</strong> フレーム間の移動量の二乗が <code>25f</code> を超えると、車輪の計算を一時停止し音をミュートします。たとえば <code>ResetWeapon()</code> で位置が飛んだとき、車輪が急回転したり音が跳ねたりするのを防ぎます。</li>
+<li><strong>破壊時の停止:</strong> 本体が <code>Destroyed</code> になると更新を止め、ループ音をすぐ切ります。離れた破片の Rigidbody はそのまま物理演算で動きます。</li>
+</ul>
+<h2 id="practical-assembly">組み合わせの例</h2>
+<p>機械ドライバーは単一の一般的なスクリプトに依存しているので、独特のC#依存を生み出すことなくInspectorで先住民として古代の武器物理学の設定を簡単に複製できます。</p>
+<div class="note">
+<strong>Mobile Cannon Setup Example:</strong>
+<ol>
+<li>スクリプトを主な <code>DPT_SiegeWeapon</code> スクリプトコンポーネントと一緒にキャノンプレハブに接続します。</li>
+<li><strong>Left Wheels</strong>と<strong>Right Wheels</strong>の軸にチャッシスハブを割り当て、<strong>Wheel Diameter</strong>と<strong>Track Width</strong>の正確な資産メトリックを設定します。</li>
+<li><strong>Loop Source</strong>と<strong>Aim Source</strong>の所有物のスロットに次元オーディオソースコンポーネントを明確に割り当てます。</li>
+<li><strong>Locomotion Loop</strong> スロットに無線の木製のロープクリップを提供し、<strong>Aim Loop</strong> プロフェッショナル スロットにギャラリーグリングまたはクラックストレッチロープを割り当てます。</li>
+<li><strong>Handwheel</strong>のための要素ブロックを追加する: <code>ContinuousRotation</code>にドライブモードを設定し、<code>1, 0, 0</code>(地元右)にローカルエクス、<code>5</code>にマルチアップします。</li>
+<li><strong>Worm Screw Support</strong>のための要素ブロックを追加する: <code>MappedTranslation</code>にドライブモードを設定し、<code>0, 1, 0</code>(ローカルアップ)、および<code>0.25</code>へのマルチプレイヤーを設定します。</li>
+</ol>
+</div>
+<div class="note">
+<strong>Torsion Catapult Setup Example:</strong>
+<ol>
+<li><strong>Throwing Arm Tensioner Ropes</strong>のためのアレージスロットを追加する: <code>MappedScale</code>にドライブモードを設定し、<code>0, 0, 1</code>(ローカルフロント)にローカルエースを設定し、<code>0.3</code>にマルチアップします。</li>
+<li>サイド <strong>Winch Crank Wheel</strong> にアレージ スロットを追加する: <code>ContinuousRotation</code> にドライブモードを設定し、 <code>-1, 0, 0</code> (変換された地元左) のローカル エクス、および <code>6</code> へのマルチプレイヤーを設定します。</li>
+<li><strong>Aim Loop</strong> パラメーターフィールドに動作する木製ストリームの振動オーディオロップを割り当て、正確な音響クラークを出すため、ウィンチは腕を後ろ向きに射撃ポジションに入ります。</li>
+</ol>
+</div>
+<div class="note">
+<strong>Trebuchet Sling (Gravity + Animator) Setup Example:</strong>
+<ol>
+<li><code>Arm</code> -&gt; <code>Sling_Pivot</code> (空) -&gt; <code>Sling_Ropes</code> (アニメーションビデオ) の階層を確保します。</li>
+<li>ペンデルム・アレイ(アレイ)で、アレイ<code>Sling_Pivot</code>へ へ へ へ<strong>Target Transform</strong>そして、<code>Sling_Ropes</code>へ へ へ へ<strong>Animated Child</strong>回復期間を設定する<code>0.25</code>.</li>
+<li>武器のUnityEventでは、<code>onFireEvent</code>を<code>PausePendulumByLabel</code>にリンクし、スリングのストレージラベルを通過します。</li>
+<li><code>onFireCompleteEvent</code>(またはonIdle / onReload)を<code>ResumePendulumByLabel</code>にリンクし、同じラベルを通過します。</li>
+<li>あなたのアニメーターでは、Firingから Idle に戻る移行期間が正確な <code>0</code> 秒に設定されていることを確認します。</li>
+</ol>
+</div>
+<h2 id="troubleshooting">トラブルシューティング</h2>
+<div class="troubleshooting-q">「私のスリングメッシュは、脚本が動いているときに「ダブルローテーション」が適用されたか、または後ろ向きに指標を示しています。</div>
+<div class="troubleshooting-a">これは「ダブル重力」です。スクリプトは親を下に指し示し、あなたのアイドルアニメーションは同時に子供を下に指し示し、回転をストックさせます。<code>0,0,0</code>脚本は、親の下向き重力に対処します。</div>
+<div class="troubleshooting-q">「ペンダルムは、FiringアニメーションからIdleに移行する際に暴力的にスナップまたはジャンプします。</div>
+<div class="troubleshooting-a"><strong>Animated Child</strong>のスロットを収容していることを確認して、脚本はメッシュがそのスウィングを終わらせた場所を知っています。<strong>Recovery Duration</strong>がゼロよりも大きいことを確認し、最も重要なことは、ユニットアニメーターをチェックして、フライト状態を離れる移行期間が<code>0</code>秒に設定されていることを確認します。</div>
+<div class="troubleshooting-q">「ハンドウェイはフィッチ転換の間に間違った方向に回っている」</div>
+<div class="troubleshooting-a"><code>Multiplier</code> 属性の信号を挿入する(例えば、<code>5</code> を <code>-5</code> に変更する)またはInspector ウィンドウ内の <code>Local Axis</code> 属性入力フィールドの調整値をフリップします。</div>
+<div class="troubleshooting-q">「チャシス車輪は、プラットフォームが前進するにつれて後ろ向きに回転している」</div>
+<div class="troubleshooting-a">デフォルトでは、スクリプトはローヤルの構成要素をその地元の相対的な<code>Vector3.right</code>軸に沿って回転します. あなたの個々のローヤルメッセージが、主な車両チェーシスのマザー構造と同じ方向に直面する彼らのピットフロアでモデル化されていることを確認してください。</div>
+<div class="troubleshooting-q">「チャッシウォールは、緊密な回転の間にスリップまたはスピードが速すぎる」</div>
+<div class="troubleshooting-a"><code>Track Width</code> 入力フィールド内の値を増やす. この値があなたの物理的な資産の配置に比べてあまりにも狭い場合は、デルタを変換し、線形ベクターを過剰に攻撃的に書き込み、視覚的なスリップを引き起こします。</div>
+<div class="troubleshooting-q">「位置またはターゲットのオーディオ切断を停止したり、銃が燃やしたり再装填を終えたりすると直ちに起動する」</div>
+<div class="troubleshooting-a"><strong>Loop Source</strong>と<strong>Aim Source</strong>のスロットに割り当てられた明確で別々のコンポーネントがあることを確認してください. 残りが空っぽで、脚本が自動的に戻ってきて、主な武器脚本とチャンネルを共有する場合、構造的なアクションコイズは継続的な機械回転フィードバックを書き直します。</div>
+<div class="troubleshooting-q">「エレベーションスクリーンまたはスケールオブジェクトは調和から飛び出したり、フレームを通してクリップしている」</div>
+<div class="troubleshooting-a">あなたのターゲットコンポーネントが最初のピヴォット位置を清潔にモデリングソフトウェアに設定していることを確認します. スクリプトは、ベースラインコーディネートアンカーとしてUnityシーンビュー内のスタートランキング場所を使用し、それは子供グループを手動でスケッチする線形移動パスを意味します。</div>
+<div class="troubleshooting-q">「コンポーネントは、固定砲のパワーパラメーターを変更する際に全く動かない」</div>
+<div class="troubleshooting-a"><code>minLaunchSpeed</code>と<code>maxLaunchSpeed</code>が物理的なエレベーションピオットなしで同じメトリックを持っている場合、あなたのインターポレーションの落下比率は解決できず、ゼロのフラット値を返します。</div>
+<hr class="divider"/>
+<h2 id="support">サポートとお問い合わせ</h2>
+<p>技術的な質問や不具合の報告は、DPT Games のお問い合わせフォームからお送りください。</p>
+<p>カスタムのテクニカルアート制作についても、同じフォームからご相談いただけます。</p>
+<div class="note"><strong>メール連絡先(すべてのサポートを好む):</strong> <br/> トラブル解決、バグレポート、出版者ライセンスおよびフリーランスのリクエストについては、<strong><a href="https://dptgames.github.io/#contact">Contact Form on the DPT Games Hub</a></strong> を使用してください。</div>
+<div class="note"><strong>DPTコミュニティ・ディスコード:</strong> <br/> 連絡フォームは問題に関する直接の助けを得るための最善の方法ですが、他のユーザーとフィードバックを共有し、接続するために <strong><a href="https://discord.gg/EkQykfzP5X" target="_blank">Discord Server</a></strong> に加わることを歓迎します。</div>
+</body>
+</html>

@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+
+<html lang="ja">
+<head>
+<meta charset="utf-8"/>
+<title>DPT Games 攻城兵器：ロープアンカー</title>
+<style>
+        *, *::before, *::after { box-sizing: border-box; }
+        @page { size: A4; margin: 15mm 15mm; background-color: #0f172a; }
+        body {
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            color: #f8fafc;
+            background-color: #0f172a;
+            margin: 0; padding: 40px;
+            font-size: 11pt; line-height: 1.5;
+        }
+        h1, h2, h3, h4 { color: #38bdf8; margin-bottom: 10px; }
+        h1 { font-size: 26pt; border-bottom: 2px solid #1e293b; padding-bottom: 10px; margin-top: 0; color: #bae6fd; }
+        h2 { font-size: 16pt; background-color: #1e293b; padding: 8px 12px; border-left: 5px solid #38bdf8; page-break-after: avoid; margin-top: 25px; }
+        h3 { font-size: 13pt; page-break-after: avoid; color: #7dd3fc; margin-top: 20px; }
+        p { margin: 0 0 12px 0; }
+        table { width: 100%; border-collapse: collapse; margin: 15px 0; page-break-inside: auto; }
+        tr { page-break-inside: avoid; }
+        th, td { border: 1px solid #334155; padding: 10px; text-align: left; vertical-align: top; }
+        th { background-color: #1e293b; color: #7dd3fc; font-weight: bold; font-size: 10.5pt; }
+        td { background-color: #0f172a; }
+        td strong { color: #bae6fd; }
+        td code { font-size: 9.5pt; }
+        ul, ol { margin: 10px 0 15px 0; padding-left: 25px; }
+        li { margin-bottom: 6px; }
+        .subtitle { font-size: 14pt; color: #94a3b8; margin-bottom: 25px; font-style: italic; }
+        .note { background-color: #1e293b; border-left: 4px solid #10b981; padding: 12px; margin: 15px 0; page-break-inside: avoid; }
+        .warning { background-color: #1e293b; border-left: 4px solid #ef4444; padding: 12px; margin: 15px 0; page-break-inside: avoid; }
+        .perf { background-color: #0c1f12; border-left: 4px solid #4ade80; padding: 12px; margin: 15px 0; page-break-inside: avoid; }
+        .tip { background-color: #1a1a2e; border-left: 4px solid #a78bfa; padding: 12px; margin: 15px 0; page-break-inside: avoid; }
+        code, pre { font-family: 'Consolas', 'Courier New', monospace; background-color: #020617; color: #a5f3fc; border-radius: 4px; font-size: 10pt; }
+        code { padding: 2px 5px; }
+        pre { padding: 12px; margin: 10px 0; overflow-x: auto; line-height: 1.6; }
+        .divider { border: none; border-top: 1px solid #1e293b; margin: 30px 0; }
+        .troubleshooting-q { font-weight: bold; color: #bae6fd; margin-top: 15px; margin-bottom: 5px; page-break-after: avoid; }
+        .troubleshooting-a { margin-bottom: 15px; }
+         .note a {
+        color: #38bdf8;
+        text-decoration: none; 
+        transition: color 0.2s ease-in-out;
+    }
+
+    .note a:hover {
+        color: #7dd3fc;
+        text-decoration: underline; 
+    }
+        a:link, a:visited { color: #7dd3fc; }
+        a:hover, a:focus-visible { color: #e0f2fe; }
+        a:focus-visible { outline: 2px solid #7dd3fc; outline-offset: 3px; }
+    </style>
+</head>
+<body>
+<nav style="background: #1e293b; padding: 10px; border-bottom: 2px solid #38bdf8; margin-bottom: 20px;">
+<a href="https://dptgames.github.io/" style="color: #38bdf8; margin-right: 15px;">← DPT Games ホームページ</a>
+<span style="color: #64748b;">|</span>
+<a href="index.html" style="color: #f8fafc; margin-left: 15px; margin-right: 15px;">DPT Games 機能付き攻城兵器</a>
+<a href="breakable_props.html" style="color: #f8fafc; margin-left: 15px; margin-right: 15px;">破壊可能な小物</a>
+<a href="projectiles.html" style="color: #f8fafc; margin-right: 15px;">投射物システム</a>
+<a href="projectile_surface_impact.html" style="color: #f8fafc; margin-right: 15px;">投射物の着弾エフェクト</a>
+<a href="procedural_mechanical_drive.html" style="color: #f8fafc; margin-right: 15px;">プロシージャル機構ドライブ</a>
+<a href="rope_anchor.html" style="color: #f8fafc; margin-right: 15px;">ロープアンカー</a>
+<a href="cannon_barrel_heat.html" style="color: #f8fafc;">砲身の加熱表現</a>
+<div aria-label="言語" class="language-switcher" style="display:flex; flex-wrap:wrap; gap:1em; padding-top:.65em"><a href="../rope_anchor.html" hreflang="en" lang="en" style="color:#a5f3fc">English</a><a aria-current="page" href="../ja/rope_anchor.html" hreflang="ja" lang="ja" style="color:#a5f3fc">日本語</a><a href="../ko/rope_anchor.html" hreflang="ko" lang="ko" style="color:#a5f3fc">한국어</a><a href="../zh-cn/rope_anchor.html" hreflang="zh-CN" lang="zh-CN" style="color:#a5f3fc">简体中文</a></div></nav>
+<h1>DPT_RopeAnchor</h1>
+<div class="subtitle"><code>DPT_RopeAnchor</code> は、固定された土台とアニメーションで動く位置の間に、ロープ、鎖、帯などの見た目をつなぐためのコンポーネントです。距離と方向に合わせて部品を動かすので、スケールを手作業でアニメーションに入れる必要はありません。</div>
+<div style="background-color: #1e293b; padding: 15px; border-radius: 6px; margin-bottom: 30px; border: 1px solid #334155; line-height: 1.8;"><strong style="color: #38bdf8; display: block; margin-bottom: 8px;">スピードナビゲーション:</strong> <a href="#inspector-configuration" style="color: #a5f3fc; margin-right: 20px; text-decoration: none;">Inspector設定</a> <a href="#technical-architecture" style="color: #a5f3fc; margin-right: 20px; text-decoration: none;">テクニカル建築</a> <a href="#troubleshooting" style="color: #a5f3fc; margin-right: 20px; text-decoration: none;">トラブル解決のノート</a> <a href="#support" style="color: #a5f3fc; text-decoration: none;">サポート</a></div>
+<h2 id="inspector-configuration">Inspector の設定</h2>
+<h3>ロープの固定点リスト</h3>
+<p><code>RopeAnchor</code>ブロックの範囲を処理し、プレハブ階級内の異なる構造的な接続をターゲットにします。</p>
+<table>
+<thead>
+<tr>
+<th style="width: 30%;">項目</th>
+<th>説明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Rope Label</strong></td>
+<td>Unity Inspector レイアウト内のエントリーを組織および名称するために使用される説明テキスト ストリップは、簡単な変更のための Unity Inspector レイアウトです。</td>
+</tr>
+<tr>
+<td><strong>Rope Base</strong></td>
+<td>シーンはロープの静的出発点を参照します. すべての視覚地質(<code>LODGroup</code>メッセージを含む)は、この変換の下に直接浸透しなければなりません. スクリプトは、この母物体にすべての計算を適用します。</td>
+</tr>
+<tr>
+<td><strong>Target Anchor</strong></td>
+<td>空っぽのターゲットが動く動き構造(例えば、投げる腕)の内部に巣を変える。スクリプトはこのスペースコーディネートを使用してリアルタイムの距離と回転ベクターを計算します。</td>
+</tr>
+<tr>
+<td><strong>Length Axis</strong></td>
+<td>地元の軸(<code>X</code>、<code>Y</code>、または<code>Z</code>)は、割り当てられたロープメッシュのモデル化された長さを正確に下げる。</td>
+</tr>
+</tbody>
+</table>
+<h2 id="technical-architecture">動作の仕組み</h2>
+<ul>
+<li><strong>独立実行ループ:</strong> は、主な武器の追跡スクリプトから完全に分離され、独自の <code>LateUpdate</code> 通話内でのみ評価され、ユニットアニメーターがフレームポジションを完了した後にターゲットアンカーを完璧に追跡することを確保します。</li>
+<li><strong>自動距離キャッシング:</strong> <code>Awake</code> では、スクリプトは自動的にベースとターゲットアンカーの間で作成された距離を読み取ります。これは手動でリラックス長さ変数を入力する必要性を排除します.スクリプトは単にその出発距離に比例する軸をスケールします。</li>
+<li><strong>LOD グループ互換性:</strong> スペース操作(LookAt ルーティングおよび Axis Scaling)が指定された <code>ropeBase</code> 変換に直接適用されているため、<code>LODGroup</code> の階層のような地質構造は、カスタマイズされたレンダー参照を必要とせずに本質的にサポートされています。</li>
+</ul>
+<h2 id="troubleshooting">トラブルシューティング</h2>
+<div class="troubleshooting-q">「わたしの翼は、アンカーに向かって伸びる代わりに、平らな形に広がっている」</div>
+<div class="troubleshooting-a"><strong>Length Axis</strong>の特性が、あなたのロープメッシュがモデル化された地元の軸と完璧に一致していることを確認します. 3D モデルが Z 軸に沿って調和されている場合、スクリプトが Y 軸を伸ばすように指示されますが、メッシュは間違った方向でフラットまたは伸びます。</div>
+<hr class="divider"/>
+<h2 id="support">サポートとお問い合わせ</h2>
+<p>技術的な質問や不具合の報告は、DPT Games のお問い合わせフォームからお送りください。</p>
+<p>カスタムのテクニカルアート制作についても、同じフォームからご相談いただけます。</p>
+<div class="note"><strong>メール連絡先(すべてのサポートを好む):</strong> <br/> トラブル解決、バグレポート、出版者ライセンスおよびフリーランスのリクエストについては、<strong><a href="https://dptgames.github.io/#contact">Contact Form on the DPT Games Hub</a></strong> を使用してください。</div>
+<div class="note"><strong>DPTコミュニティ・ディスコード:</strong> <br/> 連絡フォームは問題に関する直接の助けを得るための最善の方法ですが、他のユーザーとフィードバックを共有し、接続するために <strong><a href="https://discord.gg/EkQykfzP5X" target="_blank">Discord Server</a></strong> に加わることを歓迎します。</div>
+</body>
+</html>

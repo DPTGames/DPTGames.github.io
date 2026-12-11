@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"/>
+<title>DPT Games 攻城武器：投射物表面撞击效果</title>
+<style>
+        *, *::before, *::after { box-sizing: border-box; }
+        @page { size: A4; margin: 15mm 15mm; background-color: #0f172a; }
+        body {
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            color: #f8fafc;
+            background-color: #0f172a;
+            margin: 0; padding: 40px;
+            font-size: 11pt; line-height: 1.5;
+        }
+        h1, h2, h3, h4 { color: #38bdf8; margin-bottom: 10px; }
+        h1 { font-size: 26pt; border-bottom: 2px solid #1e293b; padding-bottom: 10px; margin-top: 0; color: #bae6fd; }
+        h2 { font-size: 16pt; background-color: #1e293b; padding: 8px 12px; border-left: 5px solid #38bdf8; page-break-after: avoid; margin-top: 25px; }
+        h3 { font-size: 13pt; page-break-after: avoid; color: #7dd3fc; margin-top: 20px; }
+        p { margin: 0 0 12px 0; }
+        table { width: 100%; border-collapse: collapse; margin: 15px 0; page-break-inside: auto; }
+        tr { page-break-inside: avoid; }
+        th, td { border: 1px solid #334155; padding: 10px; text-align: left; vertical-align: top; }
+        th { background-color: #1e293b; color: #7dd3fc; font-weight: bold; font-size: 10.5pt; }
+        td { background-color: #0f172a; }
+        td strong { color: #bae6fd; }
+        td code { font-size: 9.5pt; }
+        ul, ol { margin: 10px 0 15px 0; padding-left: 25px; }
+        li { margin-bottom: 6px; }
+        
+        .subtitle { font-size: 14pt; color: #94a3b8; margin-bottom: 25px; font-style: italic; }
+        .subtitle-desc { font-size: 11pt; font-style: normal; display: block; margin-top: 5px; }
+        
+        .top-nav {
+            background: #1e293b;
+            padding: 10px;
+            border-bottom: 2px solid #38bdf8;
+            margin-bottom: 20px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            align-items: center;
+        }
+        .top-nav a { color: #f8fafc; text-decoration: none; }
+        .top-nav a:hover { text-decoration: underline; }
+        .top-nav a.home-link { color: #38bdf8; }
+        .top-nav .divider { color: #64748b; }
+
+        .quick-nav {
+            background-color: #1e293b;
+            padding: 15px;
+            border-radius: 6px;
+            margin-bottom: 30px;
+            border: 1px solid #334155;
+            line-height: 1.8;
+        }
+        .quick-nav strong {
+            color: #38bdf8;
+            display: block;
+            margin-bottom: 8px;
+        }
+        .quick-nav-links {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            list-style: none;
+            margin: 0;
+            padding: 0;
+        }
+        .quick-nav-links a { color: #a5f3fc; text-decoration: none; }
+        .quick-nav-links a:hover { text-decoration: underline; }
+        .note { background-color: #1e293b; border-left: 4px solid #10b981; padding: 12px; margin: 15px 0; page-break-inside: avoid; }
+        .warning { background-color: #1e293b; border-left: 4px solid #ef4444; padding: 12px; margin: 15px 0; page-break-inside: avoid; }
+        .perf { background-color: #0c1f12; border-left: 4px solid #4ade80; padding: 12px; margin: 15px 0; page-break-inside: avoid; }
+        .tip { background-color: #1a1a2e; border-left: 4px solid #a78bfa; padding: 12px; margin: 15px 0; page-break-inside: avoid; }
+    
+        code, pre { font-family: 'Consolas', 'Courier New', monospace; background-color: #020617; color: #a5f3fc; border-radius: 4px; font-size: 10pt; }
+        code { padding: 2px 5px; }
+        pre { padding: 12px; margin: 10px 0; overflow-x: auto; line-height: 1.6; }
+    
+        .divider { border: none; border-top: 1px solid #1e293b; margin: 30px 0; }
+        .troubleshooting-q { font-weight: bold; color: #bae6fd; margin-top: 15px; margin-bottom: 5px; page-break-after: avoid; }
+        .troubleshooting-a { margin-bottom: 15px; }
+ .note a {
+        color: #38bdf8;
+        text-decoration: none; 
+        transition: color 0.2s ease-in-out;
+    }
+
+    .note a:hover {
+        color: #7dd3fc;
+        text-decoration: underline; 
+    }
+        a:link, a:visited { color: #7dd3fc; }
+        a:hover, a:focus-visible { color: #e0f2fe; }
+        a:focus-visible { outline: 2px solid #7dd3fc; outline-offset: 3px; }
+    </style>
+</head>
+<body>
+<nav style="background: #1e293b; padding: 10px; border-bottom: 2px solid #38bdf8; margin-bottom: 20px;">
+<a href="https://dptgames.github.io/" style="color: #38bdf8; margin-right: 15px;">← DPT Games 首页</a>
+<span style="color: #64748b;">|</span>
+<a href="index.html" style="color: #f8fafc; margin-left: 15px; margin-right: 15px;">DPT Games 功能型攻城武器</a>
+<a href="breakable_props.html" style="color: #f8fafc; margin-left: 15px; margin-right: 15px;">可破坏道具</a>
+<a href="projectiles.html" style="color: #f8fafc; margin-right: 15px;">投射物系统</a>
+<a href="projectile_surface_impact.html" style="color: #f8fafc; margin-right: 15px;">投射物表面撞击效果</a>
+<a href="procedural_mechanical_drive.html" style="color: #f8fafc; margin-right: 15px;">程序化机械驱动</a>
+<a href="rope_anchor.html" style="color: #f8fafc; margin-right: 15px;">绳索锚点</a>
+<a href="cannon_barrel_heat.html" style="color: #f8fafc;">炮管热效应</a>
+<div aria-label="语言" class="language-switcher" style="display:flex; flex-wrap:wrap; gap:1em; padding-top:.65em"><a href="../projectile_surface_impact.html" hreflang="en" lang="en" style="color:#a5f3fc">English</a><a href="../ja/projectile_surface_impact.html" hreflang="ja" lang="ja" style="color:#a5f3fc">日本語</a><a href="../ko/projectile_surface_impact.html" hreflang="ko" lang="ko" style="color:#a5f3fc">한국어</a><a aria-current="page" href="../zh-cn/projectile_surface_impact.html" hreflang="zh-CN" lang="zh-CN" style="color:#a5f3fc">简体中文</a></div></nav>
+<h1>DPT_ProjectileSurfaceImpact</h1>
+<div class="subtitle"><code>DPT_ProjectileSurfaceImpact</code> 根据 Unity 碰撞层切换投射物的撞击效果和音效。可以分别为泥土、石头、木材和水设置效果，也可以指定裂纹、滚动痕迹等表面印记。</div>
+<nav aria-label="快速导航" class="quick-nav">
+<strong>Quick Navigation Reference:</strong>
+<ul class="quick-nav-links">
+<li><a href="#core-properties">核心属性</a></li>
+<li><a href="#layer-effects">层特定的效果</a></li>
+<li><a href="#cleanup-utility">Surface Mark Cleanup 功能</a></li>
+<li><a href="#workflow">设置与整合工作流</a></li>
+<li><a href="#support">支持</a></li>
+</ul>
+</nav>
+<div class="note"><strong>二层音频模型:核心项目性声音与表面调节器</strong><br/><br/>为了保存内存和顺序配置配置,影响音频分为两个操作部分:<br/><br/><strong>项目式音频插槽(基级):</strong>位于核心火箭前板(Boulder、Cannonball、Ballista Bolt)上,这座游泳池代表了火箭本身的普遍动力、质量和重量(例如,重型子弹底层或金属驱动裂缝)。<br/><strong>超级影响音频插槽(此模块):</strong>以背景为主,由<code>DPT_ProjectileSurfaceImpact</code>这代表了高频废物层或环境反应(例如,磨损木纤维,分裂岩石裂缝或空尘爆炸),专为特定目标物理层进行地图。</div>
+<h2 id="core-properties">核心属性</h2>
+<h3>效果映射</h3>
+<table>
+<thead>
+<tr>
+<th style="width: 30%;">属性</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Velocity Threshold</strong></td>
+<td>最低碰撞速度(m/s)是要发出专门的表面影响逻辑和视觉效果所需的,低速格雷被忽略(默认:2m/s)。</td>
+</tr>
+<tr>
+<td><strong>Default Spalling VFX Prefab</strong></td>
+<td>冲浪VFX在没有层特效应匹配表面击中时会影响,无论层设置如何,它被用作普遍的表面切割落后。</td>
+</tr>
+<tr>
+<td><strong>Default Surface Audio Clips</strong></td>
+<td>表面裂缝/深度声音在没有层相匹配时播放,这些声音与火箭的核心质量相结合。</td>
+</tr>
+</tbody>
+</table>
+<h3>自定义音效</h3>
+<table>
+<thead>
+<tr>
+<th style="width: 30%;">属性</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Pitch Variance</strong></td>
+<td>控制从表面影响声音添加或退缩的随机频率转换,以防止音频重复(默认: ±0.15)。</td>
+</tr>
+<tr>
+<td><strong>Hardness Pitch Influence</strong></td>
+<td>基于材料硬度,确定地板转换的强度. 积极值地图更硬的表面到更高的地板和软的表面到更低的地板。 默认值为 <code>0.1</code>。</td>
+</tr>
+</tbody>
+</table>
+<h3>滚动沟痕防弹跳</h3>
+<table>
+<thead>
+<tr>
+<th style="width: 30%;">属性</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Ground Check Radius</strong></td>
+<td>物理学的射线SphereCast用于捕捉地面,防止旋转滑板轨道中的视觉漏洞,如果重型滑板轻微脱离不平等的地面(默认情况:0.5)。</td>
+</tr>
+<tr>
+<td><strong>Ground Check Distance</strong></td>
+<td>向下旅行距离,SphereCast 评估以确认在旋转期间持续地面接触(默认: 0.6)。</td>
+</tr>
+<tr>
+<td><strong>Max Contact Gap Time</strong></td>
+<td>如果地面接触失去了更长时间(例如,泡沫器在一个差距上捕获空气或采取硬点),拖动跟踪清洁重新安装在下一个接触,而不是用捕捉标志的爆发打破差距(默认情况: 0.35 秒)。</td>
+</tr>
+<tr>
+<td><strong>Min Roll Distance To Trench</strong></td>
+<td>最小连续距离,火箭必须在开始挖掘一根火柴之前在地面上滚动,有助于防止火柴在错误滑落时跳动(默认情况: 1.5)。</td>
+</tr>
+</tbody>
+</table>
+<h3>滚动沟痕数量上限</h3>
+<table>
+<thead>
+<tr>
+<th style="width: 30%;">属性</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Limit Active Trench Marks</strong></td>
+<td>如果启用,则将此火箭所带的同时活跃旋转滑板标记数量关闭;当到达滑板时,最古老的滑板标记被摧毁,以便为最新点提供空间。</td>
+</tr>
+<tr>
+<td><strong>Max Active Trench Marks</strong></td>
+<td>只有在 <strong>Limit Active Trench Marks</strong> 启用时才使用,旋转的旋转标志的最大数量同时保持活力(默认情况:20)。</td>
+</tr>
+</tbody>
+</table>
+<h3>按层覆盖</h3>
+<table>
+<thead>
+<tr>
+<th style="width: 30%;">属性</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Horizontal Dot Threshold</strong></td>
+<td>定义层导向过滤器使用的水平对垂直表面的折叠点,<code>0.707</code>的值将代表一个准确的45度角度(默认:0.7)。</td>
+</tr>
+</tbody>
+</table>
+<h3>撞击视觉效果设置</h3>
+<table>
+<thead>
+<tr>
+<th style="width: 30%;">属性</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Scale VFX With Speed</strong></td>
+<td>动态规模分裂的粒子基于动态冲击速度。</td>
+</tr>
+<tr>
+<td><strong>VFX Scale Multiplier</strong></td>
+<td>基层变量适用于即时VFX。</td>
+</tr>
+<tr>
+<td><strong>Max Scale Velocity</strong></td>
+<td>速度,VFX达到其最大规模,缓慢的影响将发出较小的粒子爆炸。</td>
+</tr>
+<tr>
+<td><strong>Min Scale Multiplier</strong></td>
+<td>基线规模多元器适用于VFX,即使在非常低的碰撞速度。</td>
+</tr>
+<tr>
+<td><strong>Align VFX With Velocity</strong></td>
+<td>旋转粒子系统以与火箭的速度相匹配(平面对击落表面)。</td>
+</tr>
+<tr>
+<td><strong>Fire VFX Backwards</strong></td>
+<td>逆转速度调整,以便粉尘和废物喷射与旅行方向相反。</td>
+</tr>
+</tbody>
+</table>
+<h2 id="layer-effects">各层的专用效果</h2>
+<p>一个可扩展的序列将动态游戏层直接连接到背景化妆品反馈模块。</p>
+<h3>识别目标</h3>
+<table>
+<thead>
+<tr>
+<th style="width: 30%;">属性</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>LayerMask</strong></td>
+<td>具体的物理层,这种效果适用于。</td>
+</tr>
+<tr>
+<td><strong>Orientation Filter</strong></td>
+<td>通过冲击表面的粘贴过滤这种效果(例如,仅在平板地面上喷发克拉特,并仅在墙壁上切割)。</td>
+</tr>
+<tr>
+<td><strong>Surface Audio Clips</strong></td>
+<td>精确的音频池被分配模拟该材料类型的结构衰退。</td>
+</tr>
+</tbody>
+</table>
+<h3>覆盖反应</h3>
+<table>
+<thead>
+<tr>
+<th style="width: 30%;">属性</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Behavior Override</strong></td>
+<td>超越基型投射器的物理反应,当打击这个特定的层。选项包括<code>None</code>(默认投射器设置),<code>ForceShatter</code>,<code>ForcePenetrate</code>,<code>ForceStop</code>,<code>ForceEmbed</code>,<code>PreventEmbed</code> ,和<code>ForceBounce</code>。</td>
+</tr>
+<tr>
+<td><strong>Override Velocity Retention</strong></td>
+<td>只有在 <strong>Force Penetrate</strong> 被选中使用,超越投射器的默认速度保留多元(0.0 至 1.0)。</td>
+</tr>
+<tr>
+<td><strong>Override Embed Depth</strong></td>
+<td>只有在 <strong>Force Embed</strong> 被选中使用,它超越了火箭向此特定层旋转的深度。</td>
+</tr>
+<tr>
+<td><strong>Override Min Embed Depth</strong></td>
+<td>只有在 <strong>Force Embed</strong> 被选中使用,超过该层的默认最低内置深度边界;如果计算深度(速度规模后)落下此底,则该项目的线条或断裂而不是粘贴。</td>
+</tr>
+<tr>
+<td><strong>Override Bounce Multiplier</strong></td>
+<td>只有在 <strong>Force Bounce</strong> 被选中使用,在反射后将剩余的步枪速度加倍。</td>
+</tr>
+</tbody>
+</table>
+<h3>表面音效</h3>
+<table>
+<thead>
+<tr>
+<th style="width: 30%;">属性</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Surface Audio Clips</strong></td>
+<td>这些 <strong>替代</strong> 是当此输入相匹配时的默认表面音频剪辑,并且仍然在基板投射器的自己的影响旁边播放。</td>
+</tr>
+<tr>
+<td><strong>Material Hardness</strong></td>
+<td>感知的硬度/密度这个表面(0-2、默认1)。使用较低的值软/吸收材料(软,雪)和更高的值硬/响的材料(石头,金属)。这规模<em>两者</em>这个层自己的表面音频剪辑和基板的影响,并节点地板上或下匹配(见<strong>Hardness Pitch Influence</strong> ).随机每击地板喷雾器仍然来自组件的全球Pitch变量设置,而不是这个值。</td>
+</tr>
+</tbody>
+</table>
+<h3>外观与表面痕迹</h3>
+<table>
+<thead>
+<tr>
+<th style="width: 30%;">属性</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Spalling VFX Prefab &amp; Tint</strong></td>
+<td>相匹配的方向粒子爆炸区块,以及可选的颜色涂料,具体适用于粉碎的灰尘和废物粒子。</td>
+</tr>
+<tr>
+<td><strong>Surface Mark Tint</strong></td>
+<td>颜色涂料应用于物理表面标志(裂缝、克拉特、裂缝)以便无缝地将产生的与环境混合。</td>
+</tr>
+<tr>
+<td><strong>Spalling VFX Size Multiplier</strong></td>
+<td>一个本地尺寸的增量器具体适用于这个层的分裂VFX,以匹配其视觉重量。</td>
+</tr>
+<tr>
+<td><strong>Mark Type</strong></td>
+<td>选择是<code>VertexMesh</code>(物理地质如分子)或<code>URPDecal</code>(平板投影材料)。</td>
+</tr>
+<tr>
+<td><strong>Surface Marks</strong></td>
+<td>包含一系列物理垂直的 ⁇ (裂缝、裂缝、裂缝等)包括随机360度旋转(裂缝)或180度滑向方向的 ⁇ (多裂缝/裂缝)。</td>
+</tr>
+<tr>
+<td><strong>Min Mark Spawn Velocity</strong></td>
+<td>最低的冲击速度需要为此层点燃一个标志,在这个速度下,标志完全被切断,尽管VFX和音频仍然正常播放。</td>
+</tr>
+<tr>
+<td><strong>Preserve Depth Scale</strong></td>
+<td>如果启用,在低速下滑点只会影响其脚印,留下深度/厚度为 1.0 因此低影响点不会在地面板下滑点,而轴计算为“深度”取决于 <strong>Mark Type</strong> :对于 <code>VertexMesh</code> 它是当地的 Y 轴(脚印尺寸为 X / Z),对于 <code>URPDecal</code> 它是当地的 Z 轴,即投影方向(脚印尺寸为 X / Y)。</td>
+</tr>
+<tr>
+<td><strong>Scale To Fit Surface</strong></td>
+<td>如果启用,则将被打破的标志的脚印与它撞击和缩小对象的碰撞边界进行比较,当表面比标志的作者大小小较小时,它就相对应。</td>
+</tr>
+<tr>
+<td><strong>Min Fit Scale Threshold</strong></td>
+<td>只有当使用<strong>Scale To Fit Surface</strong>如果所需的合适比例低于这个值(0-1),标志将被完全排除,而不是作为一个几乎可见的滑板。<code>0</code>阻止滑雪,总是点什么。</td>
+</tr>
+</tbody>
+</table>
+<h3>生成时的动画</h3>
+<table>
+<thead>
+<tr>
+<th style="width: 30%;">属性</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Animate Scale On Spawn</strong></td>
+<td>如果启用,标志将从10%到其最终尺寸在短时间内扩展,以隐藏视觉的光伏。</td>
+</tr>
+<tr>
+<td><strong>Scale Animation Duration</strong></td>
+<td>标志需要多长时间才能达到其完整尺寸?通常 0.1 到 0.2 秒是最好的。</td>
+</tr>
+</tbody>
+</table>
+<h3>缩放与滚动行为</h3>
+<table>
+<thead>
+<tr>
+<th style="width: 30%;">属性</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Mark Scale Multiplier</strong></td>
+<td>基层重复对影响标志。</td>
+</tr>
+<tr>
+<td><strong>Max Scale Velocity</strong></td>
+<td>标志达到其完整规模的速度,缓慢的影响将使小标志发光。</td>
+</tr>
+<tr>
+<td><strong>Min Scale Multiplier</strong></td>
+<td>最小规模多重器即使在非常低的速度也适用。</td>
+</tr>
+<tr>
+<td><strong>Scale Variance</strong></td>
+<td>添加随机比例变量到最终规模( (+/- 这个值)。</td>
+</tr>
+<tr>
+<td><strong>Supports Rolling Trenches</strong></td>
+<td>如果启用,该层允许在旋转阶段的布局中不断跟踪和喷射方向滑板。</td>
+</tr>
+<tr>
+<td><strong>Trench Spacing</strong></td>
+<td>落后距离(米)仅用于旋转式滑板没有可测量的面板边界来从空间中产生的(例如空白的表面标志列)。</td>
+</tr>
+<tr>
+<td><strong>Trench Overlap Fraction</strong></td>
+<td>连续滚动沟痕彼此重叠的比例，使它们看起来是一条长沟。0 表示首尾相接，0.2 表示新痕迹的 20% 与上一条重叠。检视器中的范围为 0 到 0.5。</td>
+</tr>
+</tbody>
+</table>
+<h2 id="cleanup-utility">表面痕迹清理工具（DPT_SurfaceMarkCleanup）</h2>
+<p>一个自我包含的生命周期经理在实时动态上粘贴到表面标志(裂缝,分裂,裂缝) 确保战场时间保持清晰的过度地质,而不依靠昂贵的阴影阿尔法滑板或挂起火箭物体池。</p>
+<table>
+<thead>
+<tr>
+<th style="width: 30%;">属性</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Auto Cleanup Marks</strong></td>
+<td>将清洁系统插入或关闭到此特定层配置。</td>
+</tr>
+<tr>
+<td><strong>Lifetime</strong></td>
+<td>总时间(秒内)表面标志在清洁过渡开始之前保持完全可见和静态。</td>
+</tr>
+<tr>
+<td><strong>Method</strong></td>
+<td><strong>Shrink</strong> 将清真寺扩展到零,<strong>Sink</strong> 物理推向沿着全球 Y 轴的清真寺一单位,理想用于隐藏平面地板分裂。</td>
+</tr>
+<tr>
+<td><strong>Transition Duration</strong></td>
+<td>时间(秒内)需要执行所选择的缩小或缩小动画,然后在GameObject上打电话<code>Destroy()</code>。</td>
+</tr>
+</tbody>
+</table>
+<h2 id="workflow">设置与接入步骤</h2>
+<ol>
+<li>在投射物预制件的根对象上添加 <code>DPT_ProjectileSurfaceImpact</code>，与负责碰撞的核心组件放在同一个对象。</li>
+<li>为 <strong>Default Spalling VFX Prefab</strong> 和 <strong>Default Surface Audio Clips</strong> 指定默认素材。投射物撞到未单独设置的层或无标签地形时，会用这些默认效果。</li>
+<li>展开 <strong>Layer Specific Effects</strong>，为不同的目标表面或层添加条目。筛选条件和选项见上方的表格。</li>
+</ol>
+<div class="warning"><strong>VFX 指向和预先设置规则:</strong> <br/> <br/> 模块从结构接触矩阵中提取正面正常 vector,使用 <code>collision.GetContact(0).normal</code> 并通过 <code>Quaternion.LookRotation</code> 构建一个动态前景旋转. <br/> <br/> 为了确保您的影响粒子正确向外喷出墙壁和地板而不是直接粘贴到固体碰撞地质, <strong>确保您的粒子预防器的主要方向爆发在其本地积极的Z-Axis(前进)下行。</strong>. <br/> <br/> 这个方向也适用于旋转曲折的具体:自动空间计算测量每个曲折标的长度沿着其本地 Z 轴来确定超越。</div>
+<hr class="divider"/>
+<h2 id="support">支持与联系</h2>
+<p>如需技术支持或报告问题，请使用 DPT Games 联系表单。</p>
+<p>需要定制技术美术服务时，也可以用同一表单说明需求。</p>
+<div class="note"><strong>电子邮件联系(优先支持):</strong> <br/> 要解决问题、错误报告、出版商许可和自由职业查询,请使用 <strong><a href="https://dptgames.github.io/#contact">Contact Form on the DPT Games Hub</a></strong>。</div>
+<div class="note"><strong>公联区分:</strong> <br/> 虽然联系表格是直接帮助问题的最佳方式,您也欢迎加入 <strong><a href="https://discord.gg/EkQykfzP5X" target="_blank">Discord Server</a></strong> 分享反馈并与其他用户联系。</div>
+</body>
+</html>

@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+
+<html lang="ja">
+<head>
+<meta charset="utf-8"/>
+<title>DPT Games 機能付き攻城兵器</title>
+<style>
+        *, *::before, *::after { box-sizing: border-box; }
+        @page { size: A4; margin: 15mm 15mm; background-color: #0f172a; }
+        body {
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            color: #f8fafc;
+            background-color: #0f172a;
+            margin: 0; padding: 40px;
+            font-size: 11pt; line-height: 1.5;
+        }
+        h1, h2, h3, h4 { color: #38bdf8; margin-bottom: 10px; }
+        h1 { font-size: 26pt; border-bottom: 2px solid #1e293b; padding-bottom: 10px; margin-top: 0; color: #bae6fd; }
+        h2 { font-size: 16pt; background-color: #1e293b; padding: 8px 12px; border-left: 5px solid #38bdf8; page-break-after: avoid; margin-top: 25px; }
+        h3 { font-size: 13pt; page-break-after: avoid; color: #7dd3fc; margin-top: 20px; }
+        p { margin: 0 0 12px 0; }
+        table { width: 100%; border-collapse: collapse; margin: 15px 0; page-break-inside: auto; }
+        tr { page-break-inside: avoid; }
+        th, td { border: 1px solid #334155; padding: 10px; text-align: left; vertical-align: top; }
+        th { background-color: #1e293b; color: #7dd3fc; font-weight: bold; font-size: 10.5pt; }
+        td { background-color: #0f172a; }
+        td strong { color: #bae6fd; }
+        td code { font-size: 9.5pt; }
+        ul, ol { margin: 10px 0 15px 0; padding-left: 25px; }
+        li { margin-bottom: 6px; }
+        .subtitle { font-size: 14pt; color: #94a3b8; margin-bottom: 25px; font-style: italic; }
+        .note { background-color: #1e293b; border-left: 4px solid #10b981; padding: 12px; margin: 15px 0; page-break-inside: avoid; }
+        .warning { background-color: #1e293b; border-left: 4px solid #ef4444; padding: 12px; margin: 15px 0; page-break-inside: avoid; }
+        .perf { background-color: #0c1f12; border-left: 4px solid #4ade80; padding: 12px; margin: 15px 0; page-break-inside: avoid; }
+        .tip { background-color: #1a1a2e; border-left: 4px solid #a78bfa; padding: 12px; margin: 15px 0; page-break-inside: avoid; }
+        code, pre { font-family: 'Consolas', 'Courier New', monospace; background-color: #020617; color: #a5f3fc; border-radius: 4px; font-size: 10pt; }
+        code { padding: 2px 5px; }
+        pre { padding: 12px; margin: 10px 0; overflow-x: auto; line-height: 1.6; }
+        .badge {
+            display: inline-block;
+            background-color: #166534;
+            color: #4ade80;
+            font-size: 8.5pt;
+            font-weight: bold;
+            padding: 2px 8px;
+            border-radius: 3px;
+            letter-spacing: 0.05em;
+            vertical-align: middle;
+            margin-left: 6px;
+        }
+        .badge-blue { background-color: #1e3a5f; color: #7dd3fc; }
+        .badge-orange { background-color: #431407; color: #fb923c; }
+        .badge-purple { background-color: #2e1065; color: #c4b5fd; }
+        .state-arrow { color: #38bdf8; font-weight: bold; margin: 0 4px; }
+        .state-label {
+            display: inline-block;
+            background-color: #1e293b;
+            border: 1px solid #334155;
+            color: #bae6fd;
+            font-family: 'Consolas', monospace;
+            font-size: 9.5pt;
+            padding: 2px 8px;
+            border-radius: 3px;
+        }
+        .divider { border: none; border-top: 1px solid #1e293b; margin: 30px 0; }
+         .note a {
+        color: #38bdf8;
+        text-decoration: none; 
+        transition: color 0.2s ease-in-out;
+    }
+
+    .note a:hover {
+        color: #7dd3fc;
+        text-decoration: underline; 
+    }
+        a:link, a:visited { color: #7dd3fc; }
+        a:hover, a:focus-visible { color: #e0f2fe; }
+        a:focus-visible { outline: 2px solid #7dd3fc; outline-offset: 3px; }
+    </style>
+</head>
+<body>
+<nav style="background: #1e293b; padding: 10px; border-bottom: 2px solid #38bdf8; margin-bottom: 20px;">
+<a href="https://dptgames.github.io/" style="color: #38bdf8; margin-right: 15px;">← DPT Games ホームページ</a>
+<span style="color: #64748b;">|</span>
+<a href="index.html" style="color: #f8fafc; margin-left: 15px; margin-right: 15px;">DPT Games 機能付き攻城兵器</a>
+<a href="breakable_props.html" style="color: #f8fafc; margin-left: 15px; margin-right: 15px;">破壊可能な小物</a>
+<a href="projectiles.html" style="color: #f8fafc; margin-right: 15px;">投射物システム</a>
+<a href="projectile_surface_impact.html" style="color: #f8fafc; margin-right: 15px;">投射物の着弾エフェクト</a>
+<a href="procedural_mechanical_drive.html" style="color: #f8fafc; margin-right: 15px;">プロシージャル機構ドライブ</a>
+<a href="rope_anchor.html" style="color: #f8fafc; margin-right: 15px;">ロープアンカー</a>
+<a href="cannon_barrel_heat.html" style="color: #f8fafc;">砲身の加熱表現</a>
+<div aria-label="言語" class="language-switcher" style="display:flex; flex-wrap:wrap; gap:1em; padding-top:.65em"><a href="../index.html" hreflang="en" lang="en" style="color:#a5f3fc">English</a><a aria-current="page" href="../ja/index.html" hreflang="ja" lang="ja" style="color:#a5f3fc">日本語</a><a href="../ko/index.html" hreflang="ko" lang="ko" style="color:#a5f3fc">한국어</a><a href="../zh-cn/index.html" hreflang="zh-CN" lang="zh-CN" style="color:#a5f3fc">简体中文</a></div></nav>
+<h1>DPT Games 機能付き攻城兵器</h1>
+<p>付属のバリスタ、カノン砲、カタパルト、トレビュシェットは、Unity ですぐに動かせる設定済みのプレハブです。自分のモデルを使う場合や、付属プレハブの動きを変えたい場合は、下のカスタム設定に進んでください。</p>
+<div style="background-color: #1e293b; padding: 15px; border-radius: 6px; margin-bottom: 30px; border: 1px solid #334155; line-height: 1.8;"><strong style="color: #38bdf8; display: block; margin-bottom: 8px;">On this page</strong> <a href="#included-prefabs" style="color: #a5f3fc; margin-right: 20px; text-decoration: none;">付属のプレハブを使う</a> <a href="#setup-checklist" style="color: #a5f3fc; margin-right: 20px; text-decoration: none;">オリジナルモデルを設定する</a> <a href="#state-machine" style="color: #a5f3fc; margin-right: 20px; text-decoration: none;">兵器のステートマシン</a> <a href="#inspector-reference" style="color: #a5f3fc; margin-right: 20px; text-decoration: none;">Inspector リファレンス</a> <a href="#fracture-destruction" style="color: #a5f3fc; margin-right: 20px; text-decoration: none;">破壊&amp;破壊</a> <a href="#kinetic-transfer" style="color: #a5f3fc; margin-right: 20px; text-decoration: none;">キネティック転送</a> <a href="#audio-vfx-effects" style="color: #a5f3fc; margin-right: 20px; text-decoration: none;">オーディオ、VFX&amp;エフェクト</a> <a href="#unity-events" style="color: #a5f3fc; margin-right: 20px; text-decoration: none;">UnityEvent&amp;アニメーター</a> <a href="#scripting-api" style="color: #a5f3fc; margin-right: 20px; text-decoration: none;">スクリプト API</a> <a href="#scene-gizmos" style="color: #a5f3fc; margin-right: 20px; text-decoration: none;">Scene ビュー GIZMOS</a> <a href="#editor-tools" style="color: #a5f3fc; margin-right: 20px; text-decoration: none;">エディターでのテスト</a> <a href="#player-controller" style="color: #a5f3fc; margin-right: 20px; text-decoration: none;">デモ用プレイヤーコントローラー</a> <a href="#screen-shake" style="color: #a5f3fc; margin-right: 20px; text-decoration: none;">カメラ&amp;スクリーンショック</a> <a href="#breakable-props" style="color: #a5f3fc; margin-right: 20px; text-decoration: none;">ブレイク・プロプス</a> <a href="#compatibility" style="color: #a5f3fc; margin-right: 20px; text-decoration: none;">互換性&amp;統合</a> <a href="#support" style="color: #a5f3fc; text-decoration: none;">サポート</a></div>
+<h2 id="included-prefabs">付属のプレハブを使う</h2>
+<ol>
+<li>URP プロジェクトで付属のデモシーンを開き、Play モードに入ります。攻城兵器に近づいて <kbd>E</kbd> キーを押すと操作を開始し、もう一度押すと操作を終了します。</li>
+<li>自分のシーンでは、元のモデルではなく、設定済みのプレハブを配置します。アニメーション、投射物、エフェクトの参照は設定済みです。元のプレハブを残して変更したい場合は、複製するか Prefab Variant を作成してください。</li>
+<li>プレイヤー入力には <a href="#player-controller">デモ用コントローラー</a> を使うか、自分のコントローラーから <a href="#scripting-api">兵器の API</a> を呼び出します。プレハブを配置するだけでは、プレイヤーコントローラーの追加や入力アクションの割り当ては行われません。</li>
+</ol>
+<h2 id="setup-checklist">オリジナルの Unity モデルを設定する</h2>
+<p>まずは、自分のモデルに最も近い動きをする付属プレハブを選びます。投射物、サウンド、エフェクトの設定は残したまま、見た目のパーツを差し替えます。パーツの構成や階層が異なる場合は、次の手順で新しいプレハブを設定してください。</p>
+<ol>
+<li><strong>階層を作る。</strong> プレハブのルートに <code>DPT_SiegeWeapon</code> を追加し、フレームと可動部品は子オブジェクトにします。デモ用コントローラーで選択できるようにする場合は Collider を追加します。<strong>Pristine Meshes</strong> には壊れていない状態で表示するメッシュを登録し、コントローラーを停止させないようにルートは登録しません。</li>
+<li><strong>動かすパーツを割り当てる。</strong> <strong>Animated Parts &amp; Launch Setup</strong> で、左右方向は <strong>Traverse Pivot</strong>、上下方向は <strong>Elevation Pivot</strong> に割り当てます。一緒に動くパーツを対応するピボットの下に置き、使わない欄は空欄のままで構いません。<strong>Firing Arm</strong> はアニメーション対象への参照です。設定するだけではアニメーションは作成されません。</li>
+<li><strong>ゲーム内の投射物を設定する。</strong> 投射物を出したい場所に空の子オブジェクトを作り、<strong>Launch Point</strong> に割り当てます。Scene ビューの黄色い矢印で向きを確認します。<strong>Combat &amp; Firing</strong> の <strong>Projectile Prefab</strong> に付属の投射物プレハブを指定します。アニメーションだけを確認するなら空欄で構いません。装填中に表示する別メッシュは <strong>Ammo Visual</strong> に指定します。</li>
+<li><strong>アニメーションをつなぐ。</strong> 発射と装填のクリップを Animator Controller に追加し、ステート遷移用のトリガーを作ります。<strong>Expanded Unity Events</strong> の <code>onFireEvent</code> と <code>onReloadStartEvent</code> で <code>Animator.SetTrigger</code> を呼び出し、対応するトリガー名を指定します。時間設定は <strong>Animation Clip</strong> でクリップを指定するか、<strong>Manual Timer</strong> で秒数を入力します。詳しくは <a href="#unity-events">Animator の接続例</a> を参照してください。</li>
+<li><strong>まず発射と装填を一度通す。</strong> 最初は <strong>Start Loaded</strong> と <strong>Auto Reload</strong> をオンにします。Play モードで兵器を選択し、Inspector の <strong>Fire Weapon</strong> を押します。アニメーションが再生され、装填メッシュが消え、指定位置に投射物が現れ、装填後に再び発射できることを確認します。Inspector からは動くのにプレイヤーが操作できない場合は、<a href="#player-controller">コントローラーと入力の割り当て</a> を確認してください。</li>
+</ol>
+<p>基本動作を確認してから、必要に応じて <a href="#audio-vfx-effects">サウンドとエフェクト</a>、<a href="#fracture-destruction">破壊時の表示</a>、<a href="procedural_mechanical_drive.html">車輪や機構のアニメーション</a> を追加します。最初の動作確認には不要です。</p>
+<h2 id="state-machine">兵器のステートマシン</h2>
+<p>兵器は常に、下記のいずれかの状態になります。発射と再装填の流れに沿って自動で切り替わるほか、スクリプト API から切り替えることもできます。</p>
+<div style="background-color:#1e293b; border:1px solid #334155; padding:16px; margin:15px 0; border-radius:4px; font-size:10pt; line-height:2;">
+<span class="state-label">待機</span>
+<span class="state-arrow">→</span>
+<span class="state-label">移動中</span> / <span class="state-label">照準中</span>
+<span class="state-arrow">→</span>
+<span class="state-label">装填済み</span>
+<span class="state-arrow">→</span>
+<span class="state-label">発射中</span>
+<span class="state-arrow">→</span>
+<span class="state-label">再装填中</span>
+<span class="state-arrow">→</span>
+<span class="state-label">装填済み</span>
+<span class="state-arrow">→...</span>
+<br/>
+<span style="color:#94a3b8; font-size:9.5pt;">どの状態からでも</span>
+<span class="state-arrow">→</span>
+<span class="state-line" style="border-color:#ef4444; color:#fca5a5;">破壊済み</span>
+<span style="color:#94a3b8; font-size:9.5pt; margin-left:8px;">（<code>TakeDamage</code> または <code>DestroyWeapon</code>）</span>
+</div>
+<table>
+<thead>
+<tr>
+<th style="width:16%;">状態</th>
+<th>説明</th>
+<th style="width:32%;">次の状態に移る条件</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>待機</td>
+<td>初期の待機状態。入力やシーケンスは実行されていません。</td>
+<td><code>Move()</code> または <code>AimAt()</code> を呼ぶか、<code>startLoaded</code> によって装填します。</td>
+</tr>
+<tr>
+<td>移動中</td>
+<td><code>Move()</code> で兵器の位置を変更しています。ここでは位置だけを動かし、台車のサウンドは別のコンポーネントが扱います。</td>
+<td><code>StopMoving()</code> を呼びます。<code>startLoaded</code> に応じて装填済みまたは待機に戻ります。</td>
+</tr>
+<tr>
+<td>照準中</td>
+<td>左右または上下の照準入力を受けています。</td>
+<td><code>StopAiming()</code> を呼ぶと、装填済みまたは待機に戻ります。</td>
+</tr>
+<tr>
+<td>装填済み</td>
+<td>発射準備ができています。装填メッシュを表示し、設定していれば Fuse Effect が再生されます。<code>CanFire</code> は <code>true</code> です。</td>
+<td><code>Fire()</code> を呼びます。<code>autoFire</code> が有効なら自動で発射します。</td>
+</tr>
+<tr>
+<td>発射中</td>
+<td>発射アニメーションを再生し、Fuse Effect を止めて装填メッシュを隠します。<code>fireDuration</code> の 20% の時点で投射物を生成します。</td>
+<td><code>fireDuration</code> 秒後に自動で再装填に移ります。</td>
+</tr>
+<tr>
+<td>再装填中</td>
+<td>再装填シーケンスを実行し、再装填音を再生します。</td>
+<td><code>reloadDuration</code> 秒後に装填済みに戻ります。</td>
+</tr>
+<tr>
+<td>破壊済み</td>
+<td>破壊済みです。コルーチンが停止し、Fuse Effect を停止・消去してから破片の物理演算が始まります。復元するには <code>ResetWeapon()</code> を呼びます。</td>
+<td>自動では遷移しません。オブジェクトプールで再利用する場合などは <code>ResetWeapon()</code> を呼びます。</td>
+</tr>
+</tbody>
+</table>
+<div class="note"><strong>生成のタイミング：</strong><br/><br/>投射物プレハブは既定では <code>fireDuration</code> の途中で生成され、発射アニメーションの動きに合います。同時に <code>onProjectileLaunchEvent</code> を呼ぶので、発射エフェクトやカメラ揺れはここに接続します。</div>
+<h2 id="inspector-reference">Inspector リファレンス</h2>
+<h3>基本オブジェクトの設定</h3>
+<table>
+<thead><tr><th style="width:26%;">項目</th><th>説明</th></tr></thead>
+<tbody>
+<tr><td><strong>Pristine Meshes</strong></td><td>兵器が壊れていないときに表示するメッシュの GameObject。破壊時には非表示になり、代わりに Broken Parent が表示されます。</td></tr>
+</tbody>
+</table>
+<h3>可動部品と発射の設定</h3>
+<table>
+<thead><tr><th style="width:26%;">項目</th><th>説明</th></tr></thead>
+<tbody>
+<tr><td><strong>Firing Arm</strong></td><td>Animator が発射時に動かす腕、砲身、またはその他の Transform です。このスクリプト自体は動かさず、他のツールから参照するための欄です。</td></tr>
+<tr><td><strong>Counterweight</strong></td><td>任意。トレビュシェットのカウンターウェイトなどを指定します。通常は投擲アームと連動させます。</td></tr>
+<tr><td><strong>Traverse Pivot</strong></td><td><code>Traverse()</code> で左右に回転する Transform。割り当てると、Scene ビューに可動範囲を示す緑の円弧が出て、Inspector に回転速度と角度の上限・下限が表示されます。</td></tr>
+<tr><td><strong>Elevation Pivot</strong></td><td><code>Elevate()</code> で上下に回転する Transform。割り当てると、Inspector に角度の上限・下限と速度が表示されます。発射時の角度はゲーム内の発射速度にも影響します。</td></tr>
+<tr><td><strong>Ammo Visual</strong></td><td>装填済みの状態で表示し、<code>Fire()</code> を呼ぶとすぐに非表示にする GameObject。岩、バリスタの矢、砲弾などの表示用です。</td></tr>
+<tr><td><strong>Broken Ammo Visual</strong></td><td>装填中に兵器が壊れた場合に使う <code>ammoVisual</code> の破壊時の親オブジェクト。</td></tr>
+<tr><td><strong>Launch Point</strong></td><td>投射物と Fire VFX の生成位置を示す Transform。Scene ビューの黄色い矢印で発射方向を確認できます。未設定の場合は兵器のルートを使います。</td></tr>
+<tr><td><strong>Fuse Point</strong></td><td>Unity モデルで導火線の見た目を置く空の Transform。火花メッシュと導火線の ParticleSystem を子にします。装填すると親全体が表示され、発射または破壊で非表示になります。</td></tr>
+</tbody>
+</table>
+<h3>戦闘と発射</h3>
+<table>
+<thead><tr><th style="width:26%;">項目</th><th>説明</th></tr></thead>
+<tbody>
+<tr><td><strong>Projectile Prefab</strong></td><td>発射時に Launch Point から生成する GameObject。アニメーションだけを使う場合は空欄で構いません。イベントは空欄でも呼ばれます。</td></tr>
+<tr><td><strong>Launch Speed</strong></td><td>投射物の生成時に Rigidbody に与えるゲーム内の速度（m/s）。発射時の仰角に応じて変わり、Min Launch Speed と Max Launch Speed の範囲に収まります。</td></tr>
+<tr><td><strong>Min Launch Speed</strong></td><td>Launch Speed の下限です。<code>AdjustLaunchSpeed()</code> ではこの値より下がりません。既定値は 5 m/s です。</td></tr>
+<tr><td><strong>Max Launch Speed</strong></td><td>Launch Speed の上限です。<code>AdjustLaunchSpeed()</code> と <code>AimAt()</code> の計算でこの値を超えません。既定値は 60 m/s です。</td></tr>
+<tr><td><strong>Launch Direction</strong></td><td>Launch Point のローカル座標での発射方向。既定値は <code>Vector3.forward</code> です。</td></tr>
+<tr><td><strong>Fire Timing Mode</strong></td><td>発射状態の時間を手入力する Manual Timer か、アニメーションから読み取る Animation Clip を選びます。</td></tr>
+<tr><td><strong>Fire Duration</strong></td><td>発射状態の長さ（秒）。Manual Timer を選んだときだけ表示されます。既定値は 1.2 秒です。</td></tr>
+<tr><td><strong>Fire Animation Clip</strong></td><td>発射状態の時間を決めるクリップ。Fire Timing Mode が Animation Clip のときだけ表示されます。</td></tr>
+<tr><td><strong>Reload Timing Mode</strong></td><td>再装填の時間を手入力する Manual Timer か、アニメーションから読み取る Animation Clip を選びます。</td></tr>
+<tr><td><strong>Reload Duration</strong></td><td>装填済みに戻るまでの秒数。Manual Timer を選んだときだけ表示されます。既定値は 3 秒です。</td></tr>
+<tr><td><strong>Reload Animation Clip</strong></td><td>再装填の時間を決めるクリップ。Reload Timing Mode が Animation Clip のときだけ表示されます。</td></tr>
+<tr><td><strong>Ignore Projectile Collisions</strong></td><td>有効にすると、兵器とその兵器が生成した投射物同士の衝突を無視します。必要に応じて専用レイヤーを使い、衝突マトリックスで分離することもできます。</td></tr>
+<tr><td><strong>Start Loaded</strong></td><td>オンにすると、Play モード開始時に待機ではなく装填済みになります。</td></tr>
+<tr><td><strong>Auto Fire</strong></td><td>オンにすると、装填済みになるたびに Auto Fire Interval の待ち時間を置いて自動で発射します。</td></tr>
+<tr><td><strong>Auto Fire Interval</strong></td><td>再装填後、次の自動発射まで待つ秒数。Auto Fire がオンのときだけ表示されます。</td></tr>
+<tr><td><strong>Auto Reload</strong></td><td>オンにすると、発射シーケンスが終わったらすぐに再装填します。オフの場合は <code>Reload()</code> を呼び出します。</td></tr>
+</tbody>
+</table>
+<h3>移動と照準</h3>
+<div class="note"><strong>通過および上昇のサブセクションは、それぞれのピボットトランスフォーマンスが割り当てられたときにのみInspectorに表示されます。</strong> 固定兵器(たとえば、壁に組み込まれたバリスタ)を構築している場合は、Inspectorを清潔に保つためにこれらのフィールドを割り当てられていないだけです。</div>
+<table>
+<thead><tr><th style="width:26%;">項目</th><th>説明</th></tr></thead>
+<tbody>
+<tr><td><strong>Traverse Speed</strong></td><td>正規化された入力で <code>Traverse()</code> を呼んだときの左右回転速度（度/秒）。</td></tr>
+<tr><td><strong>Min / Max Traverse</strong></td><td>最初の正面方向を基準にした左右の角度範囲です。Scene ビューに水平の円弧で表示されます。</td></tr>
+<tr><td><strong>Elevation Speed</strong></td><td><code>Elevate()</code> を呼んだときの上下回転速度（度/秒）。</td></tr>
+<tr><td><strong>Min / Max Elevation</strong></td><td>上下の可動角度の範囲。最小値を負にすると水平より下を向けます。</td></tr>
+<tr><td><strong>Move Speed</strong></td><td><code>Move()</code> で台車を移動するときのワールド座標での速度（m/s）。</td></tr>
+</tbody>
+</table>
+<h3>耐久値と衝突ダメージ</h3>
+<table>
+<thead><tr><th style="width:26%;">項目</th><th>説明</th></tr></thead>
+<tbody>
+<tr><td><strong>Max Health</strong></td><td>兵器の最大耐久値。<code>HealthNormalised</code> で現在の耐久値を 0 から 1 の範囲で取得でき、表示やマテリアルの演出に使えます。</td></tr>
+<tr><td><strong>Break On Impact</strong></td><td>有効にすると、他の Rigidbody との衝突で兵器が壊れる場合があります。</td></tr>
+<tr><td><strong>Impact Velocity Threshold</strong></td><td>ダメージが入る最低衝突相対速度（m/s）。Break On Impact が有効な場合だけ表示されます。</td></tr>
+</tbody>
+</table>
+<h2 id="fracture-destruction">破砕と破壊</h2>
+<p>破壊システムは、直接の港である。<code>DPT_InteractiveProp</code>パイプラインの分裂:当A<strong>Broken Parent</strong>割り当てられ、武器は完全な廃棄物爆発物理学、方向性衝撃力、近隣の物体への動力転送、および自動スンク・クリーニングルーチンを得る。</p>
+<div class="tip"><strong>壊れた親は選択肢です。</strong> あなたがそれを割り当てられていない場合は、武器はまだ損傷を負うことができ、 <code>onDestroyedEvent</code> を燃やしますが、それはフレーズを表示しません。</div>
+<h3>階層の設定</h3>
+<p>壊れた親には一つの根があるはず。GameObjectこの根はデフォルトで無効化され、武器が壊れたときにのみ有効化されます。Rigidbodyスタートアップのポジションとローテーション<code>ResetWeapon()</code>きれいに回復できる。</p>
+<p>別々のプレハブとして存在するシェア、レバー、または振動メカニズムのような共有コンポーネントを持つモジュール兵器の場合、<strong>Attached Debris Pieces</strong>を使用して破損したベースの変換を結びつける必要はなく、それらを解包または修理する必要はありません。</p>
+<h3>破砕時の物理設定</h3>
+<table>
+<thead><tr><th style="width:26%;">項目</th><th>説明</th></tr></thead>
+<tbody>
+<tr><td><strong>Broken Parent</strong></td><td>このフィールドを有効にすることで、下のすべての破裂特性を解除します。</td></tr>
+<tr><td><strong>Broken Base Pieces</strong></td><td>リギドボディは主な構造メンバー(メインフレーム、チャッシス、またはベース)として扱われます。これらは大幅に減少した爆発力(<code>baseForceMultiplier</code>)を取得し、小さな廃棄物のスカッターを維持します。</td></tr>
+<tr><td><strong>Attached Debris Pieces</strong></td><td>破損したベースの変換は、破壊された時点で<code>Broken Base Pieces[0]</code>に再編され、<code>ResetWeapon()</code>が呼ばれるときに元の両親に復元されます。これにより、モジュールコンポーネントは、まだ彼らの廃棄物が破壊されたフレームに物理的に結びついて残っている間に、階層の前提として残ることを可能にします。もしモジュールコンポーネントが破損したバージョンを持っていない場合、例えば、折りたみに結びつくべき車輪のような、その根の変換をここに直接割り当て、それは破損したベースと移動します。</td></tr>
+<tr><td><strong>Explosion Force</strong></td><td>放射線衝動は、破裂の時点で非基礎廃棄物のすべての部品に適用されました。</td></tr>
+<tr><td><strong>Internal Shatter Radius</strong></td><td>内部爆発の放射線. これよりも遠く離れた部品は、比例的により少ないパワーを得る。</td></tr>
+<tr><td><strong>Explosion Y Offset</strong></td><td>爆発の起源は、武器根に比べて垂直に割り当てられていますが、この点をベースの上に少し上げると、ブドウのような高層構造を通してより平等に力を分配します。</td></tr>
+<tr><td><strong>Base Force Multiplier</strong></td><td>破損したベースパーツに記載されているパーツに適用された爆発力をスケールします. この非常に低い(デフォルト: 0.08)を保持すると、ベースは上部のパーツが飛んでいるときにその場所に近づくことを意味します。</td></tr>
+<tr><td><strong>Use Directional Impact</strong></td><td>起動すると、ヒットの方向は廃棄物の軌道に引き起こされます. 武器の遠い側にある部品は衝撃から飛び出します. 弾丸で引っ張られた破壊の呼びかけとよくカップル。</td></tr>
+<tr><td><strong>Directional Impact Force</strong></td><td>入力ヒットの方向における非ベースの欠陥に追加の衝動が加えられ、使用指向効果が有効になった場合のみ表示されます。</td></tr>
+<tr><td><strong>Show Explosion Gizmo</strong></td><td>爆発のラジオとパワースケールのグリモスをシーンビューで調和し、武器が選択されます。</td></tr>
+</tbody>
+</table>
+<h3>破片の後処理</h3>
+<table>
+<thead><tr><th style="width:26%;">項目</th><th>説明</th></tr></thead>
+<tbody>
+<tr><td><strong>Time Before Cleanup</strong></td><td>破壊後の数秒、廃棄物の物理が凍結し、スインクルーチンが始まります。</td></tr>
+<tr><td><strong>Sink Speed</strong></td><td>m/s のスピードで、すべての廃棄物が掃除中に地面に浸り込む。これはブレーキポップなしに消えるオブジェクトをマスクします。</td></tr>
+<tr><td><strong>Sink Duration</strong></td><td>どのくらいの秒で動作が続くか、オブジェクトが破壊/無効になる前に。</td></tr>
+<tr><td><strong>Destroy On Cleanup</strong></td><td>真実なら、全ての武器GameObjectは、シンクの終わりに<code>Destroy()</code>を通じて破壊されます。</td></tr>
+<tr><td><strong>Despawn Base Piece</strong></td><td>障害が発生した場合、壊れたベースパーツに記載されているベースパーツはクリーニングルーチンから切り離され、永久的に現場に残されます。</td></tr>
+</tbody>
+</table>
+<h2 id="kinetic-transfer">衝撃の伝達</h2>
+<p>破壊時に、武器は放射能的に近くの軽重のリギドボディを押し、大きな構造の崩壊の衝撃波をシミュレーションすることができます。<strong>Max Pushable Mass</strong>被害を受け、砲兵が封鎖塔を打ち上げるのを防ぐ。</p>
+<table>
+<thead><tr><th style="width:26%;">項目</th><th>説明</th></tr></thead>
+<tbody>
+<tr><td><strong>Transfer Kinetic Energy</strong></td><td>マスター・トグゲル:障害が発生したとき、すべてのサブ財産は隠されている。</td></tr>
+<tr><td><strong>Kinetic Transfer Radius</strong></td><td>近くのRigidbodiesを識別する上層領域の放射線は、ブルーワイヤー領域の gizmoとして視覚化されています。</td></tr>
+<tr><td><strong>Kinetic Transfer Force</strong></td><td>爆発力はそれぞれの影響を受けたRigidbodyに適用されました。</td></tr>
+<tr><td><strong>Kinetic Upward Modifier</strong></td><td>爆発力の方向に加え、これを増やすことで、近隣の物体には軽い垂直エレベーターが与えられます。</td></tr>
+<tr><td><strong>Max Pushable Mass</strong></td><td>この値よりも重い固体は完全に無視され、押し付けられません。</td></tr>
+</tbody>
+</table>
+<h2 id="audio-vfx-effects">サウンドとエフェクト</h2>
+<p>オーディオカットを防ぐために、自然なリバーバックの曲がりを可能にするために、オペレーティングアセットオーディオカットは専用の<code>AudioSource</code>コンポーネントを通じてルートされます。</p>
+<h3>専用の AudioSource</h3>
+<table>
+<thead><tr><th style="width:26%;">項目</th><th>説明</th></tr></thead>
+<tbody>
+<tr><td><strong>Fire Source</strong></td><td><code>PlayOneShot</code>を使用して、前回の爆発を終わらせずにスピードアップムズル爆発を可能にします。</td></tr>
+<tr><td><strong>Reload Source</strong></td><td>メカニカルウォーキングロープの標準プレイバックを使用し、順調にフードすることを可能にします。</td></tr>
+<tr><td><strong>Loaded Source</strong></td><td>曲がる緊張音(たとえば、鳴き声、ストレッチの木)に専念し、武器が武装している間に自動的に停止する。</td></tr>
+<tr><td><strong>Break Source</strong></td><td>破壊音をフレーム・アコーディオンシステムを使用して演奏し、複数の武器が同時に爆発するときのクリップとオーディオブロックを防ぐ。</td></tr>
+</tbody>
+</table>
+<h3>オーディオクリップ</h3>
+<table>
+<thead><tr><th style="width:22%;">クリップアレイ</th><th>遊ぶとき</th></tr></thead>
+<tbody>
+<tr><td><strong>Fire Sounds</strong></td><td>発射状態の始まり、プロジェクトスパウンの前に。</td></tr>
+<tr><td><strong>Reload Sounds</strong></td><td>再装填状態が始まるときは、すべてのレンジャーオペレーティングロープを清潔に切断します。</td></tr>
+<tr><td><strong>Loaded Sounds</strong></td><td>武器が充電状態に移行する場合(回転クリック、チェーンロックなど)</td></tr>
+<tr><td><strong>Break Sounds</strong></td><td>インタラクティブ・プロプスと同じフレーム・アコーディングシステムを使用する:複数の武器が同じフレームで崩壊した場合、その後の武器は音声クリップを防ぐために少量で再生されます。</td></tr>
+</tbody>
+</table>
+<div class="note">
+<strong>The Dual-Layer Audio Paradigm: Projectiles vs. Surface Materials</strong><br/><br/>
+        To protect runtime memory and eliminate channel masking conflicts, weapon impacts are split away from the chassis:
+        <ul>
+<li><strong>Core Kinetic Mass Thuds</strong>人口は、その内部で<code>impactSounds</code>コア・プロジェクト・スクリプトの内部に配置され、ストライキが起こる場所にまさに宇宙空間に広がる。</li>
+<li><strong>Contextual Surface Splintering</strong>(たとえば、石の裂け目、汚れ分散、木の裂け目)は、ターゲット物理層に基づいて<code>DPT_ProjectileSurfaceImpact</code>コンポーネントに放出されます。</li>
+</ul>
+</div>
+<h3>オーディオ設定</h3>
+<table>
+<thead><tr><th style="width:26%;">項目</th><th>説明</th></tr></thead>
+<tbody>
+<tr><td><strong>Pitch Variance</strong></td><td>各音は、この値からランダムにサンプルされたフィッチオフセットで再生されます. 0.15 (デフォルト) 時点で、フィッチは 0.85×と 1.15×の間に異なり、同じ音が機械的に感じるのを防ぐ。</td></tr>
+</tbody>
+</table>
+<h3>VFX</h3>
+<table>
+<thead><tr><th style="width:26%;">項目</th><th>説明</th></tr></thead>
+<tbody>
+<tr><td><strong>Fuse Effect</strong></td><td>A<code>ParticleSystem</code>燃焼合金を表す、通常、下にパレンダー<strong>Fuse Point</strong>武器が充電状態に入って停止したとき(中止)<code>Clear()</code>) 銃が燃えるとき、破壊され、または再起動されます。<code>ParticleSystem</code>スクリプトが直接再生を管理するように。</td></tr>
+<tr><td><strong>Fire VFX</strong></td><td>投射物を生成するタイミング（Fire Duration の 20%）で、Launch Point に生成される ParticleSystem プレハブです。閃光や土ぼこりなど、単発の発射エフェクトに使います。5 秒後に自動で破棄されます。</td></tr>
+<tr><td><strong>Reload VFX</strong></td><td>粒子システムは、再装填順序が完了したときに武器の根に固定され、5秒後に自動的に破壊されます。</td></tr>
+<tr><td><strong>Particle Destroy VFX</strong></td><td>粒子システムは、破壊されたときに武器の位置にインスタントされ、<code>timeBeforeCleanup</code>秒後に自動的に掃除されます。</td></tr>
+</tbody>
+</table>
+<div class="tip"><strong>合併点:</strong> あなたのユニットプレハブに合併ビジュアルを含む子オブジェクトを割り当て、その <code>ParticleSystem</code> を <strong>Fuse Effect</strong> に割り当てる。</div>
+<h2 id="unity-events">UnityEvent と Animator の接続</h2>
+<p>武器ロープの各段階では、Inspectorに<code>UnityEvent</code>が表示されます。主な使用ケースはこれらを<code>Animator.SetTrigger()</code>通話に直接接続することです。</p>
+<h3>Animator の接続例</h3>
+<table>
+<thead><tr><th style="width:30%;">UnityEvent</th><th>アニメーションの呼び出し</th><th>補足</th></tr></thead>
+<tbody>
+<tr><td><strong>onFireEvent</strong></td><td><code>Animator.SetTrigger("Fire")</code></td><td>火災の始まりに火が起き、弾丸が発射される前に。</td></tr>
+<tr><td><strong>onProjectileLaunchEvent</strong></td><td>カメラショック / リリース VFX トリガー</td><td>この時点で火は、プロジェクトが即座に発射され、20%は火の長さに入ります。</td></tr>
+<tr><td><strong>onReloadStartEvent</strong></td><td><code>Animator.SetTrigger("Reload")</code></td><td>再装填の開始時点で火災。</td></tr>
+<tr><td><strong>onReloadCompleteEvent</strong></td><td><code>Animator.SetTrigger("Loaded")</code></td><td>再装填が終わり、武器は再び武装する。</td></tr>
+<tr><td><strong>onLoadedEvent</strong></td><td><code>Animator.SetBool("Loaded", true)</code></td><td>Start Loaded が有効になった場合もスタートアップで火災が発生します。</td></tr>
+<tr><td><strong>onMoveStartEvent</strong></td><td><code>Animator.SetBool("Moving", true)</code></td><td>動きが始まるときに火をつけ、別々の車輪ローリングアニメーションパラメーターを持つカップル。</td></tr>
+<tr><td><strong>onMoveStopEvent</strong></td><td><code>Animator.SetBool("Moving", false)</code></td><td><code>StopMoving()</code>が呼ばれる時点で火をつける。</td></tr>
+<tr><td><strong>onDestroyedEvent</strong></td><td><code>Animator.SetTrigger("Destroy")</code></td><td>物理学が始まる前に火を吹き飛ばし、ここで死のアニメーションを引き起こす。</td></tr>
+</tbody>
+</table>
+<div class="perf"><strong>イベントリスト:</strong> <br/> <br/> <strong>アイドル&amp;運動:</strong> <code>onIdleEvent</code>, <code>onMoveStartEvent</code>, <code>onMoveStopEvent</code> <br/> <strong>愛する:</strong> <code>onAimStartEvent</code>, <code>onAimStopEvent</code> <br/> <strong>武器の流れ:</strong> <code>onLoadedEvent</code>, <code>onFireEvent</code>, <code>onProjectileLaunchEvent</code>, <code>onReloadStartEvent</code>, <code>onReloadCompleteEvent</code> <br/> <strong>損害・破壊:</strong> <code>onDamagedEvent</code>, <code>onDestroyedEvent</code></div>
+<h2 id="scripting-api">スクリプト API</h2>
+<p>以下の公共の方法は、外部スクリプト、NavMeshAgent、またはAIコントローラーから呼び出すのが安全です。</p>
+<h3>兵器の操作</h3>
+<table>
+<thead><tr><th style="width:40%;">メソッド / 不動産</th><th>説明</th></tr></thead>
+<tbody>
+<tr><td><code>Fire()</code></td><td>発射シーケンスを開始します。装填済みのときだけ実行されます。</td></tr>
+<tr><td><code>Reload()</code></td><td>再装填を始めます。装填済みか破壊済みの場合は何もしません。</td></tr>
+<tr><td><code>Traverse(float degrees)</code></td><td>各フレームでトラバースのピボットを <code>degrees × traverseSpeed × Time.deltaTime</code> だけ回転させます。入力軸は −1 から 1 に正規化して渡します。</td></tr>
+<tr><td><code>Elevate(float degrees)</code></td><td>上下のピボットを回転させます。渡す値の形式は <code>Traverse</code> と同じです。</td></tr>
+<tr><td><code>AimAt(Vector3 worldPos)</code></td><td>世界空間点に直面するために必要なクロスとエレベーションの角度を直ちに解決し、適用します. エレベーションピオットのない武器の場合、バリスティックソリューサーは<code>launchSpeed</code>をターゲットに到達させ、<code>minLaunchSpeed</code>と<code>maxLaunchSpeed</code>に接続します。</td></tr>
+<tr><td><code>StopAiming()</code></td><td>照準を終え、<code>onAimStopEvent</code> を呼びます。</td></tr>
+<tr><td><code>Move(Vector3 worldDelta)</code></td><td>兵器全体を <code>worldDelta × moveSpeed × Time.deltaTime</code> だけ移動します。停止後に最初に呼んだときは <code>onMoveStartEvent</code> も実行されます。</td></tr>
+<tr><td><code>StopMoving()</code></td><td><code>onMoveStopEvent</code> を呼び、待機または装填済みに戻します。</td></tr>
+<tr><td><code>AdjustLaunchSpeed(float delta)</code></td><td>現在の発射速度に <code>delta</code> を加え、<code>minLaunchSpeed</code> と <code>maxLaunchSpeed</code> の範囲に収めます。プレイヤーコントローラー側で同じ制限を実装する必要はありません。</td></tr>
+</tbody>
+</table>
+<h3>ダメージと破壊</h3>
+<table>
+<thead><tr><th style="width:40%;">メソッド</th><th>説明</th></tr></thead>
+<tbody>
+<tr><td><code>TakeDamage(float amount, Vector3 hitPoint)</code></td><td>耐久値から <code>amount</code> を引き、ゼロになると壊れます。<code>hitPoint</code> は破片が飛ぶ向きを決めるのに使います。</td></tr>
+<tr><td><code>DestroyWeapon()</code></td><td>兵器をすぐに破壊し、方向指定のない爆発エフェクトで破片を飛ばします。</td></tr>
+<tr><td><code>DestroyWeapon(Vector3 hitPoint)</code></td><td>兵器を破壊し、<code>hitPoint</code> を基準に方向付きの爆発エフェクトを発生させます。</td></tr>
+<tr><td><code>ResetWeapon()</code></td><td>耐久値、位置、Rigidbody の姿勢、壊れていないメッシュや導火線、関連コンポーネントの値、ステートマシンを初期状態に戻します。オブジェクトプールから再利用する場合にも使えます。</td></tr>
+</tbody>
+</table>
+<h3>読み取り専用の状態プロパティ</h3>
+<table>
+<thead><tr><th style="width:40%;">項目</th><th>説明</th></tr></thead>
+<tbody>
+<tr><td><code>WeaponState State</code></td><td>現在の <code>WeaponState</code> 列挙値です。外部の Animator 制御や UI から参照できます。</td></tr>
+<tr><td><code>float HealthNormalised</code></td><td>現在の耐久値を 0 から 1 の範囲で返します。耐久値バーにそのまま使えます。</td></tr>
+<tr><td><code>bool CanFire</code></td><td>装填済みの場合だけ <code>true</code> を返します。</td></tr>
+</tbody>
+</table>
+<h3>例：AI による発射操作</h3>
+<pre>
+// Fire at the player when within range and weapon is ready
+void Update()
+{
+    if (!weapon.CanFire) return;
+
+    float dist = Vector3.Distance(transform.position, player.position);
+    if (dist &lt; attackRange)
+    {
+        weapon.AimAt(player.position);
+        weapon.Fire();
+    }
+}
+    </pre>
+<h3>例：独自コントローラーから発射の強さを調節する</h3>
+<pre>
+// Call AdjustLaunchSpeed rather than setting launchSpeed directly.
+// The weapon enforces its own min/max clamp internally.
+void Update()
+{
+    float mouseY = Input.GetAxis("Mouse Y");
+    weapon.AdjustLaunchSpeed(mouseY * powerAdjustmentSpeed * Time.deltaTime);
+}
+    </pre>
+<h2 id="scene-gizmos">Scene ビューのギズモ</h2>
+<p><code>DPT_SiegeWeapon</code> コンポーネントを搭載した GameObject を選択して、以下の gizmos を見る:</p>
+<table>
+<thead><tr><th style="width:22%;">ギズム</th><th style="width:14%;">色</th><th>説明</th></tr></thead>
+<tbody>
+<tr><td><strong>Explosion Origin</strong></td><td>レッドドット</td><td>内部破裂爆発が発生する世界の位置は、爆発 Y オフセットによって補償されます。</td></tr>
+<tr><td><strong>Shatter Radius</strong></td><td>レッドディスク</td><td>このディスク内のデブリスは最大の強さを受け取ります。</td></tr>
+<tr><td><strong>Force Scale Ring</strong></td><td>オレンジディスク</td><td>外部のリングは、爆発力と方向性影響力によってスケールされた約力範囲を示す。</td></tr>
+<tr><td><strong>Kinetic Transfer</strong></td><td>ブルースペース</td><td>近くのRigidbodiesが破壊に押される放射線は、転送キネティックエネルギーが有効になったときにのみ表示されます。</td></tr>
+<tr><td><strong>Traverse Arc</strong></td><td>グリーンアーク</td><td>許可された垂直回転範囲は、Traverse Pivot が割り当てられたときにのみ表示されます。</td></tr>
+<tr><td><strong>Launch Direction</strong></td><td>黄色いレイ</td><td>ランチポイントからの線路は、ランチスピードによってスケールされたプロジェクトの打ち上げ方向を示し、ランチポイントが割り当てられたときにのみ表示されます。</td></tr>
+</tbody>
+</table>
+<h2 id="editor-tools">エディターでのテスト</h2>
+<p><code>DPT_SiegeWeaponEditor</code> ツールバーは、シェイジウォーブを選択するたびにInspectorのトップに表示されます. すべてのボタンは編集モードとプレイモードの両方で動作します。</p>
+<table>
+<thead><tr><th style="width:26%;">ボタン</th><th>説明</th></tr></thead>
+<tbody>
+<tr><td><strong>Destroy Weapon</strong></td><td><code>DestroyWeapon()</code> を呼び、2.5 秒間の物理シミュレーションを実行します。Play モードに入らずに Scene ビューで破片の動きを確認できます。</td></tr>
+<tr><td><strong>Fire Weapon</strong></td><td><code>Fire()</code> を呼びます。イベント接続や投射物の生成の確認に使えます。</td></tr>
+<tr><td><strong>Reset Weapon</strong></td><td><code>ResetWeapon()</code> を呼び、オブジェクトが変わったことをエディターに通知します。Scene で破壊を試した後の復元に使えます。</td></tr>
+<tr><td><strong>Reload</strong></td><td><code>Reload()</code> を手動で呼び、装填済みの状態に戻します。</td></tr>
+<tr><td><strong>Take Damage (50)</strong></td><td>兵器の位置に 50 のダメージを与えます。耐久値のしきい値や一部だけダメージを受けたときの表示を確認できます。</td></tr>
+</tbody>
+</table>
+<div class="note"><strong>自動シーン再起動:</strong> <br/> <br/> <code>DPT_SiegeWeaponEditor</code>は<code>EditorApplication.playModeStateChanged</code>に入ります。プレイモードを入力するたびに、シーン内のすべての<code>DPT_SiegeWeapon</code>インスタンス、無効を含む、自動的に元の状態にリセットされます。これは、エディットモードテストからゲームモード実行に偶然転送される欠陥を防ぐ。</div>
+<h2 id="player-controller">DPT_SiegeWeaponController（デモ用プレイヤーコントローラー）</h2>
+<p><code>DPT_SiegeWeaponController</code>は、プレイヤーが何らかの攻城兵器に進むことを可能にする準備が整ったファーストパーソナルコントローラで、<kbd>E</kbd>を押してそれをコントロールし、ターゲットと火を打ち上げ、再び<kbd>E</kbd>を押して発射します。それは機能的な出発点と<code>DPT_SiegeWeapon</code> APIのデモとして含まれています。</p>
+<div class="tip"><strong>これはデモスクリプトです。</strong>広範囲に広がり、広範囲に広がり(<code>Traverse()</code>,<code>Elevate()</code>,<code>Fire()</code>,<code>AdjustLaunchSpeed()</code>)および武器論理が含まれていません. 変更なしにいつでも自分のコントローラーに交換する<code>DPT_SiegeWeapon</code>.</div>
+<h3>Inspector の項目</h3>
+<p>コントローラーは、現代のユニット入力システムを使用して、<code>InputActionReference</code>変数は、ハードコードキーからパッケージを完全に解除します. あなたは、関連するInspectorスロットにあなたのアクション資産をマップし、<code>PlayerInput</code>コンポーネントは、入力を動かすためにあなたのシーンでアクティブです。</p>
+<table>
+<thead><tr><th style="width:26%;">項目</th><th>説明</th></tr></thead>
+<tbody>
+<tr><td><strong>Input Actions</strong></td><td>必要なアクションは <code>Interact</code>、<code>Move</code>（Vector2）、<code>Look</code>（Vector2）、<code>Fire</code>、<code>Reload</code>、<code>Zoom</code>、<code>Toggle Auto-Reload</code>、<code>Toggle Auto-Fire</code> です。</td></tr>
+<tr><td><strong>Player Camera</strong></td><td>兵器を選ぶレイキャストの基準で、操作開始時に兵器の座席へ移動するカメラです。未設定の場合は <code>Camera.main</code> を使います。</td></tr>
+<tr><td><strong>Interaction Distance</strong></td><td>兵器を見て操作を開始できる最大距離（m）。既定値は 5 m です。</td></tr>
+<tr><td><strong>Allow Chassis Movement</strong></td><td>オンにすると、移動入力で兵器の台車全体が動きます。車輪付きの兵器向けです。</td></tr>
+<tr><td><strong>Chassis Rotation Speed</strong></td><td>左右のトラバースピボットがない兵器で、横方向の入力による台車の回転速度（度/秒）です。既定値は 45 度/秒です。</td></tr>
+<tr><td><strong>Mouse Sensitivity</strong></td><td><code>Traverse()</code> と <code>Elevate()</code> に渡す前に、視点移動の入力値に掛ける倍率です。</td></tr>
+<tr><td><strong>Power Adjustment Speed</strong></td><td>上下のピボットを持たない兵器で、縦方向の視点入力が発射の強さを変える速さ。速度の範囲は兵器の <code>minLaunchSpeed</code> と <code>maxLaunchSpeed</code> が制限します。</td></tr>
+<tr><td><strong>Zoomed FOV</strong></td><td>Zoom アクションを押している間にカメラが目指す視野角です。</td></tr>
+<tr><td><strong>Zoom Speed</strong></td><td>既定の視野角と Zoomed FOV の間でカメラを切り替える速さです。</td></tr>
+</tbody>
+</table>
+<h3>カメラインターフェースとの接続（IControllableCamera）</h3>
+<p>あなたの特定のキャラクターコントローラーから攻城兵器フレームをきれいに解体するには、所有システムは<code>IControllableCamera</code>インターフェイスに依存します。このインターフェイスをカスタマイズされたプレイヤーカメラスクリプト(例えば<code>public class MyCharacter : MonoBehaviour, IControllableCamera</code>)に追加し、キャラクターの動きを凍結するための<code>SetEnabled(bool state)</code>方法を実施します。</p>
+<h2 id="screen-shake">カメラと画面揺れのモジュール</h2>
+<p>攻城兵器に視覚的な影響を加えるために、パッケージにはモジュールスクリーンショックコンポーネントが含まれています. これらは主な武器コントローラーから完全に分離され、公開のUnityエヴェントに依存して起動します。</p>
+<h3>発射時の画面揺れ</h3>
+<p><code>DPT_WeaponFireScreenShake</code>コンポーネントは、武器が火をつけるときに環境カメラショックを起こすために武器の<code>onProjectileLaunchEvent</code>に記載されています。</p>
+<table>
+<thead><tr><th style="width:26%;">項目</th><th>説明</th></tr></thead>
+<tbody>
+<tr><td><strong>Shake Magnitude</strong></td><td>カメラ移転の原料強度/距離</td></tr>
+<tr><td><strong>Shake Duration</strong></td><td>シェイク効果は数秒でどのくらい続くか。</td></tr>
+<tr><td><strong>Shake Radius</strong></td><td>シェイクが感じられる武器からの最大距離 強度は、このラジオの端に向かって線形的に落ちる。</td></tr>
+<tr><td><strong>Is Possessed</strong></td><td>これをプレイヤーコントローラーの所有論理を通じて組み合わせるので、プレイヤーが武器を実行しているときに極端なスクリーンショックを経験しない。</td></tr>
+</tbody>
+</table>
+<h3>カメラ揺れの受信側</h3>
+<p>ショックが実際にプレイヤーの視野を動かすためには、<code>DPT_CameraShakeReceiver</code>コンポーネントをプレイヤーカメラに直接接続します. このシングルトンスタイルの聴衆は自動的に武器射撃イベント(<code>DPT_WeaponFireScreenShake</code>)とプロジェクト衝撃イベント(<code>DPT_ProjectileScreenShake</code>)の両方にサブスクリプションし、距離緩和を計算し、地元の位置割引を適用します。</p>
+<div class="note"><strong>無限の統合:</strong> 両方の武器とプロジェクトシェイクモジュールは、彼らのエピセンターとシェイクパラメーターを含む静的なイベントを放送します。受信者は残りを処理し、過剰なシェイクが強度と残りの期間に基づいて互いに順調に上回ることを保証します。</div>
+<h2 id="breakable-props">破壊可能な小物（DPT_BreakableProp）</h2>
+<p><code>DPT_BreakableProp</code> コンポーネントは、静的破壊可能なオブジェクトのための特別に設計されたスクリプトで、マントレット、バリケード、および弾薬クラートなど、同じフラクチャ物理学、手動オーディオ任命、自動クリーニングルーチンを使用するが、シェイジ・ウォーズコントローラーとして、すべてのターゲットと射撃ステータスマシンを抽出し、単純なプロップで最大限のパフォーマンスを得る。</p>
+<h3>クイックセットアップ</h3>
+<ol>
+<li>まず、プレハブのルートに <code>DPT_BreakableProp</code> と Collider を追加します。</li>
+<li>壊れていないメッシュを <strong>Pristine Meshes</strong> に、破片をまとめたルートを <strong>Broken Parents</strong> に割り当てます。</li>
+<li><strong>Audio &amp; VFX</strong> で 3D 用に設定した AudioSource を指定し、<strong>Break Sounds</strong> に音を追加します。</li>
+<li><strong>Max Health</strong>、<strong>Explosion Force</strong>、<strong>Time Before Cleanup</strong> を小物の素材や見せ方に合わせて調整します。</li>
+</ol>
+<h3>Inspector リファレンス</h3>
+<h4>外観・耐久値・ダメージ</h4>
+<table>
+<thead><tr><th style="width:26%;">項目</th><th>説明</th></tr></thead>
+<tbody>
+<tr><td><strong>Pristine Meshes / Broken Parents</strong></td><td>プリスティン・メッシュは断裂時に隠され、分裂した両親がシミュレーションに活性化されます。</td></tr>
+<tr><td><strong>Max Health</strong></td><td>兵器の最大耐久値。<code>HealthNormalised</code> で現在の耐久値を 0 から 1 の範囲で取得でき、表示やマテリアルの演出に使えます。</td></tr>
+<tr><td><strong>Break On Impact</strong></td><td>有効にすると、他の Rigidbody との衝突で兵器が壊れる場合があります。</td></tr>
+<tr><td><strong>Simulated Ramming Speed</strong></td><td>シミュレートスピード(m/s)は、このプロップを動かす映画車両(バリスタのような)が使用したときに適用されました。</td></tr>
+<tr><td><strong>Push Non Prop Objects</strong></td><td>もしそうなら、すべての近くの固体に爆発力が適用され、単なるシェイジ・プロップではない。</td></tr>
+</tbody>
+</table>
+<h4>攻撃時の動作</h4>
+<table>
+<thead><tr><th style="width:26%;">項目</th><th>説明</th></tr></thead>
+<tbody>
+<tr><td><strong>Apply Damage On Contact</strong></td><td>もしそうなら、このプロップは他の破壊可能な物体や攻撃する封鎖兵器に損害を与える。</td></tr>
+<tr><td><strong>Contact Damage</strong></td><td>被害は他の物体に影響を及ぼす。</td></tr>
+</tbody>
+</table>
+<h4>破壊時の物理と土台</h4>
+<table>
+<thead><tr><th style="width:26%;">項目</th><th>説明</th></tr></thead>
+<tbody>
+<tr><td><strong>Explosion Force / Radius</strong></td><td>放射能の衝動は、破壊時にすべての廃棄物に適用されました。</td></tr>
+<tr><td><strong>Explosion Y Offset</strong></td><td>内部爆発の起源を垂直に補償する。</td></tr>
+<tr><td><strong>Momentum Transfer</strong></td><td>入る物体のスピードが飛ぶゴミにどれだけ転送されるか。</td></tr>
+<tr><td><strong>Broken Base Pieces</strong></td><td>デブリスの硬体は構造的な「ベース」の部品として扱われ、爆発力が減少し、プロップが壊れたときにその場所に留まります。</td></tr>
+<tr><td><strong>Base Force Multiplier</strong></td><td>強度増加器は、基礎/構造部品にのみ適用されます。</td></tr>
+<tr><td><strong>Time Before Cleanup / Sink Speed</strong></td><td>残骸が物理を凍結し、地面に清潔に浸かる前にどのくらいの時間が残っているのか。</td></tr>
+<tr><td><strong>Destroy On Cleanup</strong></td><td>GameObjectが完全に破壊され、偽物があれば無効になります。</td></tr>
+</tbody>
+</table>
+<h4>サウンド・VFX・イベント</h4>
+<table>
+<thead><tr><th style="width:26%;">項目</th><th>説明</th></tr></thead>
+<tbody>
+<tr><td><strong>Audio Source</strong></td><td>AudioSource コンポーネントは、ブレイクとコンタクトの音を再生するために使用されました。</td></tr>
+<tr><td><strong>Particle Destroy VFX</strong></td><td>粒子VFXは、破壊のプロポジションにインスタント。</td></tr>
+<tr><td><strong>Break Sounds</strong></td><td>プロップが破壊されたときに演奏する音。</td></tr>
+<tr><td><strong>Contact Sounds</strong></td><td>このプロップが他のオブジェクトへの接触損傷を処理するときに演奏される音。</td></tr>
+<tr><td><strong>Always Play Contact Sound</strong></td><td>もし真実なら、接触音はあらゆる衝突で演奏され、もし偽物なら、損害が有効なターゲットに取り組むときにのみ演奏されます。</td></tr>
+<tr><td><strong>Pitch Variance</strong></td><td>ランダムフィッチ変動は、オーディオプレイバック(0〜0.5)に適用されました。</td></tr>
+<tr><td><strong>onDamagedEvent</strong></td><td>プロップが損傷するたびに解放される。</td></tr>
+<tr><td><strong>onDestroyedEvent</strong></td><td>プロップが0の健康に到達したときに解放され、断裂します。</td></tr>
+</tbody>
+</table>
+<h3>スクリプト API</h3>
+<p>あなたのカスタマイズされたプロジェクトまたはプレイヤーのスクリプトから Breakable Prop とインターフェイスすることは、簡単です:</p>
+<table>
+<thead><tr><th style="width:40%;">メソッド</th><th>説明</th></tr></thead>
+<tbody>
+<tr><td><code>TakeDamage(float amount, Vector3 hitPoint, Vector3 hitDirection = default)</code></td><td>健康が0に達した場合、プロフは、爆発が中心に近いプロフを打ち切る。<code>hitPoint</code>.<code>hitDirection</code>動きを破壊に転送する。</td></tr>
+<tr><td><code>DestroyProp()</code></td><td>健康を乗り越え、その中心から直ちにプロップを取り除き、<code>explosionYOffset</code>を計算します。</td></tr>
+</tbody>
+</table>
+<h2 id="compatibility">互換性と連携</h2>
+<h3>Interactive Props と共通の仕組み</h3>
+<p><code>DPT_SiegeWeapon</code> は、その分裂、廃棄物の清掃および物理的な設定を <code>DPT_InteractiveProp</code> と共有します. あなたがすでにインタラクティブプロプスを使用している場合は、関連するInspectorオプションが知られているように見えるでしょう。</p>
+<h3>入力システムの互換性</h3>
+<p><code>DPT_SiegeWeaponController</code> は、遺産の <code>UnityEngine.Input</code> API と新しい <code>UnityEngine.InputSystem</code> パッケージに対して正しくコピーします. 正しいコースは、コピー時に自動的に選択されます <code>#if ENABLE_INPUT_SYSTEM</code>. 生産中、<code>enableDirectInput</code> を無効にし、自分のコントローラーから武器 API を動かす。</p>
+<h3>オブジェクトプール（破片の復元）</h3>
+<p><code>ResetWeapon()</code>を再利用する前に呼び出します. 最初の武器状態を回復し、分離された廃棄物をその出発位置に戻します. <strong>Destroy On Cleanup</strong>をオフにする場合、オブジェクトがプールのために利用可能である必要があります。</p>
+<hr class="divider"/>
+<h2 id="support">サポートとお問い合わせ</h2>
+<p>技術的な質問や不具合の報告は、DPT Games のお問い合わせフォームからお送りください。</p>
+<p>カスタムのテクニカルアート制作についても、同じフォームからご相談いただけます。</p>
+<div class="note"><strong>メール連絡先:</strong> <br/> トラブル解決、バグレポート、出版者ライセンスおよびフリーランスのリクエストについては、<strong><a href="https://dptgames.github.io/#contact">Contact Form on the DPT Games Hub</a></strong> を使用してください。</div>
+<div class="note"><strong>DPTコミュニティ・ディスコード:</strong> <br/> 連絡フォームは問題に関する直接の助けを得るための最善の方法ですが、他のユーザーとフィードバックを共有し、接続するために <strong><a href="https://discord.gg/EkQykfzP5X" target="_blank">Discord Server</a></strong> に加わることを歓迎します。</div>
+<!-- Cloudflare Web Analytics --><script data-cf-beacon='{"token": "8e179a1cf8eb4d4abe8a988a18e4a97b"}' src="https://static.cloudflareinsights.com/beacon.min.js" type="module"></script><!-- End Cloudflare Web Analytics -->
+</body>
+</html>

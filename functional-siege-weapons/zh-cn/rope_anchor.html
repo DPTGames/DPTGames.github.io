@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"/>
+<title>DPT Games 攻城武器：绳索锚点</title>
+<style>
+        *, *::before, *::after { box-sizing: border-box; }
+        @page { size: A4; margin: 15mm 15mm; background-color: #0f172a; }
+        body {
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            color: #f8fafc;
+            background-color: #0f172a;
+            margin: 0; padding: 40px;
+            font-size: 11pt; line-height: 1.5;
+        }
+        h1, h2, h3, h4 { color: #38bdf8; margin-bottom: 10px; }
+        h1 { font-size: 26pt; border-bottom: 2px solid #1e293b; padding-bottom: 10px; margin-top: 0; color: #bae6fd; }
+        h2 { font-size: 16pt; background-color: #1e293b; padding: 8px 12px; border-left: 5px solid #38bdf8; page-break-after: avoid; margin-top: 25px; }
+        h3 { font-size: 13pt; page-break-after: avoid; color: #7dd3fc; margin-top: 20px; }
+        p { margin: 0 0 12px 0; }
+        table { width: 100%; border-collapse: collapse; margin: 15px 0; page-break-inside: auto; }
+        tr { page-break-inside: avoid; }
+        th, td { border: 1px solid #334155; padding: 10px; text-align: left; vertical-align: top; }
+        th { background-color: #1e293b; color: #7dd3fc; font-weight: bold; font-size: 10.5pt; }
+        td { background-color: #0f172a; }
+        td strong { color: #bae6fd; }
+        td code { font-size: 9.5pt; }
+        ul, ol { margin: 10px 0 15px 0; padding-left: 25px; }
+        li { margin-bottom: 6px; }
+        .subtitle { font-size: 14pt; color: #94a3b8; margin-bottom: 25px; font-style: italic; }
+        .note { background-color: #1e293b; border-left: 4px solid #10b981; padding: 12px; margin: 15px 0; page-break-inside: avoid; }
+        .warning { background-color: #1e293b; border-left: 4px solid #ef4444; padding: 12px; margin: 15px 0; page-break-inside: avoid; }
+        .perf { background-color: #0c1f12; border-left: 4px solid #4ade80; padding: 12px; margin: 15px 0; page-break-inside: avoid; }
+        .tip { background-color: #1a1a2e; border-left: 4px solid #a78bfa; padding: 12px; margin: 15px 0; page-break-inside: avoid; }
+        code, pre { font-family: 'Consolas', 'Courier New', monospace; background-color: #020617; color: #a5f3fc; border-radius: 4px; font-size: 10pt; }
+        code { padding: 2px 5px; }
+        pre { padding: 12px; margin: 10px 0; overflow-x: auto; line-height: 1.6; }
+        .divider { border: none; border-top: 1px solid #1e293b; margin: 30px 0; }
+        .troubleshooting-q { font-weight: bold; color: #bae6fd; margin-top: 15px; margin-bottom: 5px; page-break-after: avoid; }
+        .troubleshooting-a { margin-bottom: 15px; }
+         .note a {
+        color: #38bdf8;
+        text-decoration: none; 
+        transition: color 0.2s ease-in-out;
+    }
+
+    .note a:hover {
+        color: #7dd3fc;
+        text-decoration: underline; 
+    }
+        a:link, a:visited { color: #7dd3fc; }
+        a:hover, a:focus-visible { color: #e0f2fe; }
+        a:focus-visible { outline: 2px solid #7dd3fc; outline-offset: 3px; }
+    </style>
+</head>
+<body>
+<nav style="background: #1e293b; padding: 10px; border-bottom: 2px solid #38bdf8; margin-bottom: 20px;">
+<a href="https://dptgames.github.io/" style="color: #38bdf8; margin-right: 15px;">← DPT Games 首页</a>
+<span style="color: #64748b;">|</span>
+<a href="index.html" style="color: #f8fafc; margin-left: 15px; margin-right: 15px;">DPT Games 功能型攻城武器</a>
+<a href="breakable_props.html" style="color: #f8fafc; margin-left: 15px; margin-right: 15px;">可破坏道具</a>
+<a href="projectiles.html" style="color: #f8fafc; margin-right: 15px;">投射物系统</a>
+<a href="projectile_surface_impact.html" style="color: #f8fafc; margin-right: 15px;">投射物表面撞击效果</a>
+<a href="procedural_mechanical_drive.html" style="color: #f8fafc; margin-right: 15px;">程序化机械驱动</a>
+<a href="rope_anchor.html" style="color: #f8fafc; margin-right: 15px;">绳索锚点</a>
+<a href="cannon_barrel_heat.html" style="color: #f8fafc;">炮管热效应</a>
+<div aria-label="语言" class="language-switcher" style="display:flex; flex-wrap:wrap; gap:1em; padding-top:.65em"><a href="../rope_anchor.html" hreflang="en" lang="en" style="color:#a5f3fc">English</a><a href="../ja/rope_anchor.html" hreflang="ja" lang="ja" style="color:#a5f3fc">日本語</a><a href="../ko/rope_anchor.html" hreflang="ko" lang="ko" style="color:#a5f3fc">한국어</a><a aria-current="page" href="../zh-cn/rope_anchor.html" hreflang="zh-CN" lang="zh-CN" style="color:#a5f3fc">简体中文</a></div></nav>
+<h1>DPT_RopeAnchor</h1>
+<div class="subtitle"><code>DPT_RopeAnchor</code> 将绳索、链条或拉带等外观部件连接在固定底座和受动画控制的位置之间。组件会按两端距离和方向调整外观，无需手动制作缩放动画。</div>
+<div style="background-color: #1e293b; padding: 15px; border-radius: 6px; margin-bottom: 30px; border: 1px solid #334155; line-height: 1.8;"><strong style="color: #38bdf8; display: block; margin-bottom: 8px;">快速导航参考:</strong> <a href="#inspector-configuration" style="color: #a5f3fc; margin-right: 20px; text-decoration: none;">检视器配置</a> <a href="#technical-architecture" style="color: #a5f3fc; margin-right: 20px; text-decoration: none;">技术建筑</a> <a href="#troubleshooting" style="color: #a5f3fc; margin-right: 20px; text-decoration: none;">麻烦解决笔记</a> <a href="#support" style="color: #a5f3fc; text-decoration: none;">支持</a></div>
+<h2 id="inspector-configuration">检视器设置</h2>
+<h3>绳索锚点数组</h3>
+<p>处理一系列 <code>RopeAnchor</code> 区块,针对在预先层层内的分开结构连接。</p>
+<table>
+<thead>
+<tr>
+<th style="width: 30%;">属性</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Rope Label</strong></td>
+<td>一个描述性文本字符串用于组织和命名序列输入在单位检视器的布局,以便轻松修改。</td>
+</tr>
+<tr>
+<td><strong>Rope Base</strong></td>
+<td>场景指向绳子的静态起点. 任何视觉地质(包括<code>LODGroup</code>的面板)必须直接在这个转变下进行定位。</td>
+</tr>
+<tr>
+<td><strong>Target Anchor</strong></td>
+<td>一个空的目标转变在动画移动结构(例如,投手)内面。</td>
+</tr>
+<tr>
+<td><strong>Length Axis</strong></td>
+<td>當地軸(<code>X</code>、<code>Y</code>、或<code>Z</code>)正確下滑所分配的輪子板的模型長度,脚本數學調整並伸展這個特定的軸,以便橋樑視覺差距。</td>
+</tr>
+</tbody>
+</table>
+<h2 id="technical-architecture">工作原理</h2>
+<ul>
+<li><strong>独立执行:</strong> 完全分离了主要武器跟踪脚本,仅在其自己的 <code>LateUpdate</code> 呼叫中进行评估,确保轮向方向完美跟踪目标轴承后,单位动画器完成了框架定位。</li>
+<li><strong>自动远程卡通:</strong> 在 <code>Awake</code> 上,脚本自动阅读基和目标轴之间的作者距离,这消除了手动输入休息长度变量的需要;脚本简单地将轴比例到该起始距离。</li>
+<li><strong>LOD 组兼容性:</strong> 由于空间操作(视图路由和轴规模)直接应用于指定的 <code>ropeBase</code> 转换,如 <code>LODGroup</code> 层次等地质结构无需要求定制的参数。</li>
+</ul>
+<h2 id="troubleshooting">故障排查</h2>
+<div class="troubleshooting-q">“我的翅膀正在扩展到平面形状,而不是向地板伸展。</div>
+<div class="troubleshooting-a">确保 <strong>Length Axis</strong> 属性完美地匹配了您在线路轴的本地轴,如果您的 3D 模型沿着 Z 轴进行调整,但脚本被指示伸向 Y 轴,则轴将以错误方向滑动或伸展。</div>
+<hr class="divider"/>
+<h2 id="support">支持与联系</h2>
+<p>如需技术支持或报告问题，请使用 DPT Games 联系表单。</p>
+<p>需要定制技术美术服务时，也可以用同一表单说明需求。</p>
+<div class="note"><strong>电子邮件联系(优先支持):</strong> <br/> 要解决问题、错误报告、出版商许可和自由职业查询,请使用 <strong><a href="https://dptgames.github.io/#contact">Contact Form on the DPT Games Hub</a></strong>。</div>
+<div class="note"><strong>公联区分:</strong> <br/> 虽然联系表格是直接帮助问题的最佳方式,您也欢迎加入 <strong><a href="https://discord.gg/EkQykfzP5X" target="_blank">Discord Server</a></strong> 分享反馈并与其他用户联系。</div>
+</body>
+</html>

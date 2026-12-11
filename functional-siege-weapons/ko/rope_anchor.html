@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+
+<html lang="ko">
+<head>
+<meta charset="utf-8"/>
+<title>DPT Games 공성 무기: 로프 앵커</title>
+<style>
+        *, *::before, *::after { box-sizing: border-box; }
+        @page { size: A4; margin: 15mm 15mm; background-color: #0f172a; }
+        body {
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            color: #f8fafc;
+            background-color: #0f172a;
+            margin: 0; padding: 40px;
+            font-size: 11pt; line-height: 1.5;
+        }
+        h1, h2, h3, h4 { color: #38bdf8; margin-bottom: 10px; }
+        h1 { font-size: 26pt; border-bottom: 2px solid #1e293b; padding-bottom: 10px; margin-top: 0; color: #bae6fd; }
+        h2 { font-size: 16pt; background-color: #1e293b; padding: 8px 12px; border-left: 5px solid #38bdf8; page-break-after: avoid; margin-top: 25px; }
+        h3 { font-size: 13pt; page-break-after: avoid; color: #7dd3fc; margin-top: 20px; }
+        p { margin: 0 0 12px 0; }
+        table { width: 100%; border-collapse: collapse; margin: 15px 0; page-break-inside: auto; }
+        tr { page-break-inside: avoid; }
+        th, td { border: 1px solid #334155; padding: 10px; text-align: left; vertical-align: top; }
+        th { background-color: #1e293b; color: #7dd3fc; font-weight: bold; font-size: 10.5pt; }
+        td { background-color: #0f172a; }
+        td strong { color: #bae6fd; }
+        td code { font-size: 9.5pt; }
+        ul, ol { margin: 10px 0 15px 0; padding-left: 25px; }
+        li { margin-bottom: 6px; }
+        .subtitle { font-size: 14pt; color: #94a3b8; margin-bottom: 25px; font-style: italic; }
+        .note { background-color: #1e293b; border-left: 4px solid #10b981; padding: 12px; margin: 15px 0; page-break-inside: avoid; }
+        .warning { background-color: #1e293b; border-left: 4px solid #ef4444; padding: 12px; margin: 15px 0; page-break-inside: avoid; }
+        .perf { background-color: #0c1f12; border-left: 4px solid #4ade80; padding: 12px; margin: 15px 0; page-break-inside: avoid; }
+        .tip { background-color: #1a1a2e; border-left: 4px solid #a78bfa; padding: 12px; margin: 15px 0; page-break-inside: avoid; }
+        code, pre { font-family: 'Consolas', 'Courier New', monospace; background-color: #020617; color: #a5f3fc; border-radius: 4px; font-size: 10pt; }
+        code { padding: 2px 5px; }
+        pre { padding: 12px; margin: 10px 0; overflow-x: auto; line-height: 1.6; }
+        .divider { border: none; border-top: 1px solid #1e293b; margin: 30px 0; }
+        .troubleshooting-q { font-weight: bold; color: #bae6fd; margin-top: 15px; margin-bottom: 5px; page-break-after: avoid; }
+        .troubleshooting-a { margin-bottom: 15px; }
+         .note a {
+        color: #38bdf8;
+        text-decoration: none; 
+        transition: color 0.2s ease-in-out;
+    }
+
+    .note a:hover {
+        color: #7dd3fc;
+        text-decoration: underline; 
+    }
+        a:link, a:visited { color: #7dd3fc; }
+        a:hover, a:focus-visible { color: #e0f2fe; }
+        a:focus-visible { outline: 2px solid #7dd3fc; outline-offset: 3px; }
+    </style>
+</head>
+<body>
+<nav style="background: #1e293b; padding: 10px; border-bottom: 2px solid #38bdf8; margin-bottom: 20px;">
+<a href="https://dptgames.github.io/" style="color: #38bdf8; margin-right: 15px;">← DPT Games 홈페이지</a>
+<span style="color: #64748b;">|</span>
+<a href="index.html" style="color: #f8fafc; margin-left: 15px; margin-right: 15px;">DPT Games 기능형 공성 무기</a>
+<a href="breakable_props.html" style="color: #f8fafc; margin-left: 15px; margin-right: 15px;">파괴 가능한 소품</a>
+<a href="projectiles.html" style="color: #f8fafc; margin-right: 15px;">투사체 시스템</a>
+<a href="projectile_surface_impact.html" style="color: #f8fafc; margin-right: 15px;">투사체 표면 충돌 효과</a>
+<a href="procedural_mechanical_drive.html" style="color: #f8fafc; margin-right: 15px;">절차적 기구 구동</a>
+<a href="rope_anchor.html" style="color: #f8fafc; margin-right: 15px;">로프 앵커</a>
+<a href="cannon_barrel_heat.html" style="color: #f8fafc;">포신 가열 효과</a>
+<div aria-label="언어" class="language-switcher" style="display:flex; flex-wrap:wrap; gap:1em; padding-top:.65em"><a href="../rope_anchor.html" hreflang="en" lang="en" style="color:#a5f3fc">English</a><a href="../ja/rope_anchor.html" hreflang="ja" lang="ja" style="color:#a5f3fc">日本語</a><a aria-current="page" href="../ko/rope_anchor.html" hreflang="ko" lang="ko" style="color:#a5f3fc">한국어</a><a href="../zh-cn/rope_anchor.html" hreflang="zh-CN" lang="zh-CN" style="color:#a5f3fc">简体中文</a></div></nav>
+<h1>DPT_RopeAnchor</h1>
+<div class="subtitle"><code>DPT_RopeAnchor</code>는 고정된 받침과 애니메이션으로 움직이는 지점 사이에 로프, 사슬, 띠 같은 시각 요소를 연결합니다. 거리와 방향에 따라 부품을 조정하므로 크기 변화를 애니메이션에 직접 넣을 필요가 없습니다.</div>
+<div style="background-color: #1e293b; padding: 15px; border-radius: 6px; margin-bottom: 30px; border: 1px solid #334155; line-height: 1.8;"><strong style="color: #38bdf8; display: block; margin-bottom: 8px;">빠른 항해 참조:</strong> <a href="#inspector-configuration" style="color: #a5f3fc; margin-right: 20px; text-decoration: none;">컨트롤러 설정</a> <a href="#technical-architecture" style="color: #a5f3fc; margin-right: 20px; text-decoration: none;">기술 아키텍처</a> <a href="#troubleshooting" style="color: #a5f3fc; margin-right: 20px; text-decoration: none;">문제 해결 노트</a> <a href="#support" style="color: #a5f3fc; text-decoration: none;">지원</a></div>
+<h2 id="inspector-configuration">인스펙터 설정</h2>
+<h3>로프 고정점 배열</h3>
+<p><code>RopeAnchor</code> 블록의 범위를 처리하여 Prefab 히라키아 내에서 구별된 구조적 연결을 목표로합니다.</p>
+<table>
+<thead>
+<tr>
+<th style="width: 30%;">항목</th>
+<th>설명</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Rope Label</strong></td>
+<td>Unity Inspector 레이아웃 내에서 입력을 조직하고 명칭하는 데 사용되는 설명 텍스트 스트립은 쉽게 수정할 수 있습니다.</td>
+</tr>
+<tr>
+<td><strong>Rope Base</strong></td>
+<td>장면은 벽돌의 정적 출발점을 참조합니다.모든 시각 지질 (<code>LODGroup</code> 메시지를 포함하여)이 변환 아래에 직접 둥글어져야합니다.스크립트는 이 원주민 개체에 대한 모든 계산을 적용합니다.</td>
+</tr>
+<tr>
+<td><strong>Target Anchor</strong></td>
+<td>빈 대상은 동화된 이동 구조 (예를 들어, 던지는 팔) 내부에 둥지를 변환합니다.이 스크립트는 실시간 거리와 회전 벡터를 계산하기 위해이 공간 조율을 사용합니다.</td>
+</tr>
+<tr>
+<td><strong>Length Axis</strong></td>
+<td>현지 좌석 ( <code>X</code>, <code>Y</code>, 또는 <code>Z</code>)은 지정된 라인 메시지의 모델링 길이를 정확히 아래로 내려갑니다.이 스크립트는 수학적으로 이 특정 좌석을 조정하고 시각적 거리를 덮기 위해 확장합니다.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="technical-architecture">동작 방식</h2>
+<ul>
+<li><strong>독립적 인 실행 로프 :</strong>는 기본 무기 추적 스크립트에서 완전히 분리되어 작동합니다. <code>LateUpdate</code> 호출 내에서만 평가하고, Unity Animator가 프레임 위치를 완료 한 후에 궤도 방향이 완벽하게 타겟 앙커스를 추적하는 것을 보장합니다.</li>
+<li><strong>자동 거리 카싱:</strong> <code>Awake</code>에서 스크립트는 기본과 목표 앙커 사이의 저자 거리를 자동으로 읽습니다.이것은 수동으로 휴식 길이 변수를 입력 할 필요성을 제거합니다.</li>
+<li><strong>LOD 그룹 호환성:</strong> 공간 조작 (LookAt 라우팅 및 Axis Scaling)이 지정된 <code>ropeBase</code> 변환에 직접 적용되기 때문에 <code>LODGroup</code> 히어로키와 같은 둥근 기하학 구조는 사용자 정의 레이더 참조가 필요하지 않고 본질적으로 지원됩니다.</li>
+</ul>
+<h2 id="troubleshooting">문제 해결</h2>
+<div class="troubleshooting-q">"나의 뿔은 앵커로 향하는 대신 평평한 모양으로 확장되고 있다."</div>
+<div class="troubleshooting-a"><strong>Length Axis</strong> 속성이 당신의 꼬리 좌석이 모델링 된 지역 좌석과 완벽하게 일치하는지 확인하십시오. 3D 모델이 Z 좌석을 따라 조정되지만 스크립트가 Y 좌석을 확장하도록 지시되면, 좌석은 잘못된 방향으로 흐르거나 확장됩니다. 문제를 해결하기 위해 올바른 좌석으로 떨어지는 것을 단순히 변경합니다.</div>
+<hr class="divider"/>
+<h2 id="support">지원 및 문의</h2>
+<p>기술 지원이나 버그 신고는 DPT Games 문의 양식을 이용해 주세요.</p>
+<p>별도의 테크니컬 아트 작업이 필요한 경우에도 같은 양식으로 문의할 수 있습니다.</p>
+<div class="note"><strong>이메일 연락처 (모든 지원을 위해 선호):</strong> <br/> 문제 해결, 오류 보고서, 출판사 라이센스 및 자원 봉사 설문 조사에 대 한, <strong><a href="https://dptgames.github.io/#contact">Contact Form on the DPT Games Hub</a></strong>를 사용 하 여.</div>
+<div class="note"><strong>DPT 커뮤니티 분쟁 :</strong> <br/> 연락처 양식이 문제에 대한 직접적인 도움을 받을 수있는 가장 좋은 방법이지만, 다른 사용자와 의견을 공유하고 연결하기 위해 <strong><a href="https://discord.gg/EkQykfzP5X" target="_blank">Discord Server</a></strong>에 가입하는 것을 환영합니다.</div>
+</body>
+</html>

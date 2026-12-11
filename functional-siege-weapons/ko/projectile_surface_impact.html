@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+
+<html lang="ko">
+<head>
+<meta charset="utf-8"/>
+<title>DPT Games 공성 무기: 투사체 표면 충돌 효과</title>
+<style>
+        *, *::before, *::after { box-sizing: border-box; }
+        @page { size: A4; margin: 15mm 15mm; background-color: #0f172a; }
+        body {
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            color: #f8fafc;
+            background-color: #0f172a;
+            margin: 0; padding: 40px;
+            font-size: 11pt; line-height: 1.5;
+        }
+        h1, h2, h3, h4 { color: #38bdf8; margin-bottom: 10px; }
+        h1 { font-size: 26pt; border-bottom: 2px solid #1e293b; padding-bottom: 10px; margin-top: 0; color: #bae6fd; }
+        h2 { font-size: 16pt; background-color: #1e293b; padding: 8px 12px; border-left: 5px solid #38bdf8; page-break-after: avoid; margin-top: 25px; }
+        h3 { font-size: 13pt; page-break-after: avoid; color: #7dd3fc; margin-top: 20px; }
+        p { margin: 0 0 12px 0; }
+        table { width: 100%; border-collapse: collapse; margin: 15px 0; page-break-inside: auto; }
+        tr { page-break-inside: avoid; }
+        th, td { border: 1px solid #334155; padding: 10px; text-align: left; vertical-align: top; }
+        th { background-color: #1e293b; color: #7dd3fc; font-weight: bold; font-size: 10.5pt; }
+        td { background-color: #0f172a; }
+        td strong { color: #bae6fd; }
+        td code { font-size: 9.5pt; }
+        ul, ol { margin: 10px 0 15px 0; padding-left: 25px; }
+        li { margin-bottom: 6px; }
+        
+        .subtitle { font-size: 14pt; color: #94a3b8; margin-bottom: 25px; font-style: italic; }
+        .subtitle-desc { font-size: 11pt; font-style: normal; display: block; margin-top: 5px; }
+        
+        .top-nav {
+            background: #1e293b;
+            padding: 10px;
+            border-bottom: 2px solid #38bdf8;
+            margin-bottom: 20px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            align-items: center;
+        }
+        .top-nav a { color: #f8fafc; text-decoration: none; }
+        .top-nav a:hover { text-decoration: underline; }
+        .top-nav a.home-link { color: #38bdf8; }
+        .top-nav .divider { color: #64748b; }
+
+        .quick-nav {
+            background-color: #1e293b;
+            padding: 15px;
+            border-radius: 6px;
+            margin-bottom: 30px;
+            border: 1px solid #334155;
+            line-height: 1.8;
+        }
+        .quick-nav strong {
+            color: #38bdf8;
+            display: block;
+            margin-bottom: 8px;
+        }
+        .quick-nav-links {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            list-style: none;
+            margin: 0;
+            padding: 0;
+        }
+        .quick-nav-links a { color: #a5f3fc; text-decoration: none; }
+        .quick-nav-links a:hover { text-decoration: underline; }
+        .note { background-color: #1e293b; border-left: 4px solid #10b981; padding: 12px; margin: 15px 0; page-break-inside: avoid; }
+        .warning { background-color: #1e293b; border-left: 4px solid #ef4444; padding: 12px; margin: 15px 0; page-break-inside: avoid; }
+        .perf { background-color: #0c1f12; border-left: 4px solid #4ade80; padding: 12px; margin: 15px 0; page-break-inside: avoid; }
+        .tip { background-color: #1a1a2e; border-left: 4px solid #a78bfa; padding: 12px; margin: 15px 0; page-break-inside: avoid; }
+    
+        code, pre { font-family: 'Consolas', 'Courier New', monospace; background-color: #020617; color: #a5f3fc; border-radius: 4px; font-size: 10pt; }
+        code { padding: 2px 5px; }
+        pre { padding: 12px; margin: 10px 0; overflow-x: auto; line-height: 1.6; }
+    
+        .divider { border: none; border-top: 1px solid #1e293b; margin: 30px 0; }
+        .troubleshooting-q { font-weight: bold; color: #bae6fd; margin-top: 15px; margin-bottom: 5px; page-break-after: avoid; }
+        .troubleshooting-a { margin-bottom: 15px; }
+ .note a {
+        color: #38bdf8;
+        text-decoration: none; 
+        transition: color 0.2s ease-in-out;
+    }
+
+    .note a:hover {
+        color: #7dd3fc;
+        text-decoration: underline; 
+    }
+        a:link, a:visited { color: #7dd3fc; }
+        a:hover, a:focus-visible { color: #e0f2fe; }
+        a:focus-visible { outline: 2px solid #7dd3fc; outline-offset: 3px; }
+    </style>
+</head>
+<body>
+<nav style="background: #1e293b; padding: 10px; border-bottom: 2px solid #38bdf8; margin-bottom: 20px;">
+<a href="https://dptgames.github.io/" style="color: #38bdf8; margin-right: 15px;">← DPT Games 홈페이지</a>
+<span style="color: #64748b;">|</span>
+<a href="index.html" style="color: #f8fafc; margin-left: 15px; margin-right: 15px;">DPT Games 기능형 공성 무기</a>
+<a href="breakable_props.html" style="color: #f8fafc; margin-left: 15px; margin-right: 15px;">파괴 가능한 소품</a>
+<a href="projectiles.html" style="color: #f8fafc; margin-right: 15px;">투사체 시스템</a>
+<a href="projectile_surface_impact.html" style="color: #f8fafc; margin-right: 15px;">투사체 표면 충돌 효과</a>
+<a href="procedural_mechanical_drive.html" style="color: #f8fafc; margin-right: 15px;">절차적 기구 구동</a>
+<a href="rope_anchor.html" style="color: #f8fafc; margin-right: 15px;">로프 앵커</a>
+<a href="cannon_barrel_heat.html" style="color: #f8fafc;">포신 가열 효과</a>
+<div aria-label="언어" class="language-switcher" style="display:flex; flex-wrap:wrap; gap:1em; padding-top:.65em"><a href="../projectile_surface_impact.html" hreflang="en" lang="en" style="color:#a5f3fc">English</a><a href="../ja/projectile_surface_impact.html" hreflang="ja" lang="ja" style="color:#a5f3fc">日本語</a><a aria-current="page" href="../ko/projectile_surface_impact.html" hreflang="ko" lang="ko" style="color:#a5f3fc">한국어</a><a href="../zh-cn/projectile_surface_impact.html" hreflang="zh-CN" lang="zh-CN" style="color:#a5f3fc">简体中文</a></div></nav>
+<h1>DPT_ProjectileSurfaceImpact</h1>
+<div class="subtitle"><code>DPT_ProjectileSurfaceImpact</code>는 Unity 충돌 레이어에 따라 투사체의 충돌 효과와 소리를 바꿉니다. 흙, 돌, 나무와 물에 다른 효과를 지정하고 균열이나 구른 자국 같은 표면 흔적을 추가할 수 있습니다.</div>
+<nav aria-label="빠른 항해" class="quick-nav">
+<strong>Quick Navigation Reference:</strong>
+<ul class="quick-nav-links">
+<li><a href="#core-properties">핵심 재산</a></li>
+<li><a href="#layer-effects">레이어 특정 효과</a></li>
+<li><a href="#cleanup-utility">Surface Mark Cleanup 유틸리티</a></li>
+<li><a href="#workflow">설정 및 통합 작업 흐름</a></li>
+<li><a href="#support">지원</a></li>
+</ul>
+</nav>
+<div class="note"><strong>Dual-Layer Audio Paradigm: Core Projectile Sounds vs. Surface Sweeteners의 발음을 Core Projectile Sounds [en]</strong> <br/> <br/> 메모리 및 스트리밍 조립 구성을 유지하기 위해, 영향 오디오는 두 개의 운영 섹션으로 나뉘어져 있습니다 : <br/> <br/> <strong>프로젝트일 오디오 슬롯 (Base Class) :</strong> 이 수영장은 총기 자체의 보편적 인 키네틱 에너지, 질량 및 무게를 나타냅니다 (예를 들어, 무거운 하위 기지 튜드 또는 금속 배치 크래크).이 프로필은 총기의 질량이 변하지 않기 때문에 어떤 개체가 타격되든 상관없이 지속적으로 유지됩니다. <br/> <strong>Surface Impact Audio Slot (이 모듈) :</strong> 컨텍스트적으로 대처하는 것에 대하여 <code>DPT_ProjectileSurfaceImpact</code> 이것은 고주파 붕괴 레이어 또는 환경 반응 (예를 들어, 나무 섬유를 찢어, 바위 껍질을 찢어, 또는 빈 먼지 폭발)을 특정 대상 물리적 레이어에 전적으로 맵화합니다.</div>
+<h2 id="core-properties">기본 프로퍼티</h2>
+<h3>효과 매핑</h3>
+<table>
+<thead>
+<tr>
+<th style="width: 30%;">항목</th>
+<th>설명</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Velocity Threshold</strong></td>
+<td>최소 충돌 속도 (m/s)는 특수 표면 영향 논리와 시각 효과를 발생시켜야합니다.낮은 속도의 곡선은 무시됩니다 (기본: 2 m/s).</td>
+</tr>
+<tr>
+<td><strong>Default Spalling VFX Prefab</strong></td>
+<td>스파일링 VFX는 레이어 특정 효과가 표면 타격과 일치하지 않을 때 영향에 흔들리지 않았습니다.</td>
+</tr>
+<tr>
+<td><strong>Default Surface Audio Clips</strong></td>
+<td>Surface cracking/debris 소리가 플레이되면 레이어가 맞지 않습니다.이 플레이는 프로젝트의 코어 질량 옆에서 재생됩니다.</td>
+</tr>
+</tbody>
+</table>
+<h3>사운드 사용자 설정</h3>
+<table>
+<thead>
+<tr>
+<th style="width: 30%;">항목</th>
+<th>설명</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Pitch Variance</strong></td>
+<td>표면 영향 소리에서 추가 또는 추출 된 우연한 주파수 변화를 제어하여 오디오 반복을 방지합니다 (기본: ±0.15).</td>
+</tr>
+<tr>
+<td><strong>Hardness Pitch Influence</strong></td>
+<td>재료 단단함을 기반으로 피치 변환의 강도를 결정합니다. 긍정적 인 값은 더 높은 피치에 더 어려운 표면과 낮은 피치에 더 부드러운 표면을 지도합니다. 볼륨-만 조정을 위해 0로 설정합니다.(기본: 0.1).</td>
+</tr>
+</tbody>
+</table>
+<h3>구르며 생긴 홈의 튀어 오름 방지</h3>
+<table>
+<thead>
+<tr>
+<th style="width: 30%;">항목</th>
+<th>설명</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Ground Check Radius</strong></td>
+<td>물리학의 방사선 SphereCast는 땅을 잡기 위해 사용되었습니다. 무거운 벨더가 불평등한 영역에서 약간 떨어지면 롤링 트렌치 트랙에서 시각적 격차를 방지합니다 (기본: 0.5).</td>
+</tr>
+<tr>
+<td><strong>Ground Check Distance</strong></td>
+<td>SphereCast는 롤 중 지속적인 지상 접촉을 확인하기 위해 아래로 가는 거리를 평가합니다 (기본: 0.6).</td>
+</tr>
+<tr>
+<td><strong>Max Contact Gap Time</strong></td>
+<td>지상 접촉이 이것보다 오래 잃어버린 경우 (예를 들어, 벨더가 구멍을 넘어서 공기를 잡거나 단단한 부운드를 취한다면), 트렌치 추적은 다음 접촉에서 깨끗하게 재설정되며 구멍을 캡처 마크의 폭발로 묶는 대신 (기본: 0.35 초).</td>
+</tr>
+<tr>
+<td><strong>Min Roll Distance To Trench</strong></td>
+<td>최소한의 지속적인 거리로, 총알은 굴곡을 시작하기 전에 바닥에 롤해야합니다.이 도구는 잘못된 점프 중 굴곡을 방지하는 데 도움이됩니다 (기본: 1.5).</td>
+</tr>
+</tbody>
+</table>
+<h3>구르기 홈 자국 제한</h3>
+<table>
+<thead>
+<tr>
+<th style="width: 30%;">항목</th>
+<th>설명</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Limit Active Trench Marks</strong></td>
+<td>활성화되면, 이 총에 의해 흔들리는 동시에 활성 롤링 트렌치 마크의 수를 캡. 캡에 도달하면 가장 오래된 트렌치 마크가 파괴됩니다 최신을위한 공간을 만들기 위해.</td>
+</tr>
+<tr>
+<td><strong>Max Active Trench Marks</strong></td>
+<td><strong>Limit Active Trench Marks</strong>가 활성화되어 있는 경우에만 사용됩니다. 롤링 트렌치 마크의 최대 수는 한 번에 살아있게 유지되었습니다 (기본: 20).</td>
+</tr>
+</tbody>
+</table>
+<h3>레이어별 재정의</h3>
+<table>
+<thead>
+<tr>
+<th style="width: 30%;">항목</th>
+<th>설명</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Horizontal Dot Threshold</strong></td>
+<td>레이어 방향 필터에 의해 사용되는 수평 vs 수직 표면의 슬라이드 코트를 정의합니다. <code>0.707</code>의 값은 정확히 45도 각도를 나타낼 것입니다 (기본: 0.7).</td>
+</tr>
+</tbody>
+</table>
+<h3>충돌 VFX 설정</h3>
+<table>
+<thead>
+<tr>
+<th style="width: 30%;">항목</th>
+<th>설명</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Scale VFX With Speed</strong></td>
+<td>동적 영향 속도를 바탕으로 분해된 입자를 다동적으로 확장합니다.</td>
+</tr>
+<tr>
+<td><strong>VFX Scale Multiplier</strong></td>
+<td>기본 스케일 변수는 즉각적인 VFX에 적용됩니다.</td>
+</tr>
+<tr>
+<td><strong>Max Scale Velocity</strong></td>
+<td>VFX가 최대 규모에 도달하는 속도. 느린 영향은 작은 입자 폭발을 촉발시킵니다.</td>
+</tr>
+<tr>
+<td><strong>Min Scale Multiplier</strong></td>
+<td>기본 라인 스케일 멀티퍼는 매우 낮은 충돌 속도에서도 VFX에 적용되었습니다.</td>
+</tr>
+<tr>
+<td><strong>Align VFX With Velocity</strong></td>
+<td>입자 시스템을 회전하여 프로젝트의 속도와 일치시킵니다 (공격 표면에 맞서 플랫).</td>
+</tr>
+<tr>
+<td><strong>Fire VFX Backwards</strong></td>
+<td>속도 조정을 반환하여 먼지와 쓰레기 스프레이가 여행 방향에 반대합니다.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="layer-effects">레이어별 효과</h2>
+<p>역동적 인 게임 레이어를 직접 컨텍스트 화장품 피드백 모듈과 연결하는 확장 가능한 라인.</p>
+<h3>대상 식별</h3>
+<table>
+<thead>
+<tr>
+<th style="width: 30%;">항목</th>
+<th>설명</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>LayerMask</strong></td>
+<td>특정 물리적 층에 이 효과가 적용됩니다.</td>
+</tr>
+<tr>
+<td><strong>Orientation Filter</strong></td>
+<td>이 효과는 흔들린 표면의 스프레이에 의해 필터링됩니다 (예를 들어, 단지 평평한 바닥에 스프레이 크라테르, 그리고 벽에만 스프레이). 고급 설정을 위해, 엄격히 레이어 마스크에 의존.</td>
+</tr>
+<tr>
+<td><strong>Surface Audio Clips</strong></td>
+<td>정확한 오디오 풀은 그 재료 유형에 대한 구조적 붕괴를 시뮬레이션하도록 할당되었습니다.</td>
+</tr>
+</tbody>
+</table>
+<h3>반응 재정의</h3>
+<table>
+<thead>
+<tr>
+<th style="width: 30%;">항목</th>
+<th>설명</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Behavior Override</strong></td>
+<td>옵션은 <code>None</code> (기본 프로젝트 설정), <code>ForceShatter</code>, <code>ForcePenetrate</code>, <code>ForceStop</code>, <code>ForceEmbed</code>, <code>PreventEmbed</code> 및 <code>ForceBounce</code>를 포함합니다.</td>
+</tr>
+<tr>
+<td><strong>Override Velocity Retention</strong></td>
+<td><strong>Force Penetrate</strong>가 선택된 경우에만 사용됩니다.프로젝트의 기본 속도 보존 복제기 (0.0에서 1.0까지)를 초과합니다.</td>
+</tr>
+<tr>
+<td><strong>Override Embed Depth</strong></td>
+<td><strong>Force Embed</strong>가 선택된 경우에만 사용됩니다.이 특정 레이어로 총알이 얼마나 깊은 곳으로 굴러가는지를 초과합니다.</td>
+</tr>
+<tr>
+<td><strong>Override Min Embed Depth</strong></td>
+<td><strong>Force Embed</strong>가 선택된 경우에만 사용됩니다.이 레이어의 기본 최소 삽입 깊이 경계를 초과합니다. 계산 된 깊이 (속도 스케일 후) 아래로 떨어지면, 레이어는 접착 대신에 부서지거나 붕괴됩니다.</td>
+</tr>
+<tr>
+<td><strong>Override Bounce Multiplier</strong></td>
+<td><strong>Force Bounce</strong>가 선택된 경우에만 사용되며, 표면에서 반사한 후 남아있는 프로젝트의 속도를 늘립니다.</td>
+</tr>
+</tbody>
+</table>
+<h3>표면별 사운드</h3>
+<table>
+<thead>
+<tr>
+<th style="width: 30%;">항목</th>
+<th>설명</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Surface Audio Clips</strong></td>
+<td>이 <strong>교체하기</strong>는이 입력이 일치할 때 기본 표면 오디오 클립을 사용하고, 여전히 기지 프로젝트의 자체 영향 옆에서 재생합니다.</td>
+</tr>
+<tr>
+<td><strong>Material Hardness</strong></td>
+<td>이 표면의 인식 하드/밀도 (0-2, 기본 1).소프트/흡수 재료 (무지개, 스노우) 및 하드/항상 재료 (석탄, 금속)에 대한 더 높은 값을 사용합니다.이 계단은 <em>둘 다</em> 자체 표면 오디오 클립과 기초 프로젝터의 영향을 크고, 위 또는 아래로 피치를 맞추는 노드입니다 (<strong>Hardness Pitch Influence</strong> 참조).</td>
+</tr>
+</tbody>
+</table>
+<h3>외형과 표면 자국</h3>
+<table>
+<thead>
+<tr>
+<th style="width: 30%;">항목</th>
+<th>설명</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Spalling VFX Prefab &amp; Tint</strong></td>
+<td>적합한 방향 입자 폭발 블록, 선택적 색상 팅크와 함께 구체적으로 스파이닝 먼지 및 쓰레기 입자에 적용되었습니다.</td>
+</tr>
+<tr>
+<td><strong>Surface Mark Tint</strong></td>
+<td>색조는 물리적 표면 마크 (크래크, 크라테르, 트렌치)에 적용하여 생성 된 메시지와 환경을 무조건 혼합합니다.</td>
+</tr>
+<tr>
+<td><strong>Spalling VFX Size Multiplier</strong></td>
+<td>현지 크기 번식기는 이 레이어의 팽창 VFX에 특별히 적용하여 시각적 무게와 일치했습니다.</td>
+</tr>
+<tr>
+<td><strong>Mark Type</strong></td>
+<td>옵션은 <code>VertexMesh</code> (물리적 지질과 같은 모일) 또는 <code>URPDecal</code> (평면 프로젝트 재료)입니다.</td>
+</tr>
+<tr>
+<td><strong>Surface Marks</strong></td>
+<td>물리적 궤도-메쉬 프레파브의 범위 (크래치, 트렌치, 크레이터 등)는 우연한 360도 회전 (크래치) 또는 180도 방향 메시지 (molehills / 트렌치)를위한 타그글을 포함합니다.</td>
+</tr>
+<tr>
+<td><strong>Min Mark Spawn Velocity</strong></td>
+<td>이 속도 아래에서 표시가 완전히 뛰어 넘지만 VFX와 오디오는 여전히 정상으로 재생됩니다.</td>
+</tr>
+<tr>
+<td><strong>Preserve Depth Scale</strong></td>
+<td>활성화되면, 낮은 속도로 표시를 내리는 것은 단지 그것의 발자국에 영향을 미치고, 1.0에서 깊이 / 두께를 남기므로 낮은 영향 표시가 지구 밑에 클립하지 않습니다. "깊이"로 계산하는 산은 <strong>Mark Type</strong>에 달려 있습니다 : <code>VertexMesh</code>는 지역 Y-아시스 (X/Z에 발자국 스케일), <code>URPDecal</code>는 지역 Z-아시스입니다, 즉 프로젝트 방향 (X/Y에 발자국 스케일).</td>
+</tr>
+<tr>
+<td><strong>Scale To Fit Surface</strong></td>
+<td>활성화되면, 흔들린 표지판의 발자국은 그것이 충돌하고 떨어지는 물체의 충돌 경계에 비해 비교됩니다. 표지판의 저자 크기보다 작은 경우 표지판의 표지판이 적당하게 떨어집니다.</td>
+</tr>
+<tr>
+<td><strong>Min Fit Scale Threshold</strong></td>
+<td><strong>Scale To Fit Surface</strong>가 활성화된 경우에만 사용됩니다.이 값 (0-1) 아래에 필요한 적합 비율이 떨어지면, 표시는 거의 보이지 않는 슬라이버로 스파이닝하는 대신 완전히 스파이닝됩니다. <code>0</code>의 값은 스파이닝을 방해하고 항상 무언가를 스파이닝합니다.</td>
+</tr>
+</tbody>
+</table>
+<h3>생성 애니메이션</h3>
+<table>
+<thead>
+<tr>
+<th style="width: 30%;">항목</th>
+<th>설명</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Animate Scale On Spawn</strong></td>
+<td>활성화되면, 표지판은 짧은 기간 동안 최종 크기까지 10%에서 확장하여 시각적 팝인을 숨길 수 있습니다.</td>
+</tr>
+<tr>
+<td><strong>Scale Animation Duration</strong></td>
+<td>표지판이 완전한 크기에 도달하는 데 얼마나 걸리나요.일반적으로 0.1 ~ 0.2 초가 가장 좋습니다.</td>
+</tr>
+</tbody>
+</table>
+<h3>크기 조정 및 구르기 동작</h3>
+<table>
+<thead>
+<tr>
+<th style="width: 30%;">항목</th>
+<th>설명</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Mark Scale Multiplier</strong></td>
+<td>영향 마크에 대한 기본 스케일 복제기.</td>
+</tr>
+<tr>
+<td><strong>Max Scale Velocity</strong></td>
+<td>마크가 완전한 규모에 도달하는 속도. 느린 영향은 작은 마크를 뿌릴 것입니다.</td>
+</tr>
+<tr>
+<td><strong>Min Scale Multiplier</strong></td>
+<td>최소 규모 복제기는 매우 낮은 속도에서도 적용되었습니다.</td>
+</tr>
+<tr>
+<td><strong>Scale Variance</strong></td>
+<td>최종 스케일에 우연한 비율 변수를 추가합니다 (+/- 이 값). 0.15 = 15% 변수.</td>
+</tr>
+<tr>
+<td><strong>Supports Rolling Trenches</strong></td>
+<td>활성화되면, 이 레이어는 보일더의 롤링 단계 동안 방향적 인 트렌치 메시지의 지속적인 추적 및 스파이닝을 허용합니다.</td>
+</tr>
+<tr>
+<td><strong>Trench Spacing</strong></td>
+<td>Fallback 거리 (미터)는 롤링 트렌치 레이어가 측정 가능한 메쉬 경계를 가지고 있지 않은 경우에만 사용됩니다 (예 : 공허한 Surface Marks 라인).</td>
+</tr>
+<tr>
+<td><strong>Trench Overlap Fraction</strong></td>
+<td>연속으로 생긴 홈 자국이 하나의 긴 홈처럼 보이도록 서로 겹치는 비율입니다. 0이면 끝과 끝이 붙고, 0.2이면 새 자국 길이의 20%가 이전 자국에 겹칩니다. 인스펙터 범위는 0에서 0.5입니다.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="cleanup-utility">표면 자국 정리 도구(DPT_SurfaceMarkCleanup)</h2>
+<p>스스로 컨테이너 생명주기 매니저는 인스턴션에 따라 표면 마크 (크래치, 분열, 흔들림)에 역동적으로 붙어 있습니다.그것은 비싼 그림자 알파-클립 또는 총격 물체 수영장을 묶지 않고 시간 내내 과도한 지질학에서 깨끗하게 유지하는 전투 필드를 보장합니다.</p>
+<table>
+<thead>
+<tr>
+<th style="width: 30%;">항목</th>
+<th>설명</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Auto Cleanup Marks</strong></td>
+<td>이 특정 레이어 구성에 대해 청소 시스템을 켜거나 끄십시오.</td>
+</tr>
+<tr>
+<td><strong>Lifetime</strong></td>
+<td>전체 시간 (초) 표면 마크는 청소 전환이 시작되기 전에 완전히 눈에 띄고 고정되어 있습니다.</td>
+</tr>
+<tr>
+<td><strong>Method</strong></td>
+<td><strong>Shrink</strong>는 메시지를 0으로 내려놓습니다. <strong>Sink</strong>는 물리적으로 메시지 하나를 세계 Y 좌석을 따라 아래로 밀어 넣으며, 평평한 지상 좌석을 숨기기에 이상적입니다.</td>
+</tr>
+<tr>
+<td><strong>Transition Duration</strong></td>
+<td>선택한 삭감 또는 삭감 애니메이션을 실행하기 전에 시간이 얼마나 걸리나요 (초) <code>Destroy()</code> 그 위에 GameObject.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="workflow">설정 및 연결 순서</h2>
+<ol>
+<li>투사체 프리팹의 루트에서 기본 충돌 컴포넌트와 같은 오브젝트에 <code>DPT_ProjectileSurfaceImpact</code>를 추가합니다.</li>
+<li><strong>Default Spalling VFX Prefab</strong>과 <strong>Default Surface Audio Clips</strong>에 기본 에셋을 넣습니다. 별도 설정이 없는 레이어나 태그 없는 지형에 맞으면 이 충돌 효과와 소리를 사용합니다.</li>
+<li><strong>Layer Specific Effects</strong>를 열고 대상 표면 또는 레이어마다 항목을 추가합니다. 위 표에서 필터와 속성 설명을 확인할 수 있습니다.</li>
+</ol>
+<div class="warning"><strong>VFX 방향 및 Prefab 설정 규칙:</strong> <br/> <br/> 모듈은 <code>collision.GetContact(0).normal</code>를 사용하여 구조적 접촉 매트릭스에서 정확한 얼굴 정상 벡터를 추출하고 <code>Quaternion.LookRotation</code>를 통해 역동적 인 전면 모양 회전을 구축합니다. <br/> <br/> 당신의 영향 입자를 벽과 바닥에서 올바르게 밖으로 스프레이하는 대신 단단한 충돌 기하학, <strong>당신의 입자 프레파브의 주요 방향 폭발이 그것의 현지 긍정적 인 Z-Axis (전선) 아래로 이동하는 것을 보장합니다.</strong>에 직접 붙이는 것을 보장하기 위해. <br/> <br/> 이 방향은 또한 롤링 트렌치에 특히 중요합니다.</div>
+<hr class="divider"/>
+<h2 id="support">지원 및 문의</h2>
+<p>기술 지원이나 버그 신고는 DPT Games 문의 양식을 이용해 주세요.</p>
+<p>별도의 테크니컬 아트 작업이 필요한 경우에도 같은 양식으로 문의할 수 있습니다.</p>
+<div class="note"><strong>이메일 연락처 (모든 지원을 위해 선호):</strong> <br/> 문제 해결, 오류 보고서, 출판사 라이센스 및 자원 봉사 설문 조사에 대 한, <strong><a href="https://dptgames.github.io/#contact">Contact Form on the DPT Games Hub</a></strong>를 사용 하 여.</div>
+<div class="note"><strong>DPT 커뮤니티 분쟁 :</strong> <br/> 연락처 양식이 문제에 대한 직접적인 도움을 받을 수있는 가장 좋은 방법이지만, 다른 사용자와 의견을 공유하고 연결하기 위해 <strong><a href="https://discord.gg/EkQykfzP5X" target="_blank">Discord Server</a></strong>에 가입하는 것을 환영합니다.</div>
+</body>
+</html>
