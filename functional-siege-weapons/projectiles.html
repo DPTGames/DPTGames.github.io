@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>DPT Siege Weapons Projectiles — Ammunition Systems Guide</title>
+    <title>DPT Siege Weapons Projectiles: Ammunition Systems Guide</title>
 <style>
         *, *::before, *::after { box-sizing: border-box; }
         @page { size: A4; margin: 15mm 15mm; background-color: #0f172a; }
@@ -175,11 +175,11 @@
             </tr>
              <tr>
                 <td><strong>Min Damage</strong></td>
-                <td>The minimum damage this projectile will always deal on a valid impact, delivered directly to a <code>DPT_SiegeWeapon</code> or <code>DPT_BreakableProp</code> caught within the collision path — regardless of impact speed.</td>
+                <td>The minimum damage this projectile will always deal on a valid impact, delivered directly to a <code>DPT_SiegeWeapon</code> or <code>DPT_BreakableProp</code> caught within the collision path, regardless of impact speed.</td>
             </tr>
             <tr>
                 <td><strong>Scale Damage With Velocity</strong></td>
-                <td>If true, damage scales between <strong>Min Damage</strong> and <strong>Max Damage</strong> based on impact speed relative to <strong>Damage Scaling Reference Speed</strong>. Impacts at or below the reference speed always deal exactly Min Damage — they never fall below it. Impacts above the reference speed scale upward, capped at Max Damage. If false, every valid impact deals a flat Min Damage.</td>
+                <td>If true, damage scales between <strong>Min Damage</strong> and <strong>Max Damage</strong> based on impact speed relative to <strong>Damage Scaling Reference Speed</strong>. Impacts at or below the reference speed always deal exactly Min Damage. Impacts above the reference speed scale upward, capped at Max Damage. If false, every valid impact deals a flat Min Damage.</td>
             </tr>
             <tr>
                 <td><strong>Max Damage</strong></td>
@@ -195,7 +195,7 @@
             </tr>
             <tr>
                 <td><strong>Impacts Before Break</strong></td>
-                <td>The number of valid impacts the projectile survives — punching through and retaining momentum per the Penetration settings below — before it breaks apart on the next one. A value of <code>0</code> breaks on the very first impact; a value of <code>1</code> survives one impact and breaks on the second; and so on. Only relevant when <strong>Break On Impact</strong> is enabled.</td>
+                <td>The number of valid impacts the projectile survives (see Penetration below) before it breaks apart on the next one. A value of <code>0</code> breaks on the very first impact; a value of <code>1</code> survives one impact and breaks on the second; and so on. Only relevant when <strong>Break On Impact</strong> is enabled.</td>
             </tr>
             <tr>
                 <td><strong>Transfer Velocity To Debris</strong></td>
@@ -267,7 +267,7 @@
             </tr>
             <tr>
                 <td><strong>Enable Aerodynamic Drag</strong></td>
-                <td>If true, applies a mass-aware deceleration force to the projectile throughout its flight. Because this force is applied using <code>ForceMode.Force</code> rather than <code>ForceMode.Acceleration</code>, it is automatically divided by the projectile's Rigidbody mass — heavier ammunition resists this deceleration more than lighter ammunition, mirroring real-world drag behavior.</td>
+                <td>If true, applies a mass-aware deceleration force to the projectile throughout its flight. Because this force is applied using <code>ForceMode.Force</code> rather than <code>ForceMode.Acceleration</code>, it is automatically divided by the projectile's Rigidbody mass. Heavier ammunition resists this deceleration more than lighter ammunition, mirroring real-world drag behavior.</td>
             </tr>
             <tr>
                 <td><strong>Aerodynamic Drag Coefficient</strong></td>
@@ -381,7 +381,7 @@ public class MortarShellProjectile : DPT_Projectile
     </div>
     <hr>
 
-<h2 id="cannonball">DPT_Cannonball — Standard Ballistic Ammunition</h2>
+<h2 id="cannonball">DPT_Cannonball: Standard Ballistic Ammunition</h2>
     <p><code>DPT_Cannonball</code> is a specialized extension designed for heavy, high-velocity projectile assets. It tracks high-speed ballistic pathways, dynamically scaling its travel whistle pitch relative to its physical speed magnitude to give players a subconscious acoustic cue of its kinetic energy. This looping wind shear volume seamlessly moves towards an audible zero upon hitting geometry to cleanly blend into the base impact framework.</p>
 
     <h3>Inspector Property Fields</h3>
@@ -410,7 +410,7 @@ public class MortarShellProjectile : DPT_Projectile
 
     <hr>
 
-    <h2 id="boulder">DPT_Boulder — Kinetic Rolling Projectile</h2>
+    <h2 id="boulder">DPT_Boulder: Kinetic Rolling Projectile</h2>
    <p><code>DPT_Boulder</code> alters conventional projectile lifecycle mechanics by transitioning seamlessly from a free-flying air tracking object into a grounded physics asset. Rather than relying on heavy <code>OnCollisionStay</code> loops, it utilizes a highly performant collision contact-counter to track its grounded state. This prevents micro-bouncing audio artifacts and dynamically shifts audio priorities from flying wind whistles into heavy ground friction rumbling loops that match the boulder's active velocity magnitude.</p>
 
     <h3>Inspector Property Fields</h3>
@@ -466,14 +466,14 @@ public class MortarShellProjectile : DPT_Projectile
 
     <hr>
 
-    <h2 id="ballista">DPT_BallistaBolt — Specialized Piercing Bolt</h2>
+    <h2 id="ballista">DPT_BallistaBolt: Specialized Piercing Bolt</h2>
     <p><code>DPT_BallistaBolt</code> delivers specialized features for heavy piercing ammunition assets. It continuously slerps its physical rigidbody alignment to look directly into its velocity vector during flight, processes advanced multi-axis aerodynamic cosmetic vibrations, handles penetration pinning depth, and includes a structural snap mechanic that separates the tail fletching from the embedded tip on structural clipping.</p>
 
     <div class="note">
         <strong>Embed On Impact & Break On Impact Are Prefab Defaults, Not Fixed Behavior:</strong><br><br>
-        Unlike earlier internal builds, <code>DPT_BallistaBolt</code> no longer forces the inherited <strong>Embed On Impact</strong> and <strong>Break On Impact</strong> fields at runtime. Whatever you configure on the prefab's Inspector is respected as-is, so the same script can be repurposed for non-embedding ammunition (foam darts, blunt bolts, practice rounds) simply by unchecking <strong>Embed On Impact</strong> — no code changes required.<br><br>
+        Unlike earlier internal builds, <code>DPT_BallistaBolt</code> no longer forces the inherited <strong>Embed On Impact</strong> and <strong>Break On Impact</strong> fields at runtime. Whatever you configure on the prefab's Inspector is respected as-is, so the same script can be repurposed for non-embedding ammunition (foam darts, blunt bolts, practice rounds) simply by unchecking <strong>Embed On Impact</strong>. No code changes required.<br><br>
         The recommended factory defaults for a standard piercing bolt are <strong>Embed On Impact = true</strong> and <strong>Break On Impact = false</strong>, authored directly on the prefab.<br><br>
-        The tail-snap mechanic (<strong>Snap Trigger Collider</strong>, <strong>Snapped Visual</strong>) is only armed when the bolt has actually embedded. If <strong>Embed On Impact</strong> is disabled on a given prefab, the snap system automatically stays dormant rather than throwing errors — so it's safe to toggle off for non-piercing ammo variants.
+        The tail-snap mechanic (<strong>Snap Trigger Collider</strong>, <strong>Snapped Visual</strong>) is only armed when the bolt has actually embedded. If <strong>Embed On Impact</strong> is disabled on a given prefab, the snap system automatically stays dormant rather than throwing errors, so it's safe to toggle off for non-piercing ammo variants.
     </div>
 
     <h3>Inspector Property Fields</h3>
@@ -621,7 +621,7 @@ public class MortarShellProjectile : DPT_Projectile
 
 <p>For all technical assistance, bug reports, asset configuration help, and general support, please reach out via email using the Contact Form. This is the primary and most reliable way to get help with any problems you encounter with the packages.</p>
 
-<p>You can also use this form to inquire about custom freelance technical art services. If your project requires external 3D models to be integrated into the DPT ecosystem—including bespoke vertex-data packing, procedural wood grain mapping, GPU wind systems, or game-ready LOD budgeting—get in touch to discuss your specific needs and availability.</p>
+<p>For custom technical art work, use the same contact form and tell me what you need.</p>
 
 <div class="note">
     <strong>Email Contact (Preferred for all Support):</strong><br>

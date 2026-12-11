@@ -87,14 +87,12 @@
     <a href="cannon_barrel_heat.html" style="color: #f8fafc;">Cannon Barrel Heat</a>
 </nav>
     <h1>DPT Games Functional Siege Weapons</h1>
-    <div class="subtitle">Component User Guide<br>
-    <span style="font-size: 11pt; font-style: normal;">
-        The <code>DPT_SiegeWeapon</code> component provides a complete state-machine-driven weapon controller for trebuchets, catapults, ballistae, cannons, and any other projectile weapon. It shares the same destruction, audio, and debris systems as <code>DPT_InteractiveProp</code>, and exposes a full UnityEvent API so your Animator and AI can respond to every stage of the weapon loop without writing any additional code.
-    </span></div>
+    <p>The included ballista, cannon, catapult and trebuchet are already set up in Unity. You only need the custom setup below if you’re using your own model or changing how a supplied prefab works.</p>
 
     <div style="background-color: #1e293b; padding: 15px; border-radius: 6px; margin-bottom: 30px; border: 1px solid #334155; line-height: 1.8;">
-        <strong style="color: #38bdf8; display: block; margin-bottom: 8px;">Quick Navigation Reference:</strong>
-        <a href="#setup-checklist" style="color: #a5f3fc; margin-right: 20px; text-decoration: none;">Quick Setup Checklist</a>
+        <strong style="color: #38bdf8; display: block; margin-bottom: 8px;">On this page</strong>
+        <a href="#included-prefabs" style="color: #a5f3fc; margin-right: 20px; text-decoration: none;">Use an included prefab</a>
+        <a href="#setup-checklist" style="color: #a5f3fc; margin-right: 20px; text-decoration: none;">Set up your own model</a>
         <a href="#state-machine" style="color: #a5f3fc; margin-right: 20px; text-decoration: none;">Weapon State Machine</a>
         <a href="#inspector-reference" style="color: #a5f3fc; margin-right: 20px; text-decoration: none;">Inspector Reference</a>
         <a href="#fracture-destruction" style="color: #a5f3fc; margin-right: 20px; text-decoration: none;">Fracture & Destruction</a>
@@ -111,19 +109,23 @@
         <a href="#support" style="color: #a5f3fc; text-decoration: none;">Support</a>
     </div>
 
-    <h2 id="setup-checklist">Quick Setup Checklist</h2>
+    <h2 id="included-prefabs">Use an included prefab</h2>
     <ol>
-        <li>Add <code>DPT_SiegeWeapon</code> to the root GameObject of your weapon prefab. An <code>AudioSource</code> is added automatically if one is not already present.</li>
-        <li>Under <strong>Core Object Setup</strong>, assign your intact mesh GameObjects to <strong>Pristine Meshes</strong>. These are hidden when the weapon is destroyed.</li>
-        <li>Under <strong>Animated Parts &amp; Launch Setup</strong>, assign the Transforms that your Animator will drive: **Firing Arm**, **Traverse Pivot**, **Elevation Pivot**, and **Launch Point**. Assign the sling or ammo visual to **Ammo Visual** — it is shown while loaded and hidden when the weapon fires.</li>
-        <li>For cannon-style weapons with a lit fuse, assign **Fuse Point** to the empty Transform at the touch-hole. Parent your spark mesh and fuse <code>ParticleSystem</code> under this Transform in the prefab, then assign the <code>ParticleSystem</code> to **Fuse Effect**. The fuse activates automatically when the weapon enters the Loaded state and stops the moment it fires.</li>
-        <li>Optionally assign a **Projectile Prefab** under **Combat &amp; Firing**. Leave it empty for animation-only mode.</li>
-        <li>Set **Fire Duration** to match your fire animation clip length and **Reload Duration** to match your reload clip length.</li>
-        <li>Expand the **Expanded Unity Events** foldout and wire <code>onFireEvent</code> and <code>onReloadStartEvent</code> to the corresponding <code>Animator.SetTrigger</code> calls.</li>
-        <li>(Optional) Assign a **Broken Parent** to enable the full fracture destruction system — see the <em>Fracture &amp; Destruction</em> section below.</li>
-        <li>(Optional) For mobile wheeled weapons or models with moving mechanical elements, add the <code>DPT_ProceduralMechanicalDrive</code> companion script. (Refer to the separate *Procedural Mechanical Drive Guide* to configure its dedicated wheel audio loop settings).</li>
-        <li>Press **Reset Weapon** in the Inspector toolbar to confirm all references are clean before entering Play Mode.</li>
+        <li>Open the included demo scene in a URP project and enter Play Mode. Walk up to a siege weapon and press <kbd>E</kbd> to take control. Press <kbd>E</kbd> again to step away.</li>
+        <li>To use one in your own scene, drag in the functional prefab, rather than the raw model. Its animation, projectile and effect references are already assigned. Duplicate it or create a Prefab Variant if you want to keep your changes separate.</li>
+        <li>Use the <a href="#player-controller">demo controller</a> for player input, or connect your own controller to the <a href="#scripting-api">weapon API</a>. Adding the prefab to a scene doesn’t add a player controller or bind your project’s inputs.</li>
     </ol>
+
+    <h2 id="setup-checklist">Set up your own Unity model</h2>
+    <p>Start with the included prefab that moves most like your model. Keep its working projectile, audio and effects while you replace the visuals. If the parts or hierarchy differ, use the steps below to wire up a fresh prefab instead.</p>
+    <ol>
+        <li><strong>Set up the hierarchy.</strong> Put <code>DPT_SiegeWeapon</code> on the prefab root. Keep the frame and any moving parts as child objects. Add a Collider if you want to select the weapon using the demo controller. Put the intact mesh objects in <strong>Pristine Meshes</strong>; leave the root out of that list so the controller can stay active when the meshes are hidden.</li>
+        <li><strong>Assign the moving parts.</strong> In <strong>Animated Parts &amp; Launch Setup</strong>, use <strong>Traverse Pivot</strong> for left/right movement and <strong>Elevation Pivot</strong> for up/down movement. Put any parts that should move together under the relevant pivot. Leave the pivots you don’t need unassigned. <strong>Firing Arm</strong> is a reference to the animated part; assigning it does not create an animation.</li>
+        <li><strong>Set up the in-game projectile.</strong> Add an empty child where the projectile should appear and assign it to <strong>Launch Point</strong>. Check the yellow Scene view arrow points the way you expect. Assign a working package projectile prefab under <strong>Combat &amp; Firing</strong>. If you only want to test the animation, leave <strong>Projectile Prefab</strong> empty. Use <strong>Ammo Visual</strong> for the separate mesh shown on the weapon while it is loaded.</li>
+        <li><strong>Connect your animation.</strong> Add your fire and reload clips to an Animator Controller and create trigger parameters for their transitions. Under <strong>Expanded Unity Events</strong>, wire <code>onFireEvent</code> and <code>onReloadStartEvent</code> to <code>Animator.SetTrigger</code> with the matching parameter names. Choose <strong>Animation Clip</strong> timing and assign those clips, or use <strong>Manual Timer</strong> and enter their durations. See <a href="#unity-events">Animator wiring</a> for an example.</li>
+        <li><strong>Test one cycle before adding extras.</strong> Enable <strong>Start Loaded</strong> and <strong>Auto Reload</strong> for the first test. Enter Play Mode, select the weapon and use <strong>Fire Weapon</strong> in the Inspector. Check that the clip plays, the loaded mesh hides, the projectile appears at the marker and the weapon can fire again after reloading. If it works in the Inspector but not from the player, check the <a href="#player-controller">controller and input bindings</a>.</li>
+    </ol>
+    <p>Add <a href="#audio-vfx-effects">sound and effects</a>, a <a href="#fracture-destruction">broken version</a>, or <a href="procedural_mechanical_drive.html">wheel and mechanism animation</a> once the basic setup works. None of those are needed for the first test.</p>
 
     <h2 id="state-machine">The Weapon State Machine</h2>
     <p>The weapon is always in exactly one of the following states. Transitions happen automatically as part of the firing loop, or can be triggered externally via the scripting API.</p>
@@ -189,7 +191,7 @@
             </tr>
             <tr>
                 <td><strong>Destroyed</strong></td>
-                <td>Weapon has been broken. All coroutines stop. Fuse Effect is stopped and cleared. Debris physics begin. Terminal — use <code>ResetWeapon()</code> to recover.</td>
+                <td>Weapon has been broken. All coroutines stop. Fuse Effect is stopped and cleared. Debris physics begin. Use <code>ResetWeapon()</code> to recover.</td>
                 <td>N/A. Call <code>ResetWeapon()</code> to restore (e.g. for object pooling).</td>
             </tr>
         </tbody>
@@ -214,7 +216,7 @@
     <table>
         <thead><tr><th style="width:26%;">Property</th><th>Description</th></tr></thead>
         <tbody>
-            <tr><td><strong>Firing Arm</strong></td><td>The throwing arm, barrel, or any Transform that your Animator drives during the fire cycle. Not moved by the script directly — assign it so external tools can find it.</td></tr>
+            <tr><td><strong>Firing Arm</strong></td><td>The throwing arm, barrel, or any Transform that your Animator drives during the fire cycle. Not moved by the script directly. Assign it so external tools can find it.</td></tr>
             <tr><td><strong>Counterweight</strong></td><td>Optional. The counterweight or tensioner on trebuchet-style weapons, typically animated in opposition to the firing arm.</td></tr>
             <tr><td><strong>Traverse Pivot</strong></td><td>The Transform rotated left/right when <code>Traverse()</code> is called. When assigned, the Scene view gizmo draws the permitted arc in green. The inspector also reveals traverse speed and angle limits.</td></tr>
             <tr><td><strong>Elevation Pivot</strong></td><td>The Transform rotated up/down when <code>Elevate()</code> is called. When assigned, the inspector reveals elevation speed and angle limits. The angle of the Elevation Pivot affects the launch speed when the weapon is fired.</td></tr>
@@ -229,7 +231,7 @@
     <table>
         <thead><tr><th style="width:26%;">Property</th><th>Description</th></tr></thead>
         <tbody>
-            <tr><td><strong>Projectile Prefab</strong></td><td>The GameObject instantiated at the Launch Point when the weapon fires. Leave empty for animation-only mode — all events still fire.</td></tr>
+            <tr><td><strong>Projectile Prefab</strong></td><td>The GameObject instantiated at the Launch Point when the weapon fires. Leave empty for animation-only mode. All events still fire.</td></tr>
             <tr><td><strong>Launch Speed</strong></td><td>The speed in m/s applied to the projectile's Rigidbody on spawn. Clamped at runtime by Min and Max Launch Speed. Controlled by the Elevation angle at launch.</td></tr>
             <tr><td><strong>Min Launch Speed</strong></td><td>Lower clamp on Launch Speed. <code>AdjustLaunchSpeed()</code> will never reduce speed below this value. Default: 5 m/s.</td></tr>
             <tr><td><strong>Max Launch Speed</strong></td><td>Upper clamp on Launch Speed. <code>AdjustLaunchSpeed()</code> and <code>AimAt()</code>'s ballistic solver will never exceed this value. Default: 60 m/s.</td></tr>
@@ -278,7 +280,7 @@
     <p>The destruction system is a direct port of the <code>DPT_InteractiveProp</code> fracture pipeline. When a <strong>Broken Parent</strong> is assigned, the weapon gains full debris explosion physics, directional impact forces, kinetic transfer to nearby objects, and the automatic sink-and-cleanup routine.</p>
 
     <div class="tip">
-        <strong>Broken Parent is optional.</strong> If you leave it unassigned, the weapon can still take damage and fire <code>onDestroyedEvent</code> — it simply will not display a fracture. This is useful for weapons you want to disable narratively without a visual shatter effect.
+        <strong>Broken Parent is optional.</strong> If you leave it unassigned, the weapon can still take damage and fire <code>onDestroyedEvent</code>, but it won’t show fragments. This is useful for weapons you want to disable narratively without a visual shatter effect.
     </div>
 
     <h3>Hierarchy Setup</h3>
@@ -291,12 +293,12 @@
         <tbody>
             <tr><td><strong>Broken Parent</strong></td><td>Root of the debris hierarchy. Activating this field unlocks all fracture properties below.</td></tr>
             <tr><td><strong>Broken Base Pieces</strong></td><td>Rigidbodies treated as primary structural members (the main frame, chassis, or base). These receive a heavily reduced explosion force (<code>baseForceMultiplier</code>) to keep them grounded while smaller debris scatters.</td></tr>
-            <tr><td><strong>Attached Debris Pieces</strong></td><td>Broken base transforms belonging to modular attached objects — axles, levers, winding mechanisms — that should follow the primary broken base piece when the weapon is destroyed. These transforms are reparented to <code>Broken Base Pieces[0]</code> at the moment of fracture and restored to their original parents when <code>ResetWeapon()</code> is called. This allows modular components to remain as intact prefabs in the hierarchy while still having their debris stay physically anchored to the broken frame. If a modular component has no broken variant — such as a wheel that should remain attached to the wreckage — assign its root transform here directly and it will move with the broken base.</td></tr>
+            <tr><td><strong>Attached Debris Pieces</strong></td><td>Broken base transforms belonging to modular attached objects (axles, levers, winding mechanisms) that should follow the primary broken base piece when the weapon is destroyed. These transforms are reparented to <code>Broken Base Pieces[0]</code> at the moment of fracture and restored to their original parents when <code>ResetWeapon()</code> is called. This allows modular components to remain as intact prefabs in the hierarchy while still having their debris stay physically anchored to the broken frame. If a modular component has no broken variant, such as a wheel that should remain attached to the wreckage, assign its root transform here directly and it will move with the broken base.</td></tr>
             <tr><td><strong>Explosion Force</strong></td><td>The radial impulse applied to all non-base debris pieces at the moment of fracture.</td></tr>
             <tr><td><strong>Internal Shatter Radius</strong></td><td>The radius of the internal shatter explosion. Pieces further away than this receive proportionally less force. Visualised as a red disc gizmo.</td></tr>
             <tr><td><strong>Explosion Y Offset</strong></td><td>Vertical offset of the explosion origin relative to the weapon root. Raising this slightly above the base distributes force more evenly across tall structures like trebuchets.</td></tr>
             <tr><td><strong>Base Force Multiplier</strong></td><td>Scales the explosion force applied to pieces listed in Broken Base Pieces. Keeping this very low (default: 0.08) means the base stays roughly in place while upper pieces fly.</td></tr>
-            <tr><td><strong>Use Directional Impact</strong></td><td>When enabled, the direction of the hit is factored into debris trajectories — pieces on the far side of the weapon fly away from the impact. Pairs well with projectile-triggered destruction calls.</td></tr>
+            <tr><td><strong>Use Directional Impact</strong></td><td>When enabled, the direction of the hit is factored into debris trajectories. Pieces on the far side of the weapon fly away from the impact. Pairs well with projectile-triggered destruction calls.</td></tr>
             <tr><td><strong>Directional Impact Force</strong></td><td>Additional impulse added to non-base debris in the direction of the incoming hit. Visible only when Use Directional Impact is enabled.</td></tr>
             <tr><td><strong>Show Explosion Gizmo</strong></td><td>Toggles the explosion radius and force-scale gizmos in the Scene view while the weapon is selected.</td></tr>
         </tbody>
@@ -309,7 +311,7 @@
             <tr><td><strong>Time Before Cleanup</strong></td><td>Seconds after destruction before debris physics are frozen and the sink routine begins.</td></tr>
             <tr><td><strong>Sink Speed</strong></td><td>Speed in m/s at which all debris sinks into the ground during cleanup. This masks the object disappearing without a jarring pop.</td></tr>
             <tr><td><strong>Sink Duration</strong></td><td>How many seconds the sinking animation lasts before the object is destroyed/deactivated.</td></tr>
-            <tr><td><strong>Destroy On Cleanup</strong></td><td>If true, the entire weapon GameObject is destroyed via <code>Destroy()</code> at the end of the sink. If false, it is deactivated instead — useful for object pooling.</td></tr>
+            <tr><td><strong>Destroy On Cleanup</strong></td><td>If true, the entire weapon GameObject is destroyed via <code>Destroy()</code> at the end of the sink. If false, it is deactivated instead, which is useful for object pooling.</td></tr>
             <tr><td><strong>Despawn Base Piece</strong></td><td>If disabled, the base pieces listed in Broken Base Pieces are detached from the cleanup routine and left in the scene permanently. Useful when the weapon base should remain as terrain geometry.</td></tr>
         </tbody>
     </table>
@@ -329,7 +331,7 @@
     </table>
 
    <h2 id="audio-vfx-effects">Audio, VFX &amp; Effects</h2>
-    <p>To prevent audio cutoff and allow natural reverb tails, operational asset audio cues are routed through dedicated <code>AudioSource</code> components. Each event slot accepts multiple clips — one is selected at random each time that event fires.</p>
+    <p>To prevent audio cutoff and allow natural reverb tails, operational asset audio cues are routed through dedicated <code>AudioSource</code> components. Each event slot accepts multiple clips. One is selected at random each time that event fires.</p>
 
     <h3>Dedicated Audio Sources</h3>
     <table>
@@ -382,11 +384,11 @@
     </table>
 
     <div class="tip">
-        <strong>Fuse Point setup:</strong> Create an empty child GameObject on the cannon prefab and position it at the touch-hole, then assign it to **Fuse Point**. Parent both your animated spark mesh and your fuse <code>ParticleSystem</code> under this GameObject. The script toggles the entire Fuse Point active state, so the spark mesh, particle emitter, and any fuse smoke all activate and deactivate together with one call — no animation keying required. The spark mesh itself can rotate and pulse continuously via a simple script or Animation component while the GameObject is active.
+        <strong>Fuse Point:</strong> Assign a child object that contains the fuse visuals on your Unity prefab. Assign its <code>ParticleSystem</code> to <strong>Fuse Effect</strong>. The component turns the visuals on when the weapon is loaded and off when it fires or is destroyed.
     </div>
 
     <h2 id="unity-events">Unity Events &amp; Animator Integration</h2>
-    <p>Every stage of the weapon loop exposes a <code>UnityEvent</code> in the Inspector. The primary use case is wiring these directly to <code>Animator.SetTrigger()</code> calls — no intermediate scripts required.</p>
+    <p>Every stage of the weapon loop exposes a <code>UnityEvent</code> in the Inspector. The primary use case is wiring these directly to <code>Animator.SetTrigger()</code> calls. No intermediate scripts required.</p>
 
     <h3>Recommended Animator Wiring</h3>
     <table>
@@ -399,7 +401,7 @@
             <tr><td><strong>onLoadedEvent</strong></td><td><code>Animator.SetBool("Loaded", true)</code></td><td>Also fires at startup if Start Loaded is enabled.</td></tr>
             <tr><td><strong>onMoveStartEvent</strong></td><td><code>Animator.SetBool("Moving", true)</code></td><td>Fires once when movement begins. Pairs with separate wheel rolling animation parameters.</td></tr>
             <tr><td><strong>onMoveStopEvent</strong></td><td><code>Animator.SetBool("Moving", false)</code></td><td>Fires once when <code>StopMoving()</code> is called.</td></tr>
-            <tr><td><strong>onDestroyedEvent</strong></td><td><code>Animator.SetTrigger("Destroy")</code></td><td>Fires before debris physics begin — wire any death animation trigger here.</td></tr>
+            <tr><td><strong>onDestroyedEvent</strong></td><td><code>Animator.SetTrigger("Destroy")</code></td><td>Fires before debris physics begin. Wire any death animation trigger here.</td></tr>
         </tbody>
     </table>
 
@@ -426,7 +428,7 @@
             <tr><td><code>StopAiming()</code></td><td>Marks aiming as complete and fires <code>onAimStopEvent</code>.</td></tr>
             <tr><td><code>Move(Vector3 worldDelta)</code></td><td>Translates the whole weapon position by <code>worldDelta × moveSpeed × Time.deltaTime</code>. Fires <code>onMoveStartEvent</code> on the first call after being stopped.</td></tr>
             <tr><td><code>StopMoving()</code></td><td>Fires <code>onMoveStopEvent</code> and returns the weapon to Idle or Loaded.</td></tr>
-            <tr><td><code>AdjustLaunchSpeed(float delta)</code></td><td>Adds <code>delta</code> to the current launch speed and clamps the result between <code>minLaunchSpeed</code> and <code>maxLaunchSpeed</code>. This is the correct method to call from a player controller when adjusting power — the weapon owns its own clamping logic and no external limits are needed.</td></tr>
+            <tr><td><code>AdjustLaunchSpeed(float delta)</code></td><td>Adds <code>delta</code> to the current launch speed and clamps the result between <code>minLaunchSpeed</code> and <code>maxLaunchSpeed</code>. This is the correct method to call from a player controller when adjusting power. The weapon owns its own clamping logic and no external limits are needed.</td></tr>
         </tbody>
     </table>
 
@@ -509,11 +511,11 @@ void Update()
 
     <div class="note">
         <strong>Automatic Scene Reset on Play:</strong><br><br>
-        <code>DPT_SiegeWeaponEditor</code> hooks into <code>EditorApplication.playModeStateChanged</code>. Every time you enter Play Mode, all <code>DPT_SiegeWeapon</code> instances in the scene — including inactive ones — are automatically reset to their initial state. This prevents debris from accidentally carrying over from an Edit Mode test into a Play Mode run.
+        <code>DPT_SiegeWeaponEditor</code> hooks into <code>EditorApplication.playModeStateChanged</code>. Every time you enter Play Mode, all <code>DPT_SiegeWeapon</code> instances in the scene, including inactive ones, are automatically reset to their initial state. This prevents debris from accidentally carrying over from an Edit Mode test into a Play Mode run.
     </div>
 
-<h2 id="player-controller">DPT_SiegeWeaponController — Demo Player Controller</h2>
-    <p><code>DPT_SiegeWeaponController</code> is a ready-to-use first-person controller that lets a player walk up to any siege weapon, press <kbd>E</kbd> to take control of it, aim and fire, then press <kbd>E</kbd> again to disengage. It is included as a functional starting point and demonstration of the <code>DPT_SiegeWeapon</code> API — you are expected to replace or extend it for your own project.</p>
+<h2 id="player-controller">DPT_SiegeWeaponController (Demo Player Controller)</h2>
+    <p><code>DPT_SiegeWeaponController</code> is a ready-to-use first-person controller that lets a player walk up to any siege weapon, press <kbd>E</kbd> to take control of it, aim and fire, then press <kbd>E</kbd> again to disengage. It is included as a functional starting point and demonstration of the <code>DPT_SiegeWeapon</code> API. You are expected to replace or extend it for your own project.</p>
 
     <div class="tip">
         <strong>This is a demo script.</strong> It drives the weapon entirely through the public API (<code>Traverse()</code>, <code>Elevate()</code>, <code>Fire()</code>, <code>AdjustLaunchSpeed()</code>) and contains no weapon logic of its own. Swap it for your own controller at any time without modifying <code>DPT_SiegeWeapon</code>.
@@ -638,20 +640,20 @@ void Update()
     <h2 id="compatibility">Compatibility &amp; Integration</h2>
 
     <h3>Shared Infrastructure with Interactive Props</h3>
-    <p>The destruction pipeline in <code>DPT_SiegeWeapon</code> is a direct port of the one used in <code>DPT_InteractiveProp</code>. Both systems use identical fracture force application, kinetic transfer, debris cleanup, and audio accordion logic. A weapon placed alongside interactive props in the same scene will behave consistently — debris forces, cleanup timing, and audio ducting all follow the same rules.</p>
+    <p><code>DPT_SiegeWeapon</code> shares its fracture, debris cleanup and physics settings with <code>DPT_InteractiveProp</code>. If you already use Interactive Props, the corresponding Inspector options will look familiar.</p>
 
     <h3>Input System Compatibility</h3>
     <p> <code>DPT_SiegeWeaponController</code> compiles correctly against the legacy <code>UnityEngine.Input</code> API and the new <code>UnityEngine.InputSystem</code> package. The correct path is selected automatically at compile time via <code>#if ENABLE_INPUT_SYSTEM</code>. In production, disable <code>enableDirectInput</code> and drive the weapon API from your own controller.</p>
 
 <h3>Object Pooling (Safe Debris Recall)</h3>
-    <p><code>ResetWeapon()</code> is strictly pool-safe. It restores all mesh visibility, Rigidbody poses, collider states, health, angle offsets, fuse state, satellite arrays, and the state machine. Crucially, the base class automatically caches the original local hierarchy data of every shattered piece. When reset, the weapon instantly vacuums up its unparented debris fragments, snaps them back to their original zero coordinates, and freezes their physics. Set <strong>Destroy On Cleanup</strong> to false to deactivate rather than destroy the GameObject at the end of its cleanup routine.</p>
+    <p>Call <code>ResetWeapon()</code> before reusing a pooled instance. It restores the initial weapon state and puts detached debris back in its starting position. Turn off <strong>Destroy On Cleanup</strong> if the object needs to stay available for the pool.</p>
 
 <hr class="divider">
 <h2 id="support">Support, Contact & Custom Integration</h2>
 
 <p>For all technical assistance, bug reports, asset configuration help, and general support, please reach out via email using the Contact Form. This is the primary and most reliable way to get help with any problems you encounter with the packages.</p>
 
-<p>You can also use this form to inquire about custom freelance technical art services. If your project requires external 3D models to be integrated into the DPT ecosystem—including bespoke vertex-data packing, procedural wood grain mapping, GPU wind systems, or game-ready LOD budgeting—get in touch to discuss your specific needs and availability.</p>
+<p>For custom technical art work, use the same contact form and tell me what you need.</p>
 
 <div class="note">
     <strong>Email Contact:</strong><br>
