@@ -4,7 +4,7 @@
 <head>
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1" name="viewport"/>
-<meta content="Prepare destructible meshes, configure impacts and test runtime damage in Unity." name="description"/><title>DeGen: Runtime Mesh Destruction &amp; Regeneration | DPT Games</title>
+<meta content="Prepare destructible meshes, configure impacts and test runtime damage in Unity." name="description"/><title>DeGen: Runtime Mesh Destruction, Dismemberment &amp; Regeneration | DPT Games</title>
 <style>
 :root{color-scheme:dark;--bg:#0f172a;--panel:#1e293b;--text:#e2e8f0;--muted:#bdcbdc;--accent:#38bdf8;--border:#40516b}
 *{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:24px}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.7 "Segoe UI","Yu Gothic","Meiryo",Arial,sans-serif}
@@ -36,9 +36,9 @@ code,kbd{font-family:Consolas,"Courier New",monospace;font-size:.92em;background
 <body>
 <main id="top">
 <nav aria-label="Documentation" class="site-nav"><a href="https://dptgames.github.io/">DPT Games homepage</a><a aria-current="page" href="#top">DeGen Guide</a><a href="#setup">Setup</a><a href="#demo">Demo</a><a href="#api">Runtime Integration</a></nav><header>
-<h1>DeGen: Runtime Mesh Destruction &amp; Regeneration</h1>
-<p class="lead">Runtime Mesh Destruction &amp; Regeneration</p>
-<p><a href="DeGen-Guide.pdf">Download the same guide as a PDF</a> · <a href="mesh-integrity.html">Mesh Integrity UI</a></p></header>
+<h1>DeGen: Runtime Mesh Destruction, Dismemberment &amp; Regeneration</h1>
+<p class="lead">Prepare a mesh, choose how it responds to a hit and check what happens as it repairs.</p>
+<p><a href="DeGen-Guide.pdf">Download the DeGen guide (PDF)</a> · <a href="mesh-integrity.html">Mesh Integrity UI</a></p></header>
 <nav aria-label="On this page" class="toc">
 <h2>On this page</h2>
 <ul>
@@ -51,7 +51,7 @@ code,kbd{font-family:Consolas,"Courier New",monospace;font-size:.92em;background
 <li><a href="#physics">Colliders and baked damage grids</a></li>
 <li><a href="#api">Runtime integration</a></li>
 <li><a href="#performance">Performance and troubleshooting</a></li>
-<li><a href="index.html#footprints">Footprints and custom soles</a></li><li><a href="index.html#blend-shapes">Blend shapes after a cut</a></li><li><a href="index.html#custom-interiors">Custom cut interiors</a></li></ul>
+<li><a href="index.html#reattach-as-is">Reattach As-Is</a></li><li><a href="index.html#footprints">Footprints and custom soles</a></li><li><a href="index.html#blend-shapes">Blend shapes after a cut</a></li><li><a href="index.html#custom-interiors">Custom cut interiors</a></li></ul>
 </nav><p class="table-hint">On a small screen, scroll wide tables sideways to read every column.</p>
 <section aria-labelledby="setup-heading" id="setup">
 <h2 id="setup-heading">Setup</h2>
@@ -69,7 +69,7 @@ code,kbd{font-family:Consolas,"Courier New",monospace;font-size:.92em;background
 <section aria-labelledby="demo-heading" id="demo">
 <h2 id="demo-heading">Demo</h2>
 <p>Open <code>Demo/Runtime_Mesh_Destruction_Demo.unity</code> and enter Play mode. Click or hold the left mouse button to fire. Right-drag orbits, middle-drag pans and the wheel zooms. Press <kbd>R</kbd> to reset the targets, <kbd>C</kbd> to toggle the controls or <kbd>H</kbd> for help.</p>
-<p>The top bar selects <strong>Bore</strong>, <strong>Torn</strong>, <strong>Blast</strong>, <strong>Box</strong>, <strong>Slice</strong>, <strong>Explosion</strong> or <strong>Dissolve</strong>. The size, angle or chunk count controls follow the operation. <strong>Surface</strong> contains shape and effect settings. <strong>Firing</strong> switches between visible projectiles and instant hits and controls penetration and fire rate. Both modes aim at the surface under the reticle. When aimed at a destructible surface, visible projectiles follow that line to the first contact. The configured bounce and penetration apply from there.</p>
+<p>The top bar selects <strong>Bore</strong>, <strong>Torn</strong>, <strong>Blast</strong>, <strong>Box</strong>, <strong>Slice</strong>, <strong>Explosion</strong>, <strong>Dissolve</strong> or <strong>Ripple</strong>. Ripple deforms the surface without cutting it. Use <strong>Make footprints</strong> to try the snow walk. The size, angle or chunk count controls follow the operation. Select <strong>Surface</strong> to open the <strong>Surface &amp; Effects</strong> panel. <strong>Firing</strong> switches between visible projectiles and instant hits and controls penetration and fire rate. Both modes aim at the surface under the reticle. When aimed at a destructible surface, visible projectiles follow that line to the first contact. The configured bounce and penetration apply from there.</p>
 <p>Use <strong>Baked Surfaces</strong> to try each target's authored response. In Slice, use <strong>Blade width</strong> for a visible opening and <strong>Respect armour protection</strong> to cut exposed areas around the zombie's helmet.</p>
 <div class="example"><p>Choose <strong>Dissolve</strong> and hit a static prop or the zombie once. Open <strong>Surface</strong> to adjust <strong>Smooth steps</strong>, <strong>Affect covering hand</strong> and <strong>Minimum scrap thickness</strong> for the next shot. Press <kbd>R</kbd> before comparing results.</p></div>
 <div class="table-wrap"><table>
@@ -109,6 +109,7 @@ code,kbd{font-family:Consolas,"Courier New",monospace;font-size:.92em;background
 </tbody>
 </table></div>
 <p><strong>Tear Count</strong> and <strong>Tear Length</strong> shape the edge of a torn opening. Set <strong>Rim</strong> to Flat, Entry, Exit or Both and adjust <strong>Rim Lift</strong>. For an open sheet such as leaves or paper, disable <strong>Cap Cut Surfaces</strong> and use a two-sided material if both sides should be visible.</p>
+<p>On the Impact Profile, choose <strong>Remove Volume &gt; Torn</strong>. Set <strong>Tear Length</strong> above zero and compare <strong>Tear Direction</strong> at 0 for inward folds, 0.5 for a mix and 1 for outward splits. At 1 there are no folded flaps to lift. <strong>Tear Irregularity</strong> varies the outline and flap positions. Keep the same seed and hit the same spot after each reset to see what changed. Adjust these two sliders in the profile inspector, not the demo toolbar.</p>
 <p><strong>Chunk Shape</strong> sets the fracture style. Angular skews cuts, Blocks follows the mesh axes, Slabs uses parallel cuts, Splinters preserves the longest axis and Organic rounds the cut edges. <strong>Fracture Pieces</strong> is the target piece count. Small fragments and geometry limits can reduce the result.</p>
 <h3>Cut style and finish</h3>
 <p>Assign a <strong>Default Surface</strong> and optional per-slot <strong>Surfaces</strong> on the Cuttable Mesh. Painted areas can supply their own response. A profile’s <strong>Surface Override</strong> can substitute the response on the outer layer.</p>
@@ -196,6 +197,7 @@ code,kbd{font-family:Consolas,"Courier New",monospace;font-size:.92em;background
 <section aria-labelledby="api-heading" id="api">
 <h2 id="api-heading">Runtime integration</h2>
 <p>Use the <code>DPT.MeshImpact</code> namespace and call the component on the Unity main thread. Await the result if game logic depends on when the geometry and colliders update. For scripted hits, pass the world-space point, direction and normal from the contact.</p>
+<p>Check the result before assuming a hole goes all the way through. <code>throughBoreFallback</code> means DeGen could not seal the through cut and made a shallow recess instead. <code>localRecessFallback</code> means it made a local recess to preserve earlier damage. <code>usedRecovery</code> alone does not tell you the final shape.</p>
 <pre><code>using DPT.MeshImpact;
 using System.Threading.Tasks;
 using UnityEngine;

@@ -143,5 +143,29 @@ public sealed class CharacterStatus : MonoBehaviour
 </code></pre>
 <p>Pass a <code>DPT_IntegrityRegion[]</code> as the second constructor argument for custom mappings. The panel exposes its current <code>Integrity</code> reader and <code>View</code> element. Binding a new target or rebuilding replaces both.</p>
 <h2>What the numbers mean</h2>
-<p>The reader compares current exterior triangle area in mesh space against the original bake. Bone regions use skin weights. Interior caps are excluded. Overall uses the whole surface once, even if regions overlap. Readings range from 0 to 1. The panel reserves 0% for complete loss and shows 99% for small measurable losses that would otherwise round to 100%.</p>
-<p>Missing regions show <strong>N/A</strong> and return false from <code>TryGetIntegrity</code>. A missing target, invalid bake or active tiled damage grid makes <code>IsAvailable</code> false and <code>Overall</code> equal to -1. Restoring geometry raises the readings. A visual ripple, health-only change or deformation that preserves surface area can leave them unchanged. Reading integrity does not change area health, structural failure or regeneration settings.</p></main></body></html>
+<p>The reader compares current exterior triangle area in mesh space against the original bake. Bone regions use skin weights. Interior caps are excluded. Overall uses the whole surface once, even if regions overlap. The original <code>Overall</code> and <code>TryGetIntegrity</code> readings range from 0 to 1 when available. The panel reserves 0% for complete loss and shows 99% for small measurable losses that would otherwise round to 100%.</p>
+<p>Missing regions show <strong>N/A</strong> and return false from <code>TryGetIntegrity</code>. A missing target, invalid bake or active tiled damage grid makes <code>IsAvailable</code> false and <code>Overall</code> equal to -1. Restoring geometry raises the readings. A visual ripple, health-only change or deformation that preserves surface area can leave them unchanged. Reading integrity does not change area health, structural failure or regeneration settings.</p><h2 id="percentages">Read percentages without a panel</h2>
+<p>Use the <strong>Surface area remaining</strong> reading to show how much of the original exterior is left. To show gameplay health, read the named area or pool separately. Both values run from 0 to 100, but a small hole can cost more health than surface area.</p>
+<pre><code>if (body.TryGetMeshIntegrityPercent(out float whole))
+    Debug.Log($"Exterior: {whole:0.0}%");
+if (body.TryGetMeshIntegrityPercent("Left arm", out float arm))
+    Debug.Log($"Arm: {arm:0.0}%");
+if (body.TryGetAreaHealthPercent(poolName, out float hp))
+    Debug.Log($"Health: {hp:0.0}%");</code></pre>
+<p><code>body</code> is the original <code>DPT_Cuttable</code>. Use your actual health pool or linked area name for <code>poolName</code>. The Cuttable refreshes its own snapshot. Its region names follow the default character layout. Use the whole-mesh call on a static prop.</p>
+<p>For custom mappings, call <code>Refresh()</code> on your <code>DPT_MeshIntegrity</code> reader before reading. Use <code>TryGetOverallPercent(out float value)</code> or <code>TryGetIntegrityPercent</code> with your own region name or zero-based index and an output float.</p>
+<p>To read a painted region, use <code>DPT_IntegritySource.SurfaceArea</code>. Set <code>sourceName</code> to the exact painted name. The region’s own <code>name</code> is the label you query. This example uses a painted area called <strong>Panel</strong> and a row named <strong>Casing</strong>.</p>
+<pre><code>var regions = new[]
+{
+    new DPT_IntegrityRegion
+    {
+        name = "Casing", part = DPT_IntegrityPart.Custom,
+        source = DPT_IntegritySource.SurfaceArea,
+        sourceName = "Panel"
+    }
+};
+var reader = new DPT_MeshIntegrity(body, regions);
+reader.Refresh();
+bool known = reader.TryGetIntegrityPercent("Casing", out float value);</code></pre>
+<p>Create the reader once, then call <code>Refresh()</code> before later readings. If your panel already uses these mappings, call <code>ui.Refresh()</code> and use <code>ui.Integrity</code> instead of making a second reader.</p>
+<p>A false result also writes zero to the output. Treat it as unavailable, not as complete loss. A true result with zero means nothing remains for that measurement.</p></main></body></html>
