@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<meta content="Prepare destructible meshes, configure impacts and test runtime damage in Unity." name="description"/><title>DeGen: Runtime Mesh Destruction &amp; Regeneration | DPT Games</title>
+<style>
+:root{color-scheme:dark;--bg:#0f172a;--panel:#1e293b;--text:#e2e8f0;--muted:#bdcbdc;--accent:#38bdf8;--border:#40516b}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:24px}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.7 "Segoe UI","Yu Gothic","Meiryo",Arial,sans-serif}
+main{max-width:1120px;margin:auto;padding:36px 32px 64px}a{color:var(--accent);text-underline-offset:3px}a:hover{color:#bae6fd}a:focus-visible{outline:3px solid #fbbf24;outline-offset:4px}
+.site-nav{display:flex;flex-wrap:wrap;gap:8px 20px;border-bottom:1px solid var(--border);padding-bottom:20px;margin-bottom:32px;font-size:.92rem}.site-nav [aria-current]{color:white;font-weight:700}
+h1,h2,h3,h4{line-height:1.25;color:var(--accent)}h1{font-size:2.25rem;margin:0 0 14px}h2{font-size:1.65rem;margin:48px 0 18px;padding-top:12px;border-top:1px solid var(--border)}h3{font-size:1.22rem;margin:30px 0 12px}h4{font-size:1.06rem}
+p{margin:12px 0 18px}li{margin:7px 0}ul,ol{padding-left:25px}.lead{font-size:1.18rem;color:var(--muted);max-width:850px}.intro{margin:28px 0}.toc{background:var(--panel);padding:20px 24px;border:1px solid var(--border);border-radius:9px;margin:28px 0}.toc h2{margin:0 0 10px;padding:0;border:0;font-size:1.15rem}.toc ul{columns:2;column-gap:36px;margin:0}.toc li{break-inside:avoid}
+.callout,.example{background:var(--panel);border-left:4px solid var(--accent);border-radius:0 7px 7px 0;padding:14px 20px;margin:22px 0}.example{border-color:#a3e635}.callout p:last-child,.example p:last-child{margin-bottom:0}.callout p:first-child,.example p:first-child{margin-top:0}
+.table-wrap{overflow-x:auto;margin:20px 0;border:1px solid var(--border);border-radius:7px}table{border-collapse:collapse;width:100%;font-size:.95rem}th,td{text-align:left;vertical-align:top;padding:13px 16px;border-bottom:1px solid var(--border)}thead{background:#25354c}th{color:#f8fafc}td:first-child{font-weight:600;min-width:145px}tr:last-child td{border-bottom:0}tbody tr:nth-child(even){background:#172238}
+code,kbd{font-family:Consolas,"Courier New",monospace;font-size:.92em;background:#27354c;padding:2px 5px;border-radius:4px;overflow-wrap:anywhere}kbd{white-space:nowrap;border:1px solid #50617a}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#09111f;border:1px solid var(--border);padding:20px;border-radius:7px}pre code{background:transparent;padding:0}
+.back-top{font-size:.88rem}.table-hint{display:none;color:var(--muted);font-size:.9rem}.footer{color:var(--muted);font-size:.9rem;border-top:1px solid var(--border);margin-top:34px;padding-top:16px}details{background:var(--panel);padding:14px 18px;border:1px solid var(--border);border-radius:7px;margin:16px 0}summary{cursor:pointer;font-weight:600;color:var(--accent)}.alias{display:block;scroll-margin-top:24px}
+@media(max-width:650px){main{padding:24px 18px 44px}h1{font-size:1.85rem}h2{font-size:1.4rem}.toc ul{columns:1}th,td{padding:11px 12px}.site-nav{gap:8px 16px}.table-wrap table{min-width:570px}.callout,.example{padding:13px 16px}.table-hint{display:block}}
+@media print{:root{color-scheme:light}body{background:white;color:#202020;font-size:10.5pt}main{max-width:none;padding:0}h1,h2,h3,h4,a{color:#075985} .site-nav,.back-top,.table-hint{display:none}.callout,.example,.toc,details,thead,tbody tr:nth-child(even){background:#f1f5f9}.table-wrap{overflow:visible}h2,h3{break-after:avoid}tr{break-inside:avoid}code,kbd,pre{background:#f1f5f9;color:#202020}a{overflow-wrap:anywhere}}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}
+@page {
+  size: A4;
+  margin: 16mm 17mm;
+}
+@media print {
+  .toc, .callout, .example, .table-wrap, pre, .footer { border-color: #94a3b8; }
+  th, td, h2 { border-color: #cbd5e1; }
+  th { color: #202020; }
+  pre { font-size: 9.5pt; }
+}
+</style>
+</head>
+<body>
+<main id="top">
+<nav aria-label="Documentation" class="site-nav"><a href="https://dptgames.github.io/">DPT Games homepage</a><a aria-current="page" href="#top">DeGen Guide</a><a href="#setup">Setup</a><a href="#demo">Demo</a><a href="#api">Runtime Integration</a></nav><header>
+<h1>DeGen: Runtime Mesh Destruction &amp; Regeneration</h1>
+<p class="lead">Runtime Mesh Destruction &amp; Regeneration</p>
+<p><a href="DeGen-Guide.pdf">Download the same guide as a PDF</a> · <a href="mesh-integrity.html">Mesh Integrity UI</a></p></header>
+<nav aria-label="On this page" class="toc">
+<h2>On this page</h2>
+<ul>
+<li><a href="#setup">Setup</a></li>
+<li><a href="#demo">Demo</a></li><li><a href="#repair-demo">Try the repair controls</a></li>
+<li><a href="#impacts">Profiles and surface responses</a></li>
+<li><a href="#dissolve">Dissolve</a></li>
+<li><a href="#materials">Penetration and armour</a></li>
+<li><a href="#areas">Surface areas and characters</a></li>
+<li><a href="#physics">Colliders and baked damage grids</a></li>
+<li><a href="#api">Runtime integration</a></li>
+<li><a href="#performance">Performance and troubleshooting</a></li>
+<li><a href="index.html#footprints">Footprints and custom soles</a></li><li><a href="index.html#blend-shapes">Blend shapes after a cut</a></li><li><a href="index.html#custom-interiors">Custom cut interiors</a></li></ul>
+</nav><p class="table-hint">On a small screen, scroll wide tables sideways to read every column.</p>
+<section aria-labelledby="setup-heading" id="setup">
+<h2 id="setup-heading">Setup</h2>
+<p>Use Unity 6.3 or later with DPT Core installed for the editor tools. The supplied demo uses Universal Render Pipeline. The Runtime assembly has no dependency on DPT Core or Vertex 3D Modeller.</p>
+<ol>
+<li>Create a <strong>Surface Response</strong> from <strong>Assets &gt; Create &gt; DPT &gt; DeGen</strong>. Set its interior material and colour.</li>
+<li>Open <strong>Tools &gt; DPT Games &gt; DeGen &gt; Open Tool</strong>. Under <strong>Setup &amp; Settings</strong>, assign the response to <strong>Default for New Targets</strong>.</li>
+<li>Select the scene hierarchy root and click <strong>Use Selection</strong> or assign the root to <strong>Object / Prefab</strong>. The tool prepares the supported renderers and their baked mesh assets. Review the collider settings for each target.</li>
+<li>Create an <strong>Impact Profile</strong>. Set the operation, shape, size and power. Add <strong>Impact Projectile</strong> to a projectile prefab and assign the profile, or send hits from your own script.</li>
+</ol>
+<p>For a single renderer, add <strong>Cuttable Mesh</strong>, assign its renderer and select <strong>Bake Mesh Data</strong>. Bake again when the source mesh changes. Review the surface areas after topology or triangle order changes.</p>
+<p>The bake stores CPU geometry for static and skinned triangle meshes, including colours, UV channels, skin weights and blend shape frames where present. Source meshes can keep <strong>Read/Write</strong> disabled. Referencing the same baked asset across instances saves authoring data. Each damaged instance has its own runtime mesh.</p>
+<div class="callout"><p>Select <strong>Open Demo Scene</strong> in the setup window to load the supplied scene.</p></div>
+</section>
+<section aria-labelledby="demo-heading" id="demo">
+<h2 id="demo-heading">Demo</h2>
+<p>Open <code>Demo/Runtime_Mesh_Destruction_Demo.unity</code> and enter Play mode. Click or hold the left mouse button to fire. Right-drag orbits, middle-drag pans and the wheel zooms. Press <kbd>R</kbd> to reset the targets, <kbd>C</kbd> to toggle the controls or <kbd>H</kbd> for help.</p>
+<p>The top bar selects <strong>Bore</strong>, <strong>Torn</strong>, <strong>Blast</strong>, <strong>Box</strong>, <strong>Slice</strong>, <strong>Explosion</strong> or <strong>Dissolve</strong>. The size, angle or chunk count controls follow the operation. <strong>Surface</strong> contains shape and effect settings. <strong>Firing</strong> switches between visible projectiles and instant hits and controls penetration and fire rate. Both modes aim at the surface under the reticle. When aimed at a destructible surface, visible projectiles follow that line to the first contact. The configured bounce and penetration apply from there.</p>
+<p>Use <strong>Baked Surfaces</strong> to try each target's authored response. In Slice, use <strong>Blade width</strong> for a visible opening and <strong>Respect armour protection</strong> to cut exposed areas around the zombie's helmet.</p>
+<div class="example"><p>Choose <strong>Dissolve</strong> and hit a static prop or the zombie once. Open <strong>Surface</strong> to adjust <strong>Smooth steps</strong>, <strong>Affect covering hand</strong> and <strong>Minimum scrap thickness</strong> for the next shot. Press <kbd>R</kbd> before comparing results.</p></div>
+<div class="table-wrap"><table>
+<thead><tr><th scope="col">Target</th><th scope="col">What to try</th></tr></thead>
+<tbody>
+<tr><td>Wall</td><td>Cut a line of overlapping bores across the wall. A grid baked into the wall drives smooth bores and releases disconnected sections. Slice the backdrop to leave a visible gap between sections that stay in place.</td></tr>
+<tr><td>Pillar</td><td>Hit the same spot several times with <strong>Bore</strong>. The stone surface turns the hits into irregular chips and successive hits can remove material deeper into the pillar.</td></tr>
+<tr><td>Blocks</td><td>Hit a block to cut branching grooves and a centre chip. The grooves are part of the mesh.</td></tr>
+<tr><td>Tree</td><td>Put the canopy between the camera and the trunk. A shot can tear the leaves and continue into the trunk, which creates a splintered opening. Set <strong>Objects to penetrate</strong> to 1 or more in <strong>Firing</strong>. Slice the trunk below the canopy to release the leaves.</td></tr>
+<tr><td>Zombie</td><td>In <strong>Projectiles</strong> mode, hit the helmet to see ricochets and dents. Follow up with a hit in a dent to breach that area. Test the damage with the zombie upright and after the character ragdolls.</td></tr>
+</tbody>
+</table></div>
+<p>The zombie breathes in its starting pose and briefly recoils from hits that leave it standing. Triggering ragdoll hands the motion over to physics. Reset restores its pose and breathing idle.</p>
+<p>The <strong>Character</strong> panel controls the ragdoll response and whether detached limbs keep an articulated rig. <strong>Ragdoll now</strong> puts the current character into physics directly. Reset restores the scene’s initial target state and clears spawned debris.</p>
+</section>
+<section aria-labelledby="repair-demo-heading" id="repair-demo">
+<h2 id="repair-demo-heading">Try the repair controls</h2>
+<p>Open <strong>Character &gt; Repair</strong> in the bundled demo. Enable <strong>Automatic mesh repair</strong>, <strong>Progressive wound healing</strong> and <strong>Regenerate detached limbs</strong>. Select <strong>Timer</strong> for a repeatable test. If the zombie falls, enable <strong>Heal while ragdolled</strong> to keep repair running.</p>
+<h3>Hold a partial regrowth</h3>
+<p>Under <strong>Limb Regrowth Limit</strong>, choose <strong>Regrow</strong> and then <strong>Stump (35%)</strong> before making an eligible limb cut. The limb holds its last valid stage near the cap. This is not an exact measurement of limb length. Choose <strong>Finish (100%)</strong> to resume. <strong>Hold (0%)</strong> stops further growth without undoing earlier repair.</p>
+<h3>Choose the reconnect direction</h3>
+<p>Choose <strong>Reconnect</strong> before the cut, then set <strong>Reconnect Sweep Axis</strong> to <strong>Local X</strong>, <strong>Local Y</strong> or <strong>Local Z</strong>. Use <strong>Reverse direction</strong> to flip the sweep, or <strong>Even</strong> for normal reconnect. In Slice mode, use a Blade width above zero. Reset the target and make a fresh separation when comparing directions.</p>
+<h3>Compare smoother healing</h3>
+<p>Toggle <strong>Smooth Skinned Topology Healing</strong> and watch between repair steps. It affects the visible skinned mesh only, not the collider or completion criteria. Unsafe steps use the normal repair display.</p>
+<p>Directional reconnect needs a compatible cut with a gap. Gapless slicing is not included in this demo control.</p>
+</section>
+<section aria-labelledby="impacts-heading" id="impacts">
+<h2 id="impacts-heading">Profiles and surface responses</h2>
+<p>An <strong>Impact Profile</strong> describes the hit. A <strong>Surface Response</strong> describes what happens on the material it strikes. Create either asset from <strong>Assets &gt; Create &gt; DPT &gt; DeGen</strong>.</p>
+<div class="table-wrap"><table>
+<thead><tr><th scope="col">Operation</th><th scope="col">Result</th></tr></thead>
+<tbody>
+<tr><td>Remove Volume</td><td><strong>Cylinder</strong> bores along the hit direction. <strong>Box</strong> uses a width and height. <strong>Sphere</strong> removes a round volume around the impact. <strong>Torn</strong> adds irregular cuts and optional flaps at the rim.</td></tr>
+<tr><td>Slice</td><td>Separates a mesh along a plane. Set <strong>Slice Width</strong> in world units to remove a strip. Use <strong>Slice Axis</strong> for projectile-driven cuts or supply a world-space plane normal from code.</td></tr>
+<tr><td>Fracture</td><td>Splits a target into pieces and applies an impulse. <strong>Explosion Radius</strong> includes nearby cuttable targets. A radius of zero affects the struck target.</td></tr>
+<tr><td>Dissolve</td><td>Removes geometry in stages on a baked static or skinned mesh. See <a href="#dissolve">Dissolve</a> for timing and feedback.</td></tr>
+</tbody>
+</table></div>
+<p><strong>Tear Count</strong> and <strong>Tear Length</strong> shape the edge of a torn opening. Set <strong>Rim</strong> to Flat, Entry, Exit or Both and adjust <strong>Rim Lift</strong>. For an open sheet such as leaves or paper, disable <strong>Cap Cut Surfaces</strong> and use a two-sided material if both sides should be visible.</p>
+<p><strong>Chunk Shape</strong> sets the fracture style. Angular skews cuts, Blocks follows the mesh axes, Slabs uses parallel cuts, Splinters preserves the longest axis and Organic rounds the cut edges. <strong>Fracture Pieces</strong> is the target piece count. Small fragments and geometry limits can reduce the result.</p>
+<h3>Cut style and finish</h3>
+<p>Assign a <strong>Default Surface</strong> and optional per-slot <strong>Surfaces</strong> on the Cuttable Mesh. Painted areas can supply their own response. A profile’s <strong>Surface Override</strong> can substitute the response on the outer layer.</p>
+<p>Surfaces use the profile’s shape by default. For volume removal, <strong>Cut Style</strong> can instead select <strong>Splinter</strong>, <strong>Chip</strong>, <strong>Crack</strong> or <strong>Tear</strong>. Set <strong>Crack Centre Chip</strong> to zero for grooves alone or up to 1 to scale a centre chip relative to the impact radius. Use roughness settings to vary the cut edge. More subdivisions add work and geometry.</p>
+<p>Assign an <strong>Interior Material</strong> for the exposed faces. <strong>Write Vertex Colour</strong> writes <strong>Interior Colour</strong> for shaders that read vertex colours. UV scale, offset and rotation control the projection. With no interior material, <strong>Inherit Surface Colour</strong> retains source vertex colours and uses one representative UV from each source region, so the original material samples that part of its texture without repeating the whole atlas.</p>
+<p>Enable <strong>Smooth Impact Normals</strong> on a surface for rounded dents and cuts. The profile’s <strong>Smooth Cut Normals</strong> enables smooth shading across its generated faces. The demo Blast profile uses this with roughness.</p>
+</section>
+<section aria-labelledby="dissolve-heading" id="dissolve">
+<h2 id="dissolve-heading">Dissolve</h2>
+<p>Set the Impact Profile's <strong>Operation</strong> to <strong>Dissolve</strong>. The hit starts a timed erosion on a baked static or skinned mesh. On animated targets, later cuts follow the struck bone when the contact can be resolved to one.</p>
+<div class="table-wrap"><table>
+<thead><tr><th scope="col">Setting</th><th scope="col">Behaviour</th></tr></thead>
+<tbody>
+<tr><td>Radius and Depth</td><td>Set the final size in world units. <strong>Initial Size</strong> sets the fraction used for the first cut. <strong>Edge Variation</strong> changes the outline.</td></tr>
+<tr><td>Duration and Stages</td><td>Set the time to the final cut and up to eight cuts. One stage makes a single full-size cut at the end of the duration. A zero duration makes one cut as soon as it can be scheduled.</td></tr>
+<tr><td>Smooth Steps</td><td>Adds cuts between the configured stages when there is enough time. This is off by default and increases geometry work when the extra cuts run.</td></tr>
+<tr><td>Break Through</td><td>Extends the final cut through the struck section. Leave this off to limit the cut to <strong>Depth</strong>.</td></tr>
+<tr><td>Affect Covering Hand</td><td>Off by default. Protects the hand reported by a demo character or Wound Cover IK. A direct hit can still dissolve the hand. If the hand leaves no safe gap, that stage can be skipped.</td></tr>
+<tr><td>Minimum Scrap Thickness</td><td>Removes newly detached thin pieces on the final cut. The default is 0.006 world units. Set it to zero to keep those pieces.</td></tr>
+</tbody>
+</table></div>
+<h3>Materials and feedback</h3>
+<p>Assign an <strong>Interior Material</strong> for the eroded faces. An empty slot reuses the struck material. To tint the new faces, set <strong>Interior Colour</strong>, enable <strong>Write Vertex Colour</strong> and use a material that reads vertex colours.</p>
+<p>Assign your own particle prefabs and audio clips in <strong>Start Feedback</strong> and <strong>Completion Feedback</strong>. Completion feedback plays after a successful dissolve that changed the mesh. Use <strong>Override Surface Feedback</strong> to use the profile's feedback in place of the struck surface's feedback.</p>
+<h3>Timing and performance</h3>
+<p><code>ApplyImpact</code> completes when the dissolve finishes. <code>CutCompleted</code> reports individual geometry commits. Only one dissolve stage is scheduled at a time across targets. Overdue intermediate cuts can be skipped. Compare <code>processingMilliseconds</code> and <code>commitMilliseconds</code> on representative meshes before increasing the stage count.</p>
+</section>
+<section aria-labelledby="materials-heading" id="materials">
+<h2 id="materials-heading">Penetration and armour</h2>
+<h3>Cut depth within one mesh</h3>
+<p>For cylindrical, box and torn cuts, <strong>Through</strong> extends the cut through the struck mesh along the impact direction. Turn it off and use <strong>Depth</strong> to make a blind cut. Blast uses its radius for natural depth. Enable <strong>Limit Depth</strong> to set a specific crater depth and <strong>Vary Blast Shape</strong> for seeded changes to the outline and contour. A surface may supply its own crater or breach depth. On a skinned mesh a through cut, including an armour breach, can exit the struck part and stop at the gap before another part. A bore through a hand held in front of the torso leaves the torso intact.</p>
+<h3>Moving from one object to the next</h3>
+<ol>
+<li>Use <strong>Remove Volume</strong> and set <strong>Objects to Penetrate</strong> on the Impact Profile. A value of 1 allows one pass-through before the shot stops at the next contact.</li>
+<li>Enable <strong>Allow Penetration</strong> on the response of each surface the shot can pass through. The profile’s <strong>Power</strong> must also meet that surface’s <strong>Resistance</strong>.</li>
+<li>Use <strong>Impact Projectile</strong> for a physical shot. The demo’s <strong>Instant hit</strong> mode shows the same rule for a ray-based attack. The next contact resolves its own surface, cut style and feedback. A custom hit loop needs to handle continuation between contacts.</li>
+</ol>
+<div class="callout"><p><strong>Through</strong> determines the cut inside one mesh. <strong>Objects to Penetrate</strong> determines how far a shot continues between objects.</p></div>
+<h3>Armour and layered surfaces</h3>
+<p>Set <strong>Protect From Slice</strong> on an armour response and enable <strong>Respect Slice Protection</strong> on the Slice profile. Protected parts of the blade span stay intact while unprotected spans are cut. A protected Slice uses a minimum 1 mm opening.</p>
+<p><strong>Use Profile Geometry</strong> takes the volume shape and roughness from the profile, retaining target materials, area events and effects.</p>
+<p>Assign an armour response to the plate’s material slot or surface area. Set <strong>Ricochet Chance</strong> for physical shots hitting intact armour and a positive <strong>Crater Depth</strong> for dents. Give the response an <strong>Underlying Surface</strong> to expose a different material and feedback beneath the armour.</p>
+<p>A later hit in the crater can breach the surface. Enable <strong>Bore Through On Breach</strong> for a through cut or leave it off and set <strong>Breach Depth</strong> to limit extra depth in world units. A shallow breach lets you keep a plate on the far side intact. Measure the thickness along oblique shot paths when fitting the depth to a character.</p>
+<p>The demo uses smooth shading on armour and helmet dents. The zombie body has its own flesh response, with a separate interior material and hit effects.</p>
+</section>
+<section aria-labelledby="areas-heading" id="areas">
+<h2 id="areas-heading">Surface areas and characters</h2>
+<h3>Assign responses to faces</h3>
+<ol>
+<li>In <strong>Open Tool</strong>, select the renderer under <strong>Mesh Target</strong> and open the <strong>Surface Areas</strong> tab.</li>
+<li>Select <strong>Add Area</strong>. Name the area and assign its <strong>Response</strong>. Drag to select faces, Shift-drag to box select or hold Ctrl/Cmd to subtract from the selection.</li>
+<li>Click <strong>Assign Selected Faces</strong>. The assignments are saved on the bake and are shared by targets referencing that asset. Use <strong>Select Area Faces</strong> to inspect an area or <strong>Unassign Faces</strong> to return selected faces to their default response.</li>
+</ol>
+<p>The zombie's generated <code>.dptimpactbake</code> files show their assignments in the window. To paint those faces, select <strong>Create Editable Copy</strong> and assign the new asset to the relevant Cuttable Mesh.</p>
+<p>An area can inherit the receiver’s reaction, suppress it with <strong>None</strong> or request <strong>Ragdoll On Hit</strong>, <strong>Ragdoll On Cut</strong> or <strong>Ragdoll On Separation</strong>. For a custom response, enter an <strong>Event Key</strong> on the area and add a matching entry under <strong>Events &gt; Area Events</strong> on the Cuttable Mesh. Bind that entry’s <strong>On Hit</strong> event to your script.</p>
+<h3>Set up the character</h3>
+<p>Put an <strong>Impact Receiver</strong> at the character root and assign the body and other cuttable renderers. Use bone colliders to route contact to a moving skinned character and turn on <strong>Affect All Intersecting Meshes</strong> when a hit should cut intersecting clothing or armour renderers as well.</p>
+<p><strong>Follow Detached Bones</strong> keeps modular parts with their rig branch. Set <strong>Attachment Bone Name</strong> for parts such as eyes or hair. Use <strong>Attachment Owner</strong> to associate a separate part with its body mesh. Clear <strong>Affects Character Reaction</strong> for cosmetic pieces that should not trigger a character reaction.</p>
+<p>For detached limbs, <strong>Rigid Snapshot</strong> uses the current pose as a rigid fragment. <strong>Skinned Ragdoll</strong> keeps an articulated rig. <strong>Keep In Mesh</strong> leaves a disconnected region on the original renderer. <strong>Static</strong> creates separately cuttable pieces with static colliders. These modes are independent of the receiver’s whole-character ragdoll reaction.</p>
+</section>
+<section aria-labelledby="physics-heading" id="physics">
+<h2 id="physics-heading">Colliders and baked damage grids</h2>
+<div class="table-wrap"><table>
+<thead><tr><th scope="col">Collider Mode</th><th scope="col">Use</th></tr></thead>
+<tbody>
+<tr><td>Automatic</td><td>Triangle collision for static meshes, convex collision for dynamic pieces and authored bone colliders for skinned targets.</td></tr>
+<tr><td>Keep Existing</td><td>Retains the authored colliders. Collision can still cover areas opened in the render mesh.</td></tr>
+<tr><td>Exact Static</td><td>Uses cut triangles for static and kinematic collision. Dynamic rigidbodies use convex collision.</td></tr>
+<tr><td>Convex</td><td>Uses a hull for dynamic bodies. The hull can bridge narrow holes and concave areas.</td></tr>
+<tr><td>Compound Boxes</td><td>Approximates the volume with boxes. The approximation can leave small holes covered and uses more collider components.</td></tr>
+<tr><td>None</td><td>Disables colliders on the target renderer and creates no replacement.</td></tr>
+</tbody>
+</table></div>
+<p>Use <strong>Static</strong> in <strong>Detached Pieces</strong> for a backdrop that should stay in place after slices or fractures. Give Slice a positive width for a visible cut line. Zero width leaves both sections touching. Enable <strong>Release All Static Pieces</strong> on physics debris targets to release the remaining section as well.</p>
+<p><strong>Supported By</strong> links a separate static mesh such as the canopy to an anchored trunk. If the trunk loses its crown, the remaining canopy falls as one cuttable piece.</p>
+<p><strong>Anchor Static Base</strong> keeps the parts that still reach the support band and releases parts above it when disconnected. Set the band with <strong>Static Base Fraction</strong> in local mesh Y. <strong>Simple Explosion Colliders</strong> uses fitted boxes for fracture debris. Disable it when a closer collision shape is worth the added cooking time.</p>
+<h3>Prepare a wall for sustained fire</h3>
+<ol>
+<li>Use a closed rectangular box with positive scale, one material and no painted surface areas. Bake its mesh and keep <strong>Cap Cut Surfaces</strong> enabled.</li>
+<li>Choose <strong>Automatic</strong> or <strong>Exact Static</strong>. Enable <strong>Use Baked Damage</strong>, set <strong>Cell Size (World)</strong> and click <strong>Bake Damage Grid</strong>.</li>
+<li>Test the smallest expected hole. Smaller cells keep more detail and increase memory and geometry work. For large structures, bake smaller sections where possible.</li>
+</ol>
+<p>Compatible hits update the affected tiles and connected sections. Operations outside the grid’s supported shapes and surface settings transfer existing damage to the triangle cutter. Use the regular mesh bake for skinned meshes.</p>
+</section>
+<section aria-labelledby="api-heading" id="api">
+<h2 id="api-heading">Runtime integration</h2>
+<p>Use the <code>DPT.MeshImpact</code> namespace and call the component on the Unity main thread. Await the result if game logic depends on when the geometry and colliders update. For scripted hits, pass the world-space point, direction and normal from the contact.</p>
+<pre><code>using DPT.MeshImpact;
+using System.Threading.Tasks;
+using UnityEngine;
+
+public class MeshDamage : MonoBehaviour
+{
+    public DPT_ImpactProfile profile;
+
+    public async Task&lt;DPT_ImpactReport&gt; Cut(
+        DPT_Cuttable target, RaycastHit hit, Vector3 direction)
+    {
+        return await target.ApplyImpact(profile, hit.point, direction, hit.normal);
+    }
+}</code></pre>
+<ul>
+<li><code>Slice(profile, point, planeNormal)</code> sets the plane directly. The five-argument overload also takes the impact direction and contact normal.</li>
+<li><code>SeverSkinnedLimb(profile, branch, point, direction, normal)</code> uses a Remove Volume profile and the selected bone branch.</li>
+<li><code>DPT_ImpactReceiver.ApplyImpact</code> routes to the character’s affected meshes and returns an array of reports. <code>DPT_ImpactProjectile.Hit</code> accepts a custom collider contact on a projectile.</li>
+<li><code>PrepareAsync()</code> prepares a Cuttable Mesh during loading. <code>ResetDamage()</code> restores the mesh and clears its fragments. On a receiver it also restores the original character rig.</li>
+</ul>
+<p>For prefabs with <strong>Impact Projectile</strong>, set <strong>Layers</strong> to the layers you accept. <strong>After Impact</strong> sets whether the projectile remains, is disabled or is destroyed at its stopping contact. Enable <strong>Swept Detection</strong> for fast-moving shots.</p>
+<h3>Events and feedback</h3>
+<p>Use <strong>On Impact</strong> to react to contact, <strong>On Cut Completed</strong> for successful requests, <strong>On Separated</strong> for detached pieces and <strong>On Failure</strong> for failures. Check <code>meshChanged</code> if your callback needs a new mesh. A successful request can be coalesced when that volume was already removed.</p>
+<p>For whole-character logic, use the receiver’s <strong>On Ragdolled</strong> when the physics rig becomes active and <strong>On Ragdoll Reset</strong> when it is restored. <strong>On Post Impact</strong> is per affected mesh.</p>
+<p>Profiles and surfaces can play pooled prefabs and audio on impact, cut or separation. <strong>Override Surface Feedback</strong> uses the profile’s feedback. <strong>Spatial Cooldown</strong> and <strong>Spatial Radius</strong> limit repeated effects at nearby contacts. To play independent feedback, call <code>DPT_ImpactEffects.Play</code> with the settings, world point and normal.</p>
+</section>
+<section aria-labelledby="performance-heading" id="performance">
+<h2 id="performance-heading">Performance and troubleshooting</h2>
+<h3>First hit and rapid fire</h3>
+<p>Enable <strong>Prepare On Start</strong> or call <code>PrepareAsync()</code> before gameplay. The demo can prepare the first shot on startup. Compatible queued volume hits share pose capture, mesh upload and collider work. <strong>Burst Batch Size</strong> limits the number of hits sharing a commit and <strong>Queue Limit</strong> bounds pending requests.</p>
+<p>For sustained impact tests, compare <code>processingMilliseconds</code> for geometry work, <code>batchProcessingMilliseconds</code> for the shared worker job, <code>commitMilliseconds</code> for applying the result and <code>totalMilliseconds</code> for the full request. Check <code>batchSize</code>, triangle counts, <code>succeeded</code>, <code>meshChanged</code> and <code>message</code> on each report.</p>
+<p>Geometry can run on a worker on supported platforms. Unity mesh uploads and scene changes run on the main thread. Exact static colliders can reuse the render mesh. Collider cooking and debris also contribute to frame time. WebGL processes geometry on the main thread, so test with representative targets and fire rates in a player build.</p>
+<h3>Geometry and missed cuts</h3>
+<ul>
+<li><strong>The shot hit and no new faces appeared.</strong> Check the report for coalescing in an existing hole, ricochet, insufficient power, a full queue or a timeout. Check that the collider and the visible mesh still line up.</li>
+<li><strong>The edges look coarse.</strong> Check the source scale, shape segments and grid cell size. <strong>Protect Closed Meshes</strong> can recover some hard-to-close cuts by sampling the input. Recovery can simplify small details. Check <code>usedRecovery</code> to identify those cuts.</li>
+<li><strong>A thin sheet produces unwanted caps.</strong> Disable <strong>Cap Cut Surfaces</strong> for a perforated sheet or model thickness if the opening needs an interior wall.</li>
+<li><strong>Repeated cuts grow expensive.</strong> Use clean, consistently wound triangles and trim dense areas that need little detail. Split large static structures into suitable sections, use baked grids for compatible walls and budget debris. Overlapping shells, non-manifold edges and extreme scale ratios can make cuts ambiguous.</li>
+</ul>
+<div class="callout"><p>Plan separate integration for LOD variants, replication, saved damage and navigation updates. Test cut and collider behaviour on the target hardware before building gameplay around a particular rate of hits.</p></div>
+</section>
+<p class="back-top"><a href="#top">Back to top</a></p><footer class="footer">DPT Games</footer></main>
+</body>
+</html>
