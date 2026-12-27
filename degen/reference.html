@@ -63,14 +63,14 @@ code,kbd{font-family:Consolas,"Courier New",monospace;font-size:.92em;background
 <li>Create an <strong>Impact Profile</strong>. Set the operation, shape, size and power. Add <strong>Impact Projectile</strong> to a projectile prefab and assign the profile, or send hits from your own script.</li>
 </ol>
 <p>For a single renderer, add <strong>Cuttable Mesh</strong>, assign its renderer and select <strong>Bake Mesh Data</strong>. Bake again when the source mesh changes. Review the surface areas after topology or triangle order changes.</p>
-<p>The bake stores CPU geometry for static and skinned triangle meshes, including colours, UV channels, skin weights and blend shape frames where present. Source meshes can keep <strong>Read/Write</strong> disabled. Referencing the same baked asset across instances saves authoring data. Each damaged instance has its own runtime mesh.</p>
+<p>The bake stores CPU geometry for static and skinned triangle meshes, including colours, UV channels, skin weights and blend shape frames where present. Source meshes can keep <strong>Read/Write</strong> disabled. Referencing the same baked asset across instances saves setup data. Each damaged instance has its own runtime mesh.</p>
 <div class="callout"><p>Select <strong>Open Demo Scene</strong> in the setup window to load the supplied scene.</p></div>
 </section>
 <section aria-labelledby="demo-heading" id="demo">
 <h2 id="demo-heading">Demo</h2>
 <p>Open <code>Demo/Runtime_Mesh_Destruction_Demo.unity</code> and enter Play mode. Click or hold the left mouse button to fire. Right-drag orbits, middle-drag pans and the wheel zooms. Press <kbd>R</kbd> to reset the targets, <kbd>C</kbd> to toggle the controls or <kbd>H</kbd> for help.</p>
 <p>The top bar selects <strong>Bore</strong>, <strong>Torn</strong>, <strong>Blast</strong>, <strong>Box</strong>, <strong>Slice</strong>, <strong>Explosion</strong>, <strong>Dissolve</strong> or <strong>Ripple</strong>. Ripple deforms the surface without cutting it. Use <strong>Make footprints</strong> to try the snow walk. The size, angle or chunk count controls follow the operation. Select <strong>Surface</strong> to open the <strong>Surface &amp; Effects</strong> panel. <strong>Firing</strong> switches between visible projectiles and instant hits and controls penetration and fire rate. Both modes aim at the surface under the reticle. When aimed at a destructible surface, visible projectiles follow that line to the first contact. The configured bounce and penetration apply from there.</p>
-<p>Use <strong>Baked Surfaces</strong> to try each target's authored response. In Slice, use <strong>Blade width</strong> for a visible opening and <strong>Respect armour protection</strong> to cut exposed areas around the zombie's helmet.</p>
+<p>Use <strong>Baked Surfaces</strong> to try each target's configured response. In Slice, use <strong>Blade width</strong> for a visible opening and <strong>Respect armour protection</strong> to cut exposed areas around the zombie's helmet.</p>
 <div class="example"><p>Choose <strong>Dissolve</strong> and hit a static prop or the zombie once. Open <strong>Surface</strong> to adjust <strong>Smooth steps</strong>, <strong>Affect covering hand</strong> and <strong>Minimum scrap thickness</strong> for the next shot. Press <kbd>R</kbd> before comparing results.</p></div>
 <div class="table-wrap"><table>
 <thead><tr><th scope="col">Target</th><th scope="col">What to try</th></tr></thead>
@@ -95,6 +95,8 @@ code,kbd{font-family:Consolas,"Courier New",monospace;font-size:.92em;background
 <h3>Compare smoother healing</h3>
 <p>Toggle <strong>Smooth Skinned Topology Healing</strong> and watch between repair steps. It affects the visible skinned mesh only, not the collider or completion criteria. Unsafe steps use the normal repair display.</p>
 <p>Directional reconnect needs a compatible cut with a gap. Gapless slicing is not included in this demo control.</p>
+<p>In the bundled demo, <strong>Character &gt; Repair &gt; Healing particles</strong> is off by default. Enable it while progressive wound healing is active to see inward-moving particles following committed repair progress. The effect is visual only.</p>
+<p><strong>Visual Fragment Recall</strong> is a separate, optional static visual effect. On a static Cuttable, enable Automatic Mesh Repair, Progressive Wound Repair, Regenerate Detached Sections and Regenerate Isolated Fractures. Set Independent Timer, Instant and Remove On Completion. Under Health &amp; Healing &gt; Advanced Geometry, enable Visual Fragment Recall (off by default). Use Recall Start Fraction and Limb Regeneration Duration for timing. The effect supports one compatible isolated fracture with one to four intact tracked rigid snapshot pieces, matching uniform positive transforms, and no transferred anatomy, rig or custom renderer property blocks. Temporary visuals return; the original physics and colliders remain at their positions until repair completes. Invalid or missing pieces cancel the effect without overriding repair permissions. It is distinct from Exact Multi Piece Slice Recall on a skinned Cuttable.</p>
 </section>
 <section aria-labelledby="impacts-heading" id="impacts">
 <h2 id="impacts-heading">Profiles and surface responses</h2>
@@ -169,14 +171,14 @@ code,kbd{font-family:Consolas,"Courier New",monospace;font-size:.92em;background
 <p>Put an <strong>Impact Receiver</strong> at the character root and assign the body and other cuttable renderers. Use bone colliders to route contact to a moving skinned character and turn on <strong>Affect All Intersecting Meshes</strong> when a hit should cut intersecting clothing or armour renderers as well.</p>
 <p><strong>Follow Detached Bones</strong> keeps modular parts with their rig branch. Set <strong>Attachment Bone Name</strong> for parts such as eyes or hair. Use <strong>Attachment Owner</strong> to associate a separate part with its body mesh. Clear <strong>Affects Character Reaction</strong> for cosmetic pieces that should not trigger a character reaction.</p>
 <p>For detached limbs, <strong>Rigid Snapshot</strong> uses the current pose as a rigid fragment. <strong>Skinned Ragdoll</strong> keeps an articulated rig. <strong>Keep In Mesh</strong> leaves a disconnected region on the original renderer. <strong>Static</strong> creates separately cuttable pieces with static colliders. These modes are independent of the receiver’s whole-character ragdoll reaction.</p>
-</section>
+<h3>Internal anatomy and material layers</h3><p>Use Anatomical Interior for aligned internal geometry. It is separate from a Custom Interior wound insert and from independently hittable material layers. On a supported first through-bore, a validated internal cut may finish after the outer mesh; reset cancels unfinished work. See the <a href="index.html#anatomical-interior">anatomical interior guide</a> for setup and limits.</p><p>Open garments on a shared rig, small rigid stacks and compact mixed-skin finite layers have distinct requirements. The last two are opt-in validated routes. See <a href="index.html#material-layers">material layers and shared rigs</a> before configuring a new target.</p><h3>Safe wound cover</h3><p>Wound Cover IK can resolve a Humanoid automatically. For a Generic rig, assign the available upper arms, forearms and hands, plus chest and hips. Set Clearance and Torso Radius to suit the body. A request is not proof of contact: check <code>IsPoseApplied</code> and <code>ActiveHand</code> after LateUpdate. If an opposite-arm wound has no safe cover pose, normal animation resumes.</p></section>
 <section aria-labelledby="physics-heading" id="physics">
 <h2 id="physics-heading">Colliders and baked damage grids</h2>
 <div class="table-wrap"><table>
 <thead><tr><th scope="col">Collider Mode</th><th scope="col">Use</th></tr></thead>
 <tbody>
-<tr><td>Automatic</td><td>Triangle collision for static meshes, convex collision for dynamic pieces and authored bone colliders for skinned targets.</td></tr>
-<tr><td>Keep Existing</td><td>Retains the authored colliders. Collision can still cover areas opened in the render mesh.</td></tr>
+<tr><td>Automatic</td><td>Triangle collision for static meshes, convex collision for dynamic pieces and configured bone colliders for skinned targets.</td></tr>
+<tr><td>Keep Existing</td><td>Retains the configured colliders. Collision can still cover areas opened in the render mesh.</td></tr>
 <tr><td>Exact Static</td><td>Uses cut triangles for static and kinematic collision. Dynamic rigidbodies use convex collision.</td></tr>
 <tr><td>Convex</td><td>Uses a hull for dynamic bodies. The hull can bridge narrow holes and concave areas.</td></tr>
 <tr><td>Compound Boxes</td><td>Approximates the volume with boxes. The approximation can leave small holes covered and uses more collider components.</td></tr>
@@ -239,6 +241,6 @@ public class MeshDamage : MonoBehaviour
 </ul>
 <div class="callout"><p>Plan separate integration for LOD variants, replication, saved damage and navigation updates. Test cut and collider behaviour on the target hardware before building gameplay around a particular rate of hits.</p></div>
 </section>
-<p class="back-top"><a href="#top">Back to top</a></p><footer class="footer">DPT Games</footer></main>
+<div class="callout"><p>For animated recovery, passive structural support and shared first-impact preparation, see <a href="index.html#repair-demo">repair and regrowth</a> and <a href="index.html#performance">performance and baking</a> in the current user guide.</p></div><p class="back-top"><a href="#top">Back to top</a></p><footer class="footer">DPT Games</footer></main>
 </body>
 </html>
