@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+
+<html lang="ko">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<meta content="Unity에서 파괴 가능한 메시를 준비하고 충격 반응을 설정하며 런타임 손상을 테스트합니다." name="description"/><title>DeGen: 런타임 메시 파괴, 절단 및 재생 | DPT Games</title>
+<style>
+:root{color-scheme:dark;--bg:#0f172a;--panel:#1e293b;--text:#e2e8f0;--muted:#bdcbdc;--accent:#38bdf8;--border:#40516b}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:24px}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.7 "Segoe UI","Yu Gothic","Meiryo",Arial,sans-serif}
+main{max-width:1120px;margin:auto;padding:36px 32px 64px}a{color:var(--accent);text-underline-offset:3px}a:hover{color:#bae6fd}a:focus-visible{outline:3px solid #fbbf24;outline-offset:4px}
+.site-nav{display:flex;flex-wrap:wrap;gap:8px 20px;border-bottom:1px solid var(--border);padding-bottom:20px;margin-bottom:32px;font-size:.92rem}.site-nav [aria-current]{color:white;font-weight:700}
+h1,h2,h3,h4{line-height:1.25;color:var(--accent)}h1{font-size:2.25rem;margin:0 0 14px}h2{font-size:1.65rem;margin:48px 0 18px;padding-top:12px;border-top:1px solid var(--border)}h3{font-size:1.22rem;margin:30px 0 12px}h4{font-size:1.06rem}
+p{margin:12px 0 18px}li{margin:7px 0}ul,ol{padding-left:25px}.lead{font-size:1.18rem;color:var(--muted);max-width:850px}.intro{margin:28px 0}.toc{background:var(--panel);padding:20px 24px;border:1px solid var(--border);border-radius:9px;margin:28px 0}.toc h2{margin:0 0 10px;padding:0;border:0;font-size:1.15rem}.toc ul{columns:2;column-gap:36px;margin:0}.toc li{break-inside:avoid}
+.callout,.example{background:var(--panel);border-left:4px solid var(--accent);border-radius:0 7px 7px 0;padding:14px 20px;margin:22px 0}.example{border-color:#a3e635}.callout p:last-child,.example p:last-child{margin-bottom:0}.callout p:first-child,.example p:first-child{margin-top:0}
+.table-wrap{overflow-x:auto;margin:20px 0;border:1px solid var(--border);border-radius:7px}table{border-collapse:collapse;width:100%;font-size:.95rem}th,td{text-align:left;vertical-align:top;padding:13px 16px;border-bottom:1px solid var(--border)}thead{background:#25354c}th{color:#f8fafc}td:first-child{font-weight:600;min-width:145px}tr:last-child td{border-bottom:0}tbody tr:nth-child(even){background:#172238}
+code,kbd{font-family:Consolas,"Courier New",monospace;font-size:.92em;background:#27354c;padding:2px 5px;border-radius:4px;overflow-wrap:anywhere}kbd{white-space:nowrap;border:1px solid #50617a}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#09111f;border:1px solid var(--border);padding:20px;border-radius:7px}pre code{background:transparent;padding:0}
+.back-top{font-size:.88rem}.table-hint{display:none;color:var(--muted);font-size:.9rem}.footer{color:var(--muted);font-size:.9rem;border-top:1px solid var(--border);margin-top:34px;padding-top:16px}details{background:var(--panel);padding:14px 18px;border:1px solid var(--border);border-radius:7px;margin:16px 0}summary{cursor:pointer;font-weight:600;color:var(--accent)}.alias{display:block;scroll-margin-top:24px}
+@media(max-width:650px){main{padding:24px 18px 44px}h1{font-size:1.85rem}h2{font-size:1.4rem}.toc ul{columns:1}th,td{padding:11px 12px}.site-nav{gap:8px 16px}.table-wrap table{min-width:570px}.callout,.example{padding:13px 16px}.table-hint{display:block}}
+@media print{:root{color-scheme:light}body{background:white;color:#202020;font-size:10.5pt}main{max-width:none;padding:0}h1,h2,h3,h4,a{color:#075985} .site-nav,.back-top,.table-hint{display:none}.callout,.example,.toc,details,thead,tbody tr:nth-child(even){background:#f1f5f9}.table-wrap{overflow:visible}h2,h3{break-after:avoid}tr{break-inside:avoid}code,kbd,pre{background:#f1f5f9;color:#202020}a{overflow-wrap:anywhere}}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}
+@page {
+  size: A4;
+  margin: 16mm 17mm;
+}
+@media print {
+  .toc, .callout, .example, .table-wrap, pre, .footer { border-color: #94a3b8; }
+  th, td, h2 { border-color: #cbd5e1; }
+  th { color: #202020; }
+  pre { font-size: 9.5pt; }
+}
+</style>
+</head>
+<body>
+<main id="top">
+<nav aria-label="문서" class="site-nav"><a href="https://dptgames.github.io/">DPT Games 홈페이지</a><a aria-current="page" href="#top">DeGen 가이드</a><a href="#setup">설정</a><a href="#demo">데모</a><a href="#api">런타임 통합</a></nav><header>
+<h1>DeGen: 런타임 메시 파괴, 절단 및 재생</h1>
+<p class="lead">메시를 준비하고 충격에 대한 반응을 선택한 뒤 복구 과정을 확인하세요.</p>
+<p><a href="../DeGen-Guide.pdf">DeGen 가이드 다운로드(PDF)</a> · <a href="mesh-integrity.html">메시 무결성 UI</a></p></header>
+<nav aria-label="목차" class="toc">
+<h2>목차</h2>
+<ul>
+<li><a href="#setup">설정</a></li>
+<li><a href="#demo">데모</a></li><li><a href="#repair-demo">복구 컨트롤 테스트</a></li>
+<li><a href="#impacts">프로파일 및 표면 반응</a></li>
+<li><a href="#dissolve">Dissolve(용해)</a></li>
+<li><a href="#materials">관통 및 방어구</a></li>
+<li><a href="#areas">표면 영역 및 캐릭터</a></li>
+<li><a href="#physics">콜라이더 및 베이크된 손상 그리드</a></li>
+<li><a href="#api">런타임 통합</a></li>
+<li><a href="#performance">성능 및 문제 해결</a></li>
+<li><a href="index.html#reattach-as-is">그대로 재부착(Reattach As-Is)</a></li><li><a href="index.html#footprints">발자국 및 사용자 지정 밑창</a></li><li><a href="index.html#blend-shapes">절단 후 블렌드 셰이프</a></li><li><a href="index.html#custom-interiors">사용자 지정 절단 내부</a></li></ul>
+</nav><p class="table-hint">작은 화면에서는 넓은 표를 좌우로 스크롤하여 모든 열을 확인하세요.</p>
+<section aria-labelledby="setup-heading" id="setup">
+<h2 id="setup-heading">설정</h2>
+<p>Unity 6.3 이상을 사용하고 에디터 도구를 위해 DPT Core를 설치합니다. 제공되는 데모는 Universal Render Pipeline을 사용합니다. Runtime 어셈블리는 DPT Core 또는 Vertex 3D Modeller에 의존하지 않습니다.</p>
+<ol>
+<li><strong>Surface Response</strong>를 <strong>Assets &gt; Create &gt; DPT &gt; DeGen</strong>에서 생성합니다. 내부 머티리얼과 색상을 설정하세요.</li>
+<li><strong>Tools &gt; DPT Games &gt; DeGen &gt; Open Tool</strong>을 엽니다. <strong>Setup &amp; Settings</strong>에서 <strong>Default for New Targets</strong>에 반응을 지정합니다.</li>
+<li>씬 계층 구조의 루트를 선택한 뒤 <strong>Use Selection</strong>을 클릭하거나 루트를 <strong>Object / Prefab</strong>에 지정합니다. 도구가 지원되는 렌더러와 베이크된 메시 에셋을 준비합니다. 각 대상의 콜라이더 설정을 확인하세요.</li>
+<li><strong>Impact Profile</strong>을 생성합니다. 작업, 모양, 크기 및 강도를 설정합니다. 투사체 프리팹에 <strong>Impact Projectile</strong>을 추가하고 프로파일을 지정하거나 자체 스크립트에서 충격을 전달하세요.</li>
+</ol>
+<p>단일 렌더러의 경우 <strong>Cuttable Mesh</strong>를 추가하고 렌더러를 지정한 뒤 <strong>Bake Mesh Data</strong>를 선택합니다. 원본 메시가 변경되면 다시 베이크하세요. 토폴로지나 삼각형 순서가 변경된 후 표면 영역을 확인합니다.</p>
+<p>베이크에는 정적 삼각형 메시 및 스킨 메시의 CPU 지오메트리가 저장되며, 존재하는 색상, UV 채널, 스킨 가중치 및 블렌드 셰이프 프레임을 포함합니다. 원본 메시의 <strong>Read/Write</strong>는 비활성화된 상태로 유지할 수 있습니다. 여러 인스턴스에서 같은 베이크 에셋을 참조하면 설정 데이터를 절약할 수 있습니다. 손상된 각 인스턴스는 자체 런타임 메시를 사용합니다.</p>
+<div class="callout"><p>설정 창에서 <strong>Open Demo Scene</strong>을 선택하면 제공된 씬을 불러옵니다.</p></div>
+</section>
+<section aria-labelledby="demo-heading" id="demo">
+<h2 id="demo-heading">데모</h2>
+<p><code>Demo/Runtime_Mesh_Destruction_Demo.unity</code>를 열고 플레이 모드에 진입합니다. 마우스 왼쪽 버튼을 클릭하거나 길게 눌러 충격을 가합니다. 오른쪽 버튼 드래그는 회전, 가운데 버튼 드래그는 이동, 휠은 확대/축소입니다. <kbd>R</kbd>로 대상 초기화, <kbd>C</kbd>로 컨트롤 전환, <kbd>H</kbd>로 도움말을 표시합니다.</p>
+<p>상단 바에서 <strong>Bore</strong>, <strong>Torn</strong>, <strong>Blast</strong>, <strong>Box</strong>, <strong>Slice</strong>, <strong>Explosion</strong>, <strong>Dissolve</strong> 또는 <strong>Ripple</strong>을 선택합니다. Ripple은 절단 없이 표면을 변형합니다. <strong>Make footprints</strong>로 눈 위의 발자국을 테스트합니다. 작업에 맞춰 크기, 각도 또는 조각 수 컨트롤이 바뀝니다. <strong>Surface</strong>를 선택하여 <strong>Surface &amp; Effects</strong> 패널을 엽니다. <strong>Firing</strong>에서는 보이는 투사체와 즉시 충격을 전환하고 게임 내 관통 횟수 및 충격 빈도를 설정합니다. 두 모드 모두 조준점 아래의 표면을 대상으로 합니다. 파괴 가능한 표면을 조준하면 시각적 투사체가 해당 선을 따라 최초 접촉점까지 이동합니다. 그 지점부터 설정된 반사와 관통 효과가 적용됩니다.</p>
+<p><strong>Baked Surfaces</strong>로 각 대상에 설정된 반응을 테스트합니다. Slice에서 <strong>Blade width</strong>로 보이는 틈을 만들고 <strong>Respect armour protection</strong>으로 좀비 헬멧 주변의 노출 영역을 절단합니다.</p>
+<p>데모에서는 Explosion의 <strong>Whole mesh</strong>가 기본적으로 활성화됩니다. 국소 폭발 반경을 사용하려면 이 옵션을 끄세요.</p>
+<p>데모 컴포넌트에서는 <strong>Synchronize Visual Results</strong>가 기본적으로 활성화됩니다. 호환되는 부착 메시와 해당 소유 메시의 결과를 함께 표시하며, 그 외 결과는 준비되는 즉시 표시합니다. 이 설정은 부착물 오디오와 독립적입니다.</p>
+<p>자체 호환 구성에서는 <code>owner.BindVisualPublication(attachment, presenter)</code>를 <code>DPT_VisualSynchronizer</code>와 함께 사용합니다. 해제 가능한 등록 객체를 반환하며 부착물을 등록할 수 없으면 null을 반환합니다. 더 이상 필요하지 않은 등록은 Dispose를 호출해 해제합니다. 프레젠터의 <code>SynchronizeVisualResults</code>는 시각적 표시 타이밍을 제어합니다.</p>
+<div class="example"><p><strong>Dissolve</strong>를 선택하고 정적 소품이나 좀비에 한 번 충격을 가합니다. <strong>Surface</strong>를 열어 다음 충격에 사용할 <strong>Smooth steps</strong>, <strong>Affect covering hand</strong>, <strong>Minimum scrap thickness</strong>를 조절합니다. 결과 비교 전에 <kbd>R</kbd>을 누릅니다.</p></div>
+<div class="table-wrap"><table>
+<thead><tr><th scope="col">대상</th><th scope="col">테스트할 내용</th></tr></thead>
+<tbody>
+<tr><td>벽</td><td>벽을 가로질러 겹치는 구멍을 만듭니다. 벽에 베이크된 그리드는 매끄러운 구멍을 만들고 분리된 부분을 해제합니다. 배경을 절단하면 제 위치에 남는 부분 사이에 눈에 보이는 틈을 만들 수 있습니다.</td></tr>
+<tr><td>기둥</td><td><strong>Bore</strong>로 동일 지점에 여러 번 충격을 가합니다. 돌 표면 반응은 충격을 불규칙한 파편 모양으로 바꾸며, 반복 충격으로 기둥 안쪽의 재질도 제거될 수 있습니다.</td></tr>
+<tr><td>블록</td><td>블록에 충격을 가하여 가지처럼 뻗은 홈과 중앙의 파편 자국을 만듭니다. 홈은 실제 메시의 일부입니다.</td></tr>
+<tr><td>나무</td><td>수관을 카메라와 줄기 사이에 배치합니다. 시각적 충격으로 나뭇잎이 찢어지고 줄기에 나무 파편 모양의 구멍을 만들 수도 있습니다. <strong>Objects to penetrate</strong>를 1 이상으로 <strong>Firing</strong>에서 설정합니다. 수관 아래의 줄기를 절단하면 잎이 떨어집니다.</td></tr>
+<tr><td>좀비</td><td><strong>Projectiles</strong> 모드에서 헬멧에 충격을 가하면 게임 내 도탄과 패임을 볼 수 있습니다. 패인 부분에 다시 충격을 가하면 해당 영역이 뚫릴 수 있습니다. 좀비가 서 있을 때와 래그돌 상태에서 손상 효과를 테스트하세요.</td></tr>
+</tbody>
+</table></div>
+<p>좀비는 시작 포즈에서 호흡하고, 서 있는 상태가 유지되는 충격에 잠시 반동을 보입니다. 래그돌이 활성화되면 움직임이 물리 시스템으로 넘어갑니다. 초기화하면 포즈와 호흡 대기 애니메이션이 복원됩니다.</p>
+<p><strong>Character</strong> 패널에서는 래그돌 반응과 분리된 사지에 관절 리그를 유지할지 설정합니다. <strong>Ragdoll now</strong>는 현재 캐릭터를 즉시 물리 상태로 전환합니다. 초기화하면 대상의 초기 씬 상태가 복원되고 생성된 파편이 제거됩니다.</p>
+</section>
+<section aria-labelledby="repair-demo-heading" id="repair-demo">
+<h2 id="repair-demo-heading">복구 컨트롤 테스트</h2>
+<p>제공되는 데모에서 <strong>Character &gt; Repair</strong>를 엽니다. <strong>Automatic mesh repair</strong>, <strong>Progressive wound healing</strong>, <strong>Regenerate detached limbs</strong>를 활성화합니다. 반복 가능한 테스트를 위해 <strong>Timer</strong>를 선택합니다. 좀비가 넘어지면 <strong>Heal while ragdolled</strong>를 활성화하여 복구를 계속합니다.</p>
+<h3>부분 재생 유지</h3>
+<p><strong>Limb Regrowth Limit</strong>에서 <strong>Regrow</strong>를 선택한 뒤 <strong>Stump (35%)</strong>를 선택하고 지원되는 사지 절단을 실행합니다. 사지는 제한에 가까운 마지막 유효 단계에서 멈춥니다. 사지 길이의 정확한 측정값은 아닙니다. <strong>Finish (100%)</strong>를 선택하면 계속 재생됩니다. <strong>Hold (0%)</strong>는 이전 복구를 되돌리지 않고 이후 재생을 중단합니다.</p>
+<h3>재연결 방향 선택</h3>
+<p>절단 전에 <strong>Reconnect</strong>를 선택한 뒤 <strong>Reconnect Sweep Axis</strong>를 <strong>Local X</strong>, <strong>Local Y</strong> 또는 <strong>Local Z</strong>로 설정합니다. <strong>Reverse direction</strong>으로 진행 방향을 반전하거나 <strong>Even</strong>으로 균일하게 재연결합니다. Slice 모드에서는 Blade width를 0보다 크게 설정합니다. 방향을 비교할 때는 대상을 초기화하고 다시 분리합니다.</p>
+<h3>더 부드러운 복구 비교</h3>
+<p><strong>Smooth Skinned Topology Healing</strong>을 전환하고 복구 단계 사이의 모습을 관찰합니다. 이 옵션은 보이는 스킨 메시에만 영향을 주며 콜라이더나 완료 조건에는 영향을 주지 않습니다. 안전하지 않은 단계에서는 일반 복구 표시를 사용합니다.</p>
+<p>방향성 재연결에는 틈이 있는 호환 절단 방식이 필요합니다. 틈이 없는 절단은 이 데모 컨트롤에서 지원되지 않습니다.</p>
+<p>제공되는 데모의 <strong>Character &gt; Repair &gt; Healing particles</strong>는 기본적으로 꺼져 있습니다. 점진적 복구가 활성화된 동안 이 옵션을 켜면 확정된 복구 진행에 따라 안쪽으로 이동하는 파티클을 볼 수 있습니다. 시각적 효과만 적용됩니다.</p>
+<p><strong>Visual Fragment Recall</strong>은 정적 메시용 별도의 선택적 시각 효과입니다. 정적 Cuttable에서 Automatic Mesh Repair, Progressive Wound Repair, Regenerate Detached Sections 및 Regenerate Isolated Fractures를 활성화합니다. Independent Timer, Instant 및 Remove On Completion을 설정합니다. Health &amp; Healing &gt; Advanced Geometry에서 Visual Fragment Recall(기본값 꺼짐)을 활성화합니다. Recall Start Fraction과 Limb Regeneration Duration으로 시간 설정을 조절합니다. 이 효과는 온전한 상태로 추적되는 1~4개의 리지드 스냅샷 조각이 있는 하나의 호환 분리 파괴를 지원하며, 균일한 양의 트랜스폼이 일치하고 이관된 내부 해부 구조, 리그 또는 사용자 지정 렌더러 프로퍼티 블록이 없어야 합니다. 임시 시각 요소가 돌아오며 복구가 완료될 때까지 원본 물리와 콜라이더는 제자리에 남습니다. 조각이 유효하지 않거나 누락된 경우 복구 권한을 덮어쓰지 않고 효과가 취소됩니다. 스킨 Cuttable의 Exact Multi Piece Slice Recall과는 별개입니다.</p>
+</section>
+<section aria-labelledby="impacts-heading" id="impacts">
+<h2 id="impacts-heading">프로파일 및 표면 반응</h2>
+<p><strong>Impact Profile</strong>은 충격을 정의합니다. <strong>Surface Response</strong>는 충격을 받는 머티리얼에서 발생하는 반응을 정의합니다. 두 에셋 모두 <strong>Assets &gt; Create &gt; DPT &gt; DeGen</strong>에서 생성합니다.</p>
+<div class="table-wrap"><table>
+<thead><tr><th scope="col">작업</th><th scope="col">결과</th></tr></thead>
+<tbody>
+<tr><td>Remove Volume (볼륨 제거)</td><td><strong>Cylinder</strong>는 충격 방향으로 구멍을 만듭니다. <strong>Box</strong>는 너비와 높이를 사용합니다. <strong>Sphere</strong>는 충격점 주변의 둥근 볼륨을 제거합니다. <strong>Torn</strong>은 가장자리에 불규칙한 절단 및 선택적 접힌 부분을 추가합니다.</td></tr>
+<tr><td>Slice (절단)</td><td>평면을 따라 메시를 분리합니다. <strong>Slice Width</strong>를 월드 단위로 지정하면 일정 폭의 부분을 제거합니다. 투사체 기반 절단에는 <strong>Slice Axis</strong>를 사용하거나 코드에서 월드 공간의 평면 노멀을 전달합니다.</td></tr>
+<tr><td>Fracture (분할 파괴)</td><td>대상을 조각으로 분할하고 임펄스를 적용합니다. <strong>Explosion Radius</strong>는 주변의 절단 가능한 대상도 포함합니다. 반경이 0이면 직접 충격을 받은 대상에만 영향을 줍니다.</td></tr>
+<tr><td>Dissolve (용해)</td><td>베이크된 정적 또는 스킨 메시의 지오메트리를 단계적으로 제거합니다. 시간 설정 및 피드백은 <a href="#dissolve">Dissolve</a>를 참고하세요.</td></tr>
+</tbody>
+</table></div>
+<p><strong>Tear Count</strong>와 <strong>Tear Length</strong>는 찢어진 개구부의 가장자리를 조절합니다. <strong>Rim</strong>을 Flat, Entry, Exit 또는 Both로 설정하고 <strong>Rim Lift</strong>를 조절합니다. 나뭇잎이나 종이처럼 열린 시트에는 <strong>Cap Cut Surfaces</strong>를 비활성화하고, 양면이 보여야 하는 경우 양면 머티리얼을 사용합니다.</p>
+<p>Impact Profile에서 <strong>Remove Volume &gt; Torn</strong>을 선택합니다. <strong>Tear Length</strong>를 0보다 크게 설정하고 <strong>Tear Direction</strong>을 0(안쪽으로 접힘), 0.5(혼합), 1(바깥쪽으로 갈라짐)로 변경하여 비교합니다. 1에서는 들어 올릴 접힌 부분이 없습니다. <strong>Tear Irregularity</strong>는 윤곽과 접힌 부분의 위치를 변경합니다. 같은 시드를 유지하고 초기화 후 동일한 지점에 충격을 가해 변화를 확인합니다. 이 두 슬라이더는 데모 툴바가 아니라 프로파일 인스펙터에서 조절합니다.</p>
+<p><strong>Chunk Shape</strong>는 파괴 조각의 스타일을 설정합니다. Angular는 절단 방향을 비틀고, Blocks는 메시 축을 따르며, Slabs는 평행하게 자르고, Splinters는 가장 긴 축을 유지하며, Organic은 절단 가장자리를 둥글게 만듭니다. <strong>Fracture Pieces</strong>는 목표 조각 수입니다. 작은 조각과 지오메트리 제한 때문에 실제 생성 수가 줄어들 수 있습니다.</p>
+<h3>절단 스타일 및 마감</h3>
+<p>Cuttable Mesh에 <strong>Default Surface</strong>와 필요에 따라 슬롯별 <strong>Surfaces</strong>를 지정합니다. 페인팅된 영역에는 고유한 반응을 지정할 수 있습니다. 프로파일의 <strong>Surface Override</strong>는 외부 레이어의 반응을 대체할 수 있습니다.</p>
+<p>표면은 기본적으로 프로파일의 모양을 사용합니다. 볼륨 제거 시 <strong>Cut Style</strong>로 <strong>Splinter</strong>, <strong>Chip</strong>, <strong>Crack</strong> 또는 <strong>Tear</strong>를 대신 선택할 수 있습니다. <strong>Crack Centre Chip</strong>을 0으로 설정하면 홈만 생성되며 최대 1까지 설정해 충격 반경에 비례하는 중앙 파편 자국 크기를 지정합니다. 거칠기 설정으로 절단 가장자리에 변화를 줍니다. 세분화가 많을수록 처리량과 지오메트리가 늘어납니다.</p>
+<p>노출된 면에 <strong>Interior Material</strong>을 지정합니다. <strong>Write Vertex Colour</strong>는 버텍스 색상을 읽는 셰이더에 <strong>Interior Colour</strong>를 기록합니다. UV 스케일, 오프셋 및 회전으로 투영을 조절합니다. 내부 머티리얼이 없으면 <strong>Inherit Surface Colour</strong>는 원본 버텍스 색상을 유지하고 각 원본 영역에서 대표 UV 하나를 사용하므로, 전체 아틀라스를 반복하지 않고 원래 머티리얼이 해당 텍스처 부분을 샘플링합니다.</p>
+<p>표면의 <strong>Smooth Impact Normals</strong>를 활성화하면 패임과 절단을 둥글게 표시합니다. 프로파일의 <strong>Smooth Cut Normals</strong>는 생성된 면 전체에 부드러운 셰이딩을 적용합니다. 데모의 Blast 프로파일은 이를 거칠기와 함께 사용합니다.</p>
+</section>
+<section aria-labelledby="dissolve-heading" id="dissolve">
+<h2 id="dissolve-heading">Dissolve (용해)</h2>
+<p>Impact Profile의 <strong>Operation</strong>을 <strong>Dissolve</strong>로 설정합니다. 충격으로 베이크된 정적 또는 스킨 메시의 지오메트리가 일정 시간 동안 침식됩니다. 애니메이션 대상에서는 접촉 지점을 본에 연결할 수 있을 때 이후 절단이 해당 본을 따라 이동합니다.</p>
+<div class="table-wrap"><table>
+<thead><tr><th scope="col">설정</th><th scope="col">동작</th></tr></thead>
+<tbody>
+<tr><td>Radius and Depth (반경 및 깊이)</td><td>최종 크기를 월드 단위로 설정합니다. <strong>Initial Size</strong>는 첫 절단에 적용할 비율입니다. <strong>Edge Variation</strong>은 윤곽을 변경합니다.</td></tr>
+<tr><td>Duration and Stages (시간 및 단계)</td><td>최종 절단까지의 시간과 최대 8개의 절단 단계를 설정합니다. 1단계는 기간이 끝났을 때 최종 크기로 한 번 절단합니다. 시간이 0이면 예약이 가능한 즉시 한 번 절단합니다.</td></tr>
+<tr><td>Smooth Steps (부드러운 단계)</td><td>시간이 충분하면 설정된 단계 사이에 절단을 추가합니다. 기본적으로 꺼져 있으며 추가 절단이 실행되면 지오메트리 처리량이 늘어납니다.</td></tr>
+<tr><td>Break Through (관통)</td><td>최종 절단을 충격받은 부분 전체에 걸쳐 연장합니다. 끄면 절단이 <strong>Depth</strong>로 제한됩니다.</td></tr>
+<tr><td>Affect Covering Hand (가리는 손에 적용)</td><td>기본적으로 꺼져 있습니다. 데모 캐릭터 또는 Wound Cover IK가 보고한 손을 보호합니다. 직접 충격을 받은 손은 여전히 용해될 수 있습니다. 손 때문에 안전한 틈이 확보되지 않으면 해당 단계를 건너뛸 수 있습니다.</td></tr>
+<tr><td>Minimum Scrap Thickness (최소 파편 두께)</td><td>최종 절단에서 새로 분리된 얇은 조각을 제거합니다. 기본값은 0.006 월드 단위입니다. 조각을 유지하려면 0으로 설정합니다.</td></tr>
+</tbody>
+</table></div>
+<h3>머티리얼 및 피드백</h3>
+<p>침식된 면에 <strong>Interior Material</strong>을 지정합니다. 슬롯이 비어 있으면 충격받은 머티리얼을 재사용합니다. 새 면에 색조를 적용하려면 <strong>Interior Colour</strong>를 설정하고 <strong>Write Vertex Colour</strong>를 활성화한 뒤 버텍스 색상을 읽는 머티리얼을 사용합니다.</p>
+<p><strong>Start Feedback</strong>과 <strong>Completion Feedback</strong>에 자체 파티클 프리팹 및 오디오 클립을 지정합니다. 완료 피드백은 메시가 변경된 성공적인 용해 이후 재생됩니다. <strong>Override Surface Feedback</strong>을 사용하면 충격받은 표면의 피드백 대신 프로파일의 피드백을 사용합니다.</p>
+<h3>시간 설정 및 성능</h3>
+<p><code>ApplyImpact</code>는 용해가 끝나면 완료됩니다. <code>CutCompleted</code>는 개별 지오메트리 반영 결과를 보고합니다. 여러 대상에 걸쳐 한 번에 용해 단계 하나만 예약됩니다. 지연된 중간 절단은 건너뛸 수 있습니다. 단계 수를 늘리기 전에 대표 메시에서 <code>processingMilliseconds</code>와 <code>commitMilliseconds</code>를 비교하세요.</p>
+</section>
+<section aria-labelledby="materials-heading" id="materials">
+<h2 id="materials-heading">관통 및 방어구</h2>
+<h3>단일 메시 내 절단 깊이</h3>
+<p>원통형, 박스 및 찢어진 절단에서는 <strong>Through</strong>가 충격 방향을 따라 대상 메시 전체를 절단합니다. 비활성화하고 <strong>Depth</strong>를 사용하면 관통하지 않는 절단을 만듭니다. Blast는 반경에 맞는 자연스러운 깊이를 사용합니다. <strong>Limit Depth</strong>로 특정 패임 깊이를 설정하고 <strong>Vary Blast Shape</strong>로 시드 기반 윤곽 변화를 적용합니다. 표면에 자체 패임 또는 관통 깊이를 지정할 수 있습니다. 스킨 메시에서 관통 절단은 방어구 파괴를 포함하여 충격받은 부분을 통과하고 다른 부분 앞의 틈에서 멈출 수 있습니다. 몸통 앞에 있는 손을 관통하는 메시 절단은 몸통을 그대로 유지합니다.</p>
+<h3>오브젝트 간 충격 이동</h3>
+<ol>
+<li><strong>Remove Volume</strong>을 사용하고 Impact Profile에서 <strong>Objects to Penetrate</strong>를 설정합니다. 값이 1이면 한 번 통과하고 다음 접촉점에서 멈춥니다.</li>
+<li>충격이 통과할 수 있는 각 표면 반응에서 <strong>Allow Penetration</strong>을 활성화합니다. 프로파일의 <strong>Power</strong>도 해당 표면의 <strong>Resistance</strong> 조건을 충족해야 합니다.</li>
+<li>물리 기반 투사체에는 <strong>Impact Projectile</strong>을 사용합니다. 데모의 <strong>Instant hit</strong> 모드는 레이 기반 충격에 같은 규칙을 적용합니다. 다음 접촉점에서는 고유한 표면, 절단 스타일 및 피드백을 결정합니다. 사용자 지정 충격 루프에서는 접촉점 사이의 진행을 처리해야 합니다.</li>
+</ol>
+<div class="callout"><p><strong>Through</strong>는 한 메시 내의 절단을 결정합니다. <strong>Objects to Penetrate</strong>는 오브젝트 간의 충격 진행 범위를 결정합니다.</p></div>
+<h3>방어구 및 레이어 표면</h3>
+<p>방어구 반응에서 <strong>Protect From Slice</strong>를 설정하고 Slice 프로파일에서 <strong>Respect Slice Protection</strong>을 활성화합니다. 보호된 부분은 그대로 유지되며 보호되지 않은 부분만 잘립니다. 보호 설정을 적용한 Slice는 최소 1 mm의 틈을 사용합니다.</p>
+<p><strong>Use Profile Geometry</strong>는 대상의 머티리얼, 영역 이벤트 및 효과를 유지하면서 프로파일의 볼륨 모양과 거칠기를 사용합니다.</p>
+<p>판의 머티리얼 슬롯 또는 표면 영역에 방어구 반응을 지정합니다. 온전한 방어구에 대한 게임 내 물리 충격의 <strong>Ricochet Chance</strong>와 패임용 양의 <strong>Crater Depth</strong>를 설정합니다. 반응에 <strong>Underlying Surface</strong>를 지정하여 방어구 아래에 다른 머티리얼 및 피드백을 노출합니다.</p>
+<p>이후 패인 부분에 충격을 가하면 표면이 뚫릴 수 있습니다. <strong>Bore Through On Breach</strong>를 활성화하면 관통 절단이 적용되며, 비활성화하고 <strong>Breach Depth</strong>를 설정하면 추가 깊이가 월드 단위로 제한됩니다. 얕은 절단은 반대편 판을 그대로 유지할 수 있습니다. 캐릭터용 메시 효과의 깊이를 맞출 때 비스듬한 가상 충격 경로의 모델 두께를 측정합니다.</p>
+<p>데모는 방어구와 헬멧의 패인 부분에 부드러운 셰이딩을 적용합니다. 좀비 몸체는 별도의 내부 머티리얼과 충격 효과를 가진 자체 표면 반응을 사용합니다.</p>
+</section>
+<section aria-labelledby="areas-heading" id="areas">
+<h2 id="areas-heading">표면 영역 및 캐릭터</h2>
+<h3>면에 반응 지정</h3>
+<ol>
+<li><strong>Open Tool</strong>에서 <strong>Mesh Target</strong>의 렌더러를 선택하고 <strong>Surface Areas</strong> 탭을 엽니다.</li>
+<li><strong>Add Area</strong>를 선택합니다. 영역 이름을 입력하고 <strong>Response</strong>를 지정합니다. 드래그로 면을 선택하고, Shift 드래그로 박스 선택, Ctrl/Cmd를 누른 상태로 선택에서 제외합니다.</li>
+<li><strong>Assign Selected Faces</strong>를 클릭합니다. 지정 정보는 베이크에 저장되며 같은 에셋을 참조하는 대상이 공유합니다. <strong>Select Area Faces</strong>로 영역을 확인하거나 <strong>Unassign Faces</strong>로 선택한 면을 기본 반응으로 되돌립니다.</li>
+</ol>
+<p>좀비의 생성된 <code>.dptimpactbake</code> 파일은 창에서 지정 정보를 표시합니다. 해당 면을 페인팅하려면 <strong>Create Editable Copy</strong>를 선택하고 새 에셋을 관련 Cuttable Mesh에 지정합니다.</p>
+<p>영역은 리시버의 반응을 상속하거나 <strong>None</strong>으로 억제하거나 <strong>Ragdoll On Hit</strong>, <strong>Ragdoll On Cut</strong>, <strong>Ragdoll On Separation</strong>을 요청할 수 있습니다. 사용자 지정 반응을 위해 영역에 <strong>Event Key</strong>를 입력하고 Cuttable Mesh의 <strong>Events &gt; Area Events</strong>에 일치하는 항목을 추가합니다. 해당 항목의 <strong>On Hit</strong> 이벤트를 자체 스크립트에 연결합니다.</p>
+<h3>캐릭터 설정</h3>
+<p>캐릭터 루트에 <strong>Impact Receiver</strong>를 추가하고 몸체 및 다른 절단 가능한 렌더러를 지정합니다. 본 콜라이더를 사용해 움직이는 스킨 캐릭터에 접촉을 전달하고, 충격이 교차하는 의상 또는 방어구 렌더러도 절단해야 하는 경우 <strong>Affect All Intersecting Meshes</strong>를 켭니다.</p>
+<p><strong>Follow Detached Bones</strong>는 모듈형 부품을 해당 리그 분기에 유지합니다. 눈이나 머리카락 같은 부품에는 <strong>Attachment Bone Name</strong>을 설정합니다. <strong>Attachment Owner</strong>로 별도 부품을 몸체 메시에 연결합니다. 캐릭터 반응을 발생시키지 않아야 하는 장식 부품은 <strong>Affects Character Reaction</strong>을 해제합니다.</p>
+<p>분리 사지에서 <strong>Rigid Snapshot</strong>은 현재 포즈를 리지드 조각으로 사용합니다. <strong>Skinned Ragdoll</strong>은 관절 리그를 유지합니다. <strong>Keep In Mesh</strong>는 연결이 끊긴 영역을 원래 렌더러에 남겨 둡니다. <strong>Static</strong>은 정적 콜라이더로 별도로 절단 가능한 조각을 만듭니다. 이러한 모드는 리시버의 전체 캐릭터 래그돌 반응과 독립적입니다.</p>
+<h3>내부 해부 구조 및 머티리얼 레이어</h3><p>정렬된 내부 지오메트리에는 Anatomical Interior를 사용합니다. Custom Interior의 손상 부위 삽입 메시 및 개별 충격이 가능한 머티리얼 레이어와는 별개입니다. 지원되는 첫 관통 절단에서 검증된 내부 절단은 외부 메시보다 늦게 완료될 수 있습니다. 초기화하면 미완료 작업이 취소됩니다. 설정과 제한은 <a href="index.html#anatomical-interior">해부학적 내부 가이드</a>를 참고하세요.</p><p>공유 리그의 열린 의상, 소규모 리지드 스택 및 간결한 혼합 스킨 유한 레이어에는 서로 다른 요구 사항이 있습니다. 뒤의 두 방식은 검증을 거치는 선택적 방식입니다. 새 대상을 설정하기 전에 <a href="index.html#material-layers">머티리얼 레이어 및 공유 리그</a>를 참고하세요.</p><h3>안전한 손상 부위 가리기</h3><p>Wound Cover IK는 Humanoid를 자동으로 인식할 수 있습니다. Generic 리그에는 사용 가능한 위팔, 아래팔 및 손에 더해 가슴과 골반을 지정합니다. 몸체에 맞게 Clearance와 Torso Radius를 설정합니다. 요청만으로 접촉이 보장되지는 않습니다. LateUpdate 이후 <code>IsPoseApplied</code>와 <code>ActiveHand</code>를 확인하세요. 반대쪽 팔의 손상에 안전한 가리기 포즈가 없으면 일반 애니메이션으로 돌아갑니다.</p></section>
+<section aria-labelledby="physics-heading" id="physics">
+<h2 id="physics-heading">콜라이더 및 베이크된 손상 그리드</h2>
+<div class="table-wrap"><table>
+<thead><tr><th scope="col">콜라이더 모드</th><th scope="col">용도</th></tr></thead>
+<tbody>
+<tr><td>Automatic (자동)</td><td>정적 메시에는 삼각형 충돌, 동적 조각에는 컨벡스 충돌, 스킨 대상에는 설정된 본 콜라이더를 사용합니다.</td></tr>
+<tr><td>Keep Existing (기존 유지)</td><td>설정된 콜라이더를 유지합니다. 렌더 메시에서 열린 영역을 충돌 영역이 여전히 가릴 수 있습니다.</td></tr>
+<tr><td>Exact Static (정확한 정적)</td><td>절단된 삼각형을 정적 및 키네마틱 충돌에 사용합니다. 동적 리지드바디는 컨벡스 충돌을 사용합니다.</td></tr>
+<tr><td>Convex (컨벡스)</td><td>동적 바디에 컨벡스 헐을 사용합니다. 헐은 좁은 구멍과 오목한 영역을 가로지를 수 있습니다.</td></tr>
+<tr><td>Compound Boxes (복합 박스)</td><td>박스를 사용해 볼륨을 근사합니다. 근사 결과 작은 구멍이 가려질 수 있으며 콜라이더 컴포넌트가 더 많이 사용됩니다.</td></tr>
+<tr><td>None (없음)</td><td>대상 렌더러의 콜라이더를 비활성화하고 대체 콜라이더를 생성하지 않습니다.</td></tr>
+</tbody>
+</table></div>
+<p>절단이나 파괴 후에도 제 위치에 있어야 하는 배경에는 <strong>Static</strong>을 <strong>Detached Pieces</strong>에서 사용합니다. 눈에 보이는 절단선을 위해 Slice에 양의 너비를 지정합니다. 너비가 0이면 양쪽 부분이 서로 닿습니다. 물리 파편 대상에서 <strong>Release All Static Pieces</strong>를 활성화하면 남은 부분도 해제합니다.</p>
+<p><strong>Supported By</strong>는 수관처럼 별도의 정적 메시를 고정된 줄기에 연결합니다. 줄기의 상단이 소실되면 남은 수관이 하나의 절단 가능한 조각으로 떨어집니다.</p>
+<p><strong>Anchor Static Base</strong>는 지지 범위까지 연결된 부분을 유지하고 그 위에서 분리된 부분을 해제합니다. <strong>Static Base Fraction</strong>으로 로컬 메시 Y축에서 지지 범위를 설정합니다. <strong>Simple Explosion Colliders</strong>는 파괴 파편에 꼭 맞는 박스를 사용합니다. 추가 콜라이더 생성 시간보다 충돌 모양의 정확도가 중요할 때는 이 옵션을 비활성화합니다.</p>
+<h3>반복 충격을 받을 벽 준비</h3>
+<ol>
+<li>양의 스케일, 단일 머티리얼, 페인팅된 표면 영역이 없는 닫힌 직육면체를 사용합니다. 메시를 베이크하고 <strong>Cap Cut Surfaces</strong>를 활성화된 상태로 유지합니다.</li>
+<li><strong>Automatic</strong> 또는 <strong>Exact Static</strong>을 선택합니다. <strong>Use Baked Damage</strong>를 활성화하고 <strong>Cell Size (World)</strong>를 설정한 뒤 <strong>Bake Damage Grid</strong>를 클릭합니다.</li>
+<li>예상되는 가장 작은 구멍을 테스트합니다. 작은 셀은 더 세밀한 표현을 유지하지만 메모리 및 지오메트리 처리량이 증가합니다. 큰 구조물은 가능한 한 작은 부분으로 나누어 베이크합니다.</li>
+</ol>
+<p>호환 충격은 영향을 받은 타일과 연결된 부분을 갱신합니다. 그리드에서 지원하지 않는 모양이나 표면 설정을 사용하는 작업은 기존 손상을 삼각형 절단기로 전달합니다. 스킨 메시에 대해서는 일반 메시 베이크를 사용합니다.</p>
+</section>
+<section aria-labelledby="api-heading" id="api">
+<h2 id="api-heading">런타임 통합</h2>
+<p><code>DPT.MeshImpact</code> 네임스페이스를 사용하고 Unity 메인 스레드에서 컴포넌트를 호출합니다. 게임 로직이 지오메트리 및 콜라이더의 갱신 시점에 의존하면 결과를 await로 기다립니다. 스크립트 충격에는 접촉점의 월드 공간 위치, 방향 및 노멀을 전달합니다.</p>
+<p>구멍이 완전히 관통한다고 가정하기 전에 결과를 확인하세요. <code>throughBoreFallback</code>은 DeGen이 관통 절단을 닫지 못해 대신 얕은 홈을 만들었음을 의미합니다. <code>localRecessFallback</code>은 기존 손상을 보존하기 위해 국소적인 홈을 만들었음을 의미합니다. <code>usedRecovery</code>만으로 최종 모양을 알 수 없습니다.</p>
+<pre><code>using DPT.MeshImpact;
+using System.Threading.Tasks;
+using UnityEngine;
+
+public class MeshDamage : MonoBehaviour
+{
+    public DPT_ImpactProfile profile;
+
+    public async Task&lt;DPT_ImpactReport&gt; Cut(
+        DPT_Cuttable target, RaycastHit hit, Vector3 direction)
+    {
+        return await target.ApplyImpact(profile, hit.point, direction, hit.normal);
+    }
+}</code></pre>
+<ul>
+<li><code>Slice(profile, point, planeNormal)</code>는 평면을 직접 설정합니다. 인수가 5개인 오버로드는 충격 방향과 접촉 노멀도 받습니다.</li>
+<li><code>SeverSkinnedLimb(profile, branch, point, direction, normal)</code>는 Remove Volume 프로파일과 선택한 본 분기를 사용합니다.</li>
+<li><code>DPT_ImpactReceiver.ApplyImpact</code>는 영향을 받는 캐릭터 메시로 충격을 전달하고 보고서 배열을 반환합니다. <code>DPT_ImpactProjectile.Hit</code>는 투사체의 사용자 지정 콜라이더 접촉을 받습니다.</li>
+<li><code>PrepareAsync()</code>는 로딩 중 Cuttable Mesh를 준비합니다. <code>ResetDamage()</code>는 메시를 복원하고 조각을 제거합니다. 리시버에서는 원래 캐릭터 리그도 복원합니다.</li>
+</ul>
+<p><strong>Impact Projectile</strong>이 있는 프리팹은 <strong>Layers</strong>를 허용할 레이어로 설정합니다. <strong>After Impact</strong>는 투사체가 멈추는 접촉점에서 남아 있을지, 비활성화될지, 파괴될지 설정합니다. 빠르게 움직이는 게임 내 충격에는 <strong>Swept Detection</strong>을 활성화합니다.</p>
+<h3>이벤트 및 피드백</h3>
+<p>접촉 반응에는 <strong>On Impact</strong>, 성공한 요청에는 <strong>On Cut Completed</strong>, 분리된 조각에는 <strong>On Separated</strong>, 실패에는 <strong>On Failure</strong>를 사용합니다. 콜백에 새 메시가 필요한 경우 <code>meshChanged</code>를 확인합니다. 해당 볼륨이 이미 제거된 경우 성공한 요청도 병합 처리될 수 있습니다.</p>
+<p>전체 캐릭터 로직에 대해 물리 리그가 활성화되면 리시버의 <strong>On Ragdolled</strong>, 복원되면 <strong>On Ragdoll Reset</strong>을 사용합니다. <strong>On Post Impact</strong>는 영향을 받은 메시마다 호출됩니다.</p>
+<p>프로파일과 표면은 충격, 절단 또는 분리 시 풀링된 프리팹과 오디오를 재생할 수 있습니다. <strong>Override Surface Feedback</strong>은 프로파일의 피드백을 사용합니다. <strong>Spatial Cooldown</strong>과 <strong>Spatial Radius</strong>는 가까운 접촉점에서 반복되는 효과를 제한합니다. 독립적인 피드백을 재생하려면 설정, 월드 위치 및 노멀을 사용하여 <code>DPT_ImpactEffects.Play</code>를 호출합니다.</p>
+</section>
+<section aria-labelledby="performance-heading" id="performance">
+<h2 id="performance-heading">성능 및 문제 해결</h2>
+<h3>첫 충격 및 연속 충격</h3>
+<p><strong>Prepare On Start</strong>를 활성화하거나 게임 시작 전에 <code>PrepareAsync()</code>를 호출합니다. 데모에서 시작 시 첫 충격을 준비할 수 있습니다. 호환되는 대기 중 볼륨 충격은 포즈 캡처, 메시 업로드 및 콜라이더 처리를 공유합니다. <strong>Burst Batch Size</strong>는 한 번의 반영을 공유하는 충격 수를 제한하고 <strong>Queue Limit</strong>는 대기 요청 수를 제한합니다.</p>
+<p>연속 충격 테스트에서는 지오메트리 처리의 <code>processingMilliseconds</code>, 공유 워커 작업의 <code>batchProcessingMilliseconds</code>, 결과 적용의 <code>commitMilliseconds</code>, 전체 요청의 <code>totalMilliseconds</code>를 비교합니다. 각 보고서의 <code>batchSize</code>, 삼각형 수, <code>succeeded</code>, <code>meshChanged</code>, <code>message</code>를 확인합니다.</p>
+<p>지원되는 플랫폼에서는 워커에서 지오메트리를 처리할 수 있습니다. Unity 메시 업로드와 씬 변경은 메인 스레드에서 실행됩니다. 정확한 정적 콜라이더는 렌더 메시를 재사용할 수 있습니다. 콜라이더 생성과 파편도 프레임 시간에 영향을 줍니다. WebGL은 메인 스레드에서 지오메트리를 처리하므로 실제 플레이어 빌드에서 대표 대상 및 충격 빈도로 테스트하세요.</p>
+<h3>지오메트리 및 누락된 절단</h3>
+<ul>
+<li><strong>충격을 받았지만 새 면이 나타나지 않습니다.</strong> 기존 구멍에서의 병합, 도탄, 강도 부족, 대기열 가득 참 또는 시간 초과 여부를 보고서에서 확인합니다. 콜라이더와 보이는 메시가 여전히 일치하는지 확인하세요.</li>
+<li><strong>가장자리가 거칠게 보입니다.</strong> 원본 스케일, 모양의 세그먼트, 그리드 셀 크기를 확인합니다. <strong>Protect Closed Meshes</strong>는 입력 메시를 샘플링해 닫기 어려운 일부 절단을 복구할 수 있습니다. 복구 시 작은 디테일이 단순화될 수 있습니다. 해당 절단은 <code>usedRecovery</code>로 식별합니다.</li>
+<li><strong>얇은 시트에 불필요한 캡이 생성됩니다.</strong> 구멍이 있는 시트에서 <strong>Cap Cut Surfaces</strong>를 비활성화하거나 개구부에 내부 벽이 필요하다면 모델에 두께를 추가합니다.</li>
+<li><strong>절단을 반복할수록 비용이 증가합니다.</strong> 일관된 와인딩의 깨끗한 삼각형을 사용하고 디테일이 거의 필요하지 않은 밀집 영역을 정리합니다. 큰 정적 구조는 적절한 구간으로 나누고 호환되는 벽에는 베이크 그리드를 사용하며 파편 수를 관리합니다. 겹치는 셸, 비매니폴드 엣지, 극단적인 스케일 비율은 절단을 모호하게 만들 수 있습니다.</li>
+</ul>
+<div class="callout"><p>LOD 변형, 복제, 손상 저장 및 내비게이션 업데이트는 별도로 통합할 계획을 세우세요. 특정 충격 빈도에 기반해 게임 플레이를 만들기 전에 대상 하드웨어에서 절단 및 콜라이더 동작을 테스트합니다.</p></div>
+</section>
+<div class="callout"><p>애니메이션 복구, 수동 구조 지지 및 공유 첫 충격 준비에 대해서는 현재 사용자 가이드의 <a href="index.html#repair-demo">복구 및 재생</a>과 <a href="index.html#performance">성능 및 베이크</a>를 참고하세요.</p></div><p class="back-top"><a href="#top">맨 위로</a></p><footer class="footer">DPT Games</footer></main>
+<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "8e179a1cf8eb4d4abe8a988a18e4a97b"}'></script><!-- End Cloudflare Web Analytics -->
+</body>
+</html>

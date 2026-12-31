@@ -168,4 +168,5 @@ var reader = new DPT_MeshIntegrity(body, regions);
 reader.Refresh();
 bool known = reader.TryGetIntegrityPercent("Casing", out float value);</code></pre>
 <p>Create the reader once, then call <code>Refresh()</code> before later readings. If your panel already uses these mappings, call <code>ui.Refresh()</code> and use <code>ui.Integrity</code> instead of making a second reader.</p>
-<p>A false result also writes zero to the output. Treat it as unavailable, not as complete loss. A true result with zero means nothing remains for that measurement.</p></main></body></html>
+<p>A false result also writes zero to the output. Treat it as unavailable, not as complete loss. A true result with zero means nothing remains for that measurement.</p></main><!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "8e179a1cf8eb4d4abe8a988a18e4a97b"}'></script><!-- End Cloudflare Web Analytics -->
+</body></html>

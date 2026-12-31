@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<meta content="Prepare destructible meshes, configure impacts and test runtime damage in Unity." name="description"/><title>DeGen 网格完整度界面 | DPT Games</title>
+<style>
+:root{color-scheme:dark;--bg:#0f172a;--panel:#1e293b;--text:#e2e8f0;--muted:#bdcbdc;--accent:#38bdf8;--border:#40516b}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:24px}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.7 "Segoe UI","Yu Gothic","Meiryo",Arial,sans-serif}
+main{max-width:1120px;margin:auto;padding:36px 32px 64px}a{color:var(--accent);text-underline-offset:3px}a:hover{color:#bae6fd}a:focus-visible{outline:3px solid #fbbf24;outline-offset:4px}
+.site-nav{display:flex;flex-wrap:wrap;gap:8px 20px;border-bottom:1px solid var(--border);padding-bottom:20px;margin-bottom:32px;font-size:.92rem}.site-nav [aria-current]{color:white;font-weight:700}
+h1,h2,h3,h4{line-height:1.25;color:var(--accent)}h1{font-size:2.25rem;margin:0 0 14px}h2{font-size:1.65rem;margin:48px 0 18px;padding-top:12px;border-top:1px solid var(--border)}h3{font-size:1.22rem;margin:30px 0 12px}h4{font-size:1.06rem}
+p{margin:12px 0 18px}li{margin:7px 0}ul,ol{padding-left:25px}.lead{font-size:1.18rem;color:var(--muted);max-width:850px}.intro{margin:28px 0}.toc{background:var(--panel);padding:20px 24px;border:1px solid var(--border);border-radius:9px;margin:28px 0}.toc h2{margin:0 0 10px;padding:0;border:0;font-size:1.15rem}.toc ul{columns:2;column-gap:36px;margin:0}.toc li{break-inside:avoid}
+.callout,.example{background:var(--panel);border-left:4px solid var(--accent);border-radius:0 7px 7px 0;padding:14px 20px;margin:22px 0}.example{border-color:#a3e635}.callout p:last-child,.example p:last-child{margin-bottom:0}.callout p:first-child,.example p:first-child{margin-top:0}
+.table-wrap{overflow-x:auto;margin:20px 0;border:1px solid var(--border);border-radius:7px}table{border-collapse:collapse;width:100%;font-size:.95rem}th,td{text-align:left;vertical-align:top;padding:13px 16px;border-bottom:1px solid var(--border)}thead{background:#25354c}th{color:#f8fafc}td:first-child{font-weight:600;min-width:145px}tr:last-child td{border-bottom:0}tbody tr:nth-child(even){background:#172238}
+code,kbd{font-family:Consolas,"Courier New",monospace;font-size:.92em;background:#27354c;padding:2px 5px;border-radius:4px;overflow-wrap:anywhere}kbd{white-space:nowrap;border:1px solid #50617a}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#09111f;border:1px solid var(--border);padding:20px;border-radius:7px}pre code{background:transparent;padding:0}
+.back-top{font-size:.88rem}.table-hint{display:none;color:var(--muted);font-size:.9rem}.footer{color:var(--muted);font-size:.9rem;border-top:1px solid var(--border);margin-top:34px;padding-top:16px}details{background:var(--panel);padding:14px 18px;border:1px solid var(--border);border-radius:7px;margin:16px 0}summary{cursor:pointer;font-weight:600;color:var(--accent)}.alias{display:block;scroll-margin-top:24px}
+@media(max-width:650px){main{padding:24px 18px 44px}h1{font-size:1.85rem}h2{font-size:1.4rem}.toc ul{columns:1}th,td{padding:11px 12px}.site-nav{gap:8px 16px}.table-wrap table{min-width:570px}.callout,.example{padding:13px 16px}.table-hint{display:block}}
+@media print{:root{color-scheme:light}body{background:white;color:#202020;font-size:10.5pt}main{max-width:none;padding:0}h1,h2,h3,h4,a{color:#075985} .site-nav,.back-top,.table-hint{display:none}.callout,.example,.toc,details,thead,tbody tr:nth-child(even){background:#f1f5f9}.table-wrap{overflow:visible}h2,h3{break-after:avoid}tr{break-inside:avoid}code,kbd,pre{background:#f1f5f9;color:#202020}a{overflow-wrap:anywhere}}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}
+@page {
+  size: A4;
+  margin: 16mm 17mm;
+}
+@media print {
+  .toc, .callout, .example, .table-wrap, pre, .footer { border-color: #94a3b8; }
+  th, td, h2 { border-color: #cbd5e1; }
+  th { color: #202020; }
+  pre { font-size: 9.5pt; }
+}
+</style>
+</head><body><main><nav aria-label="文档" class="site-nav"><a href="index.html">DeGen 指南</a><a href="https://dptgames.github.io/">DPT Games 首页</a><a href="reference.html">参考指南</a><a href="../mesh-integrity.html">English</a><a href="../ja/mesh-integrity.html">日本語</a><a href="../ko/mesh-integrity.html">한국어</a><a aria-current="page" href="mesh-integrity.html">简体中文</a></nav><h1>网格完整度界面</h1>
+<p>在 <strong>Runtime_Mesh_Destruction_Demo</strong>中进入播放模式。按 <strong>I</strong> 键，或选择 <strong>Character &gt; Health &gt; Mesh integrity [I]</strong>。面板显示时，切换 <strong>Colourblind mode</strong> （位于 <strong>Character &gt; Health</strong>中）。示例会记住选择。蓝色表示几何完整，黄色表示警告，橙色表示严重损伤。带 X 的深灰色部分表示缺失。即使关闭 <strong>Show limb percentages</strong> ，受影响的行也会显示 !。对僵尸造成损伤，观察修复期间的面板，按 <strong>R</strong> 键重置。</p>
+<h2>将面板添加到游戏</h2>
+<ol>
+<li>将 <strong>DPT &gt; DeGen &gt; Mesh Integrity UI</strong> 添加到菜单对象。把身体已烘焙的 <strong>Cuttable Mesh</strong> 指定给 <strong>Target</strong>。每个面板使用一个目标。</li>
+<li>将 <strong>Document</strong> 留空即可在右下角显示浮层。若已有 UI Toolkit 菜单，请指定其 <strong>UIDocument</strong> 并在 <strong>Container Name</strong>中输入元素名称。默认十一行需要 420 x 396 面板单位，每增加一行预留 30 单位。最多六行的布局使用 360 x 332 单位。</li>
+<li>如果菜单初始关闭，请关闭 <strong>Show On Enable</strong> 。将菜单事件连接到 <code>Show()</code>、 <code>Hide()</code> 或 <code>Toggle()</code>。使用 <code>Bind(body)</code> 切换角色。通过 USS 隐藏菜单时调用 <code>Hide()</code> 以同时停止采样。</li>
+<li>设置 <strong>Intact</strong>、 <strong>Warning</strong>、 <strong>Damaged</strong>、 <strong>Detached</strong> 和 <strong>Unavailable</strong> 的颜色。 <strong>Warning At</strong> 用于设置显示警告色时的剩余比例。 <strong>Show Overall</strong> 与 <strong>Show Percentages</strong> 互相独立。运行时编辑颜色后调用 <code>Refresh()</code> 。</li>
+</ol>
+<p> <strong>Detached</strong> 颜色默认为深红色（#671320）。若要完全涂黑轮廓，可设为黑色。只有轮廓和自定义遮罩使用此颜色。数字与进度条仍显示测得的外表面积，包括残肢。</p>
+<p>对于 Human 和 Bone Branch 区域，当分离碎片对应骨骼所占面积超过该区域原始加权面积的一半时，读取器将其标记为已分离。仅百分比偏低并不代表分离。完全缺失的区域同样使用分离颜色。未知区域保持灰色。可通过 <code>integrity.IsDetached(index)</code>读取相同状态。再生和重置会自动更新状态。</p>
+<p>当完整度降至警告阈值以下时，标准调色板会更快变暗。默认损伤颜色为 #AC1A27。百分比文字保持浅色。在游戏中，可在 Inspector 设置 <strong>Colourblind Mode</strong> 或将开关连接到 <code>SetColourblindMode(bool)</code>。切换模式时组件保留原调色板。偏好设置由游戏自行保存。</p>
+<h2>映射轮廓</h2>
+<p>人物正面朝向你，因此其左臂显示在你的右侧。为每个区域指定唯一名称。 <strong>Part</strong> 选择形状。 <strong>Source</strong> 选择数据来源。</p>
+<table>
+<thead>
+<tr>
+<th>来源</th>
+<th>设置方法</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Human</td>
+<td>头部、上躯干、下躯干、手臂、手、腿和脚使用 Humanoid 骨架或示例的命名约定。</td>
+</tr>
+<tr>
+<td>Bone Branch</td>
+<td>在 <strong>Source Name</strong>中输入准确的骨骼名称，例如 <code>upper_arm.L</code>。其子骨骼也参与计算。</td>
+</tr>
+<tr>
+<td>Surface Area</td>
+<td>输入目标烘焙中已绘制区域的准确名称。刚性网格也支持此方法。</td>
+</tr>
+<tr>
+<td>Whole Mesh</td>
+<td>使用整个目标剩余的外表面。</td>
+</tr>
+</tbody>
+</table>
+<p>对于自定义图形，为每个区域导出一张白色图形、透明背景的纹理。画布尺寸、构图和透明边距保持一致。将纹理指定给 <strong>Mask</strong>。默认布局共同使用 210 x 311 显示区域，紧凑布局则为 148 x 252。两者均保留宽高比。遮罩会替代内置形状。使用 <strong>Custom</strong> 添加额外行，可带遮罩或仅显示进度条。自定义行请选择 Bone Branch、Surface Area 或 Whole Mesh。运行时更改映射、图形或容器后调用 <code>Rebuild()</code> 。</p>
+<p>内置轮廓以代码绘制全部十一个区域，无需纹理。手指归入对应的手，脚趾归入对应的脚。示例将下躯干和髋部骨骼用于下部区域。没有加权几何的自动区域显示 N/A。</p>
+<p>前六个数组索引保持不变。默认面板在视觉上将相关行分组。默认布局可在 <code>TryGetIntegrity</code> 中使用下列名称或索引。</p>
+<table>
+<thead>
+<tr>
+<th>API 索引</th>
+<th>区域</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>Head</td>
+</tr>
+<tr>
+<td>1</td>
+<td>Upper torso（也接受 Torso）</td>
+</tr>
+<tr>
+<td>2, 3</td>
+<td>Left arm, Right arm</td>
+</tr>
+<tr>
+<td>4, 5</td>
+<td>Left leg, Right leg</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Lower torso</td>
+</tr>
+<tr>
+<td>7, 8</td>
+<td>Left hand, Right hand</td>
+</tr>
+<tr>
+<td>9, 10</td>
+<td>Left foot, Right foot</td>
+</tr>
+</tbody>
+</table>
+<p>现有六区域布局仍将手并入手臂、脚并入腿，两段躯干合为一个区域。若要在代码中切换到新布局，请赋值 <code>panel.regions = DPT_IntegrityRegion.Human();</code> 并调用 <code>panel.Rebuild();</code>。这将替换该面板的自定义映射。</p>
+<h2>不使用面板时调用 API</h2>
+<p>在程序集定义中引用 <code>DPT.MeshImpact</code> 。为选定目标保留一个读取器。打开菜单及菜单可见期间，在主线程调用 <code>Refresh()</code> 。订阅 <code>Changed</code> 以在刷新后接收更新。初始化时读取一次，因为构造函数已执行初次采样。</p>
+<pre><code class="language-csharp">using DPT.MeshImpact;
+using UnityEngine;
+
+public sealed class CharacterStatus : MonoBehaviour
+{
+    public DPT_Cuttable body;
+    private DPT_MeshIntegrity integrity;
+
+    private void OnEnable()
+    {
+        integrity = new DPT_MeshIntegrity(body);
+        integrity.Changed += UpdateMenu;
+        UpdateMenu();
+    }
+
+    private void LateUpdate() =&gt; integrity.Refresh();
+    private void OnDisable() =&gt; integrity.Changed -= UpdateMenu;
+
+    public float LeftArm { get; private set; }
+    public float Overall { get; private set; }
+
+    private void UpdateMenu()
+    {
+        Overall = integrity.Overall;
+        LeftArm = integrity.TryGetIntegrity("Left arm", out float value) ? value : -1f;
+    }
+}
+</code></pre>
+<p>若要使用自定义映射，将 <code>DPT_IntegrityRegion[]</code> 作为构造函数的第二个参数传入。面板公开当前 <code>Integrity</code> 读取器与 <code>View</code> 元素。绑定新目标或重建面板会替换两者。</p>
+<h2>数值含义</h2>
+<p>读取器在网格空间中将当前外表面三角形面积与原始烘焙比较。骨骼区域使用蒙皮权重。内部封口面不计入。即使区域之间重叠，总体完整度也只计算一次整个表面。有效时，原始的 <code>Overall</code> 与 <code>TryGetIntegrity</code> 读数范围为 0 至 1。面板仅对完全缺失显示 0%；若微小的可测损失本会四舍五入为 100%，则显示 99%。</p>
+<p>缺失区域显示 <strong>N/A</strong> ，且 <code>TryGetIntegrity</code>返回 false。若目标缺失、烘焙无效或分块损伤网格处于活动状态，则 <code>IsAvailable</code> 为 false，而 <code>Overall</code> 等于 -1。恢复几何会提高读数。仅有视觉波纹、生命值变化或保持表面积不变的变形可能不会改变读数。读取完整度不会更改区域生命值、结构失效或再生设置。</p><h2 id="percentages">不使用面板时读取百分比</h2>
+<p>使用 <strong>Surface area remaining</strong> 读数显示原始外表面剩余比例。若要显示游戏生命值，请单独读取命名区域或生命值池。两者范围均为 0 至 100，但小孔洞所消耗的生命值可能大于其损失的表面积比例。</p>
+<pre><code>if (body.TryGetMeshIntegrityPercent(out float whole))
+    Debug.Log($"Exterior: {whole:0.0}%");
+if (body.TryGetMeshIntegrityPercent("Left arm", out float arm))
+    Debug.Log($"Arm: {arm:0.0}%");
+if (body.TryGetAreaHealthPercent(poolName, out float hp))
+    Debug.Log($"Health: {hp:0.0}%");</code></pre>
+<p><code>body</code> 是原始的 <code>DPT_Cuttable</code>。请将实际生命值池或关联区域名称用于 <code>poolName</code>。Cuttable 会刷新自己的快照。区域名称遵循默认角色布局。静态道具使用全网格调用。</p>
+<p>对于自定义映射，读取前调用 <code>Refresh()</code> ，在 <code>DPT_MeshIntegrity</code> 读取器上执行。使用 <code>TryGetOverallPercent(out float value)</code> 或 <code>TryGetIntegrityPercent</code> ，传入自定义区域名称或从零开始的索引，以及输出浮点数。</p>
+<p>读取绘制区域时，使用 <code>DPT_IntegritySource.SurfaceArea</code>。将 <code>sourceName</code> 设为准确的绘制区域名称。区域自身的 <code>name</code> 为查询所用标签。本示例使用名为 <strong>Panel</strong> 的绘制区域，以及名为 <strong>Casing</strong>的行。</p>
+<pre><code>var regions = new[]
+{
+    new DPT_IntegrityRegion
+    {
+        name = "Casing", part = DPT_IntegrityPart.Custom,
+        source = DPT_IntegritySource.SurfaceArea,
+        sourceName = "Panel"
+    }
+};
+var reader = new DPT_MeshIntegrity(body, regions);
+reader.Refresh();
+bool known = reader.TryGetIntegrityPercent("Casing", out float value);</code></pre>
+<p>只创建一次读取器，之后读取前调用 <code>Refresh()</code> 。若面板已使用这些映射，请调用 <code>ui.Refresh()</code> 并使用 <code>ui.Integrity</code> ，无需创建第二个读取器。</p>
+<p>返回 false 时输出也会写入零。将其视为不可用，而不是完全缺失。返回 true 且输出为零才表示该项测量没有剩余量。</p></main><!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "8e179a1cf8eb4d4abe8a988a18e4a97b"}'></script><!-- End Cloudflare Web Analytics -->
+</body></html>

@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="ja"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<meta content="Unity で破壊可能なメッシュを準備し、衝撃を設定し、ランタイムの破壊をテストします。" name="description"/><title>DeGen メッシュ完全性 UI | DPT Games</title>
+<style>
+:root{color-scheme:dark;--bg:#0f172a;--panel:#1e293b;--text:#e2e8f0;--muted:#bdcbdc;--accent:#38bdf8;--border:#40516b}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:24px}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.7 "Segoe UI","Yu Gothic","Meiryo",Arial,sans-serif}
+main{max-width:1120px;margin:auto;padding:36px 32px 64px}a{color:var(--accent);text-underline-offset:3px}a:hover{color:#bae6fd}a:focus-visible{outline:3px solid #fbbf24;outline-offset:4px}
+.site-nav{display:flex;flex-wrap:wrap;gap:8px 20px;border-bottom:1px solid var(--border);padding-bottom:20px;margin-bottom:32px;font-size:.92rem}.site-nav [aria-current]{color:white;font-weight:700}
+h1,h2,h3,h4{line-height:1.25;color:var(--accent)}h1{font-size:2.25rem;margin:0 0 14px}h2{font-size:1.65rem;margin:48px 0 18px;padding-top:12px;border-top:1px solid var(--border)}h3{font-size:1.22rem;margin:30px 0 12px}h4{font-size:1.06rem}
+p{margin:12px 0 18px}li{margin:7px 0}ul,ol{padding-left:25px}.lead{font-size:1.18rem;color:var(--muted);max-width:850px}.intro{margin:28px 0}.toc{background:var(--panel);padding:20px 24px;border:1px solid var(--border);border-radius:9px;margin:28px 0}.toc h2{margin:0 0 10px;padding:0;border:0;font-size:1.15rem}.toc ul{columns:2;column-gap:36px;margin:0}.toc li{break-inside:avoid}
+.callout,.example{background:var(--panel);border-left:4px solid var(--accent);border-radius:0 7px 7px 0;padding:14px 20px;margin:22px 0}.example{border-color:#a3e635}.callout p:last-child,.example p:last-child{margin-bottom:0}.callout p:first-child,.example p:first-child{margin-top:0}
+.table-wrap{overflow-x:auto;margin:20px 0;border:1px solid var(--border);border-radius:7px}table{border-collapse:collapse;width:100%;font-size:.95rem}th,td{text-align:left;vertical-align:top;padding:13px 16px;border-bottom:1px solid var(--border)}thead{background:#25354c}th{color:#f8fafc}td:first-child{font-weight:600;min-width:145px}tr:last-child td{border-bottom:0}tbody tr:nth-child(even){background:#172238}
+code,kbd{font-family:Consolas,"Courier New",monospace;font-size:.92em;background:#27354c;padding:2px 5px;border-radius:4px;overflow-wrap:anywhere}kbd{white-space:nowrap;border:1px solid #50617a}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#09111f;border:1px solid var(--border);padding:20px;border-radius:7px}pre code{background:transparent;padding:0}
+.back-top{font-size:.88rem}.table-hint{display:none;color:var(--muted);font-size:.9rem}.footer{color:var(--muted);font-size:.9rem;border-top:1px solid var(--border);margin-top:34px;padding-top:16px}details{background:var(--panel);padding:14px 18px;border:1px solid var(--border);border-radius:7px;margin:16px 0}summary{cursor:pointer;font-weight:600;color:var(--accent)}.alias{display:block;scroll-margin-top:24px}
+@media(max-width:650px){main{padding:24px 18px 44px}h1{font-size:1.85rem}h2{font-size:1.4rem}.toc ul{columns:1}th,td{padding:11px 12px}.site-nav{gap:8px 16px}.table-wrap table{min-width:570px}.callout,.example{padding:13px 16px}.table-hint{display:block}}
+@media print{:root{color-scheme:light}body{background:white;color:#202020;font-size:10.5pt}main{max-width:none;padding:0}h1,h2,h3,h4,a{color:#075985} .site-nav,.back-top,.table-hint{display:none}.callout,.example,.toc,details,thead,tbody tr:nth-child(even){background:#f1f5f9}.table-wrap{overflow:visible}h2,h3{break-after:avoid}tr{break-inside:avoid}code,kbd,pre{background:#f1f5f9;color:#202020}a{overflow-wrap:anywhere}}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}
+@page {
+  size: A4;
+  margin: 16mm 17mm;
+}
+@media print {
+  .toc, .callout, .example, .table-wrap, pre, .footer { border-color: #94a3b8; }
+  th, td, h2 { border-color: #cbd5e1; }
+  th { color: #202020; }
+  pre { font-size: 9.5pt; }
+}
+</style>
+</head><body><main id="main"><nav aria-label="ドキュメント" class="site-nav"><a href="index.html">DeGen ガイド</a><a href="https://dptgames.github.io/">DPT Games ホームページ</a><a href="reference.html">詳細リファレンス</a><a aria-current="page" href="#main">メッシュ完全性 UI</a></nav><nav aria-label="言語" class="site-nav"><a href="../mesh-integrity.html" hreflang="en" lang="en">English</a><a aria-current="page" href="mesh-integrity.html" hreflang="ja" lang="ja">日本語</a><a href="../ko/mesh-integrity.html" hreflang="ko" lang="ko">한국어</a><a href="../zh-cn/mesh-integrity.html" hreflang="zh-CN" lang="zh-CN">简体中文</a></nav><h1>メッシュ完全性 UI</h1>
+<p>次のシーンで Play モードに入ります：<strong>Runtime_Mesh_Destruction_Demo</strong>。<strong>I</strong>を押すか、<strong>Character &gt; Health &gt; Mesh integrity [I]</strong>を使用します。パネルを表示した状態で<strong>Colourblind mode</strong>を切り替えます（<strong>Character &gt; Health</strong>内）。デモは選択を記憶します。青は無傷、黄は警告、オレンジは重大な損傷を示します。X が付いた濃い灰色の部分は消失を示します。<strong>Show limb percentages</strong>がオフでも影響を受けた行には ! が表示されます。ゾンビを破損させ、修復中のパネルを確認し、<strong>R</strong>でリセットします。</p>
+<h2>ゲームにパネルを追加する</h2>
+<ol>
+<li><strong>DPT &gt; DeGen &gt; Mesh Integrity UI</strong>をメニューオブジェクトに追加します。胴体のベイク済み<strong>Cuttable Mesh</strong>を<strong>Target</strong>に割り当てます。1 パネルに 1 対象を指定します。</li>
+<li><strong>Document</strong>を空欄にすると右下のオーバーレイになります。既存の UI Toolkit メニューでは<strong>UIDocument</strong>を割り当て、<strong>Container Name</strong>に要素名を入力します。デフォルトの 11 行には 420 x 396 パネル単位を確保してください。追加の行ごとに 30 単位を確保します。最大 6 行のレイアウトは 360 x 332 単位です。</li>
+<li>閉じたメニューにするには<strong>Show On Enable</strong>をオフにします。メニューイベントを<code>Show()</code>、<code>Hide()</code>、<code>Toggle()</code>に接続します。<code>Bind(body)</code>でキャラクターを切り替えます。USS でメニューを非表示にするときも<code>Hide()</code>を呼び出してサンプリングを停止してください。</li>
+<li>次の色を設定します：<strong>Intact</strong>、<strong>Warning</strong>、<strong>Damaged</strong>、<strong>Detached</strong>、<strong>Unavailable</strong>。<strong>Warning At</strong>は警告色を表示する残存割合を指定します。<strong>Show Overall</strong>と<strong>Show Percentages</strong>は独立しています。ランタイムで色を編集したら<code>Refresh()</code>を呼び出してください。</li>
+</ol>
+<p><strong>Detached</strong>のデフォルト色は濃い赤（#671320）です。形状を完全に黒く表示するには黒に設定します。この色はシルエットとカスタムマスクだけに使用されます。数値とバーは切断後の残った根元も含む、測定された外側の面積を示します。</p>
+<p>Human と Bone Branch の領域では、分離した破片に割り当てられたボーンが元のウェイト付き面積の半分を超えると、その領域は分離済みと判定されます。割合が低いだけでは分離とみなされません。完全に失われた領域も分離時の色を使用します。不明な領域は灰色です。同じ状態は<code>integrity.IsDetached(index)</code>で取得できます。再生とリセットによって自動更新されます。</p>
+<p>通常のパレットは完全性が警告値を下回ると暗くなる速さが増します。デフォルトの損傷色は #AC1A27 です。パーセントの文字は明るいままです。ゲームでは Inspector の<strong>Colourblind Mode</strong>を設定するか、トグルを<code>SetColourblindMode(bool)</code>に接続します。モード切り替え時に元のパレットが保持されます。設定の保存はゲーム側で行います。</p>
+<h2>シルエットを対応付ける</h2>
+<p>人物は正面を向き、人物の左腕は画面右に表示されます。各領域に一意の名前を付けます。<strong>Part</strong>は形状を選びます。<strong>Source</strong>は形状を駆動する情報を選びます。</p>
+<table>
+<thead>
+<tr>
+<th>ソース</th>
+<th>設定</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Human（人体）</td>
+<td>Humanoid リグ、またはデモの命名規則で頭部、胴体の上下、腕、手、脚、足を指定します。</td>
+</tr>
+<tr>
+<td>Bone Branch（ボーンブランチ）</td>
+<td><strong>Source Name</strong>に正確なボーン名を入力します。例：<code>upper_arm.L</code>。子孫ボーンも含まれます。</td>
+</tr>
+<tr>
+<td>Surface Area（表面領域）</td>
+<td>対象ベイクのペイント領域の正確な名前を入力します。剛体メッシュでも使用できます。</td>
+</tr>
+<tr>
+<td>Whole Mesh（メッシュ全体）</td>
+<td>対象全体に残っている外側の面を使用します。</td>
+</tr>
+</tbody>
+</table>
+<p>独自のアートワークには領域ごとに透明背景に白で描いたテクスチャを 1 枚エクスポートします。キャンバスサイズ、構図、透明な余白を統一してください。テクスチャを<strong>Mask</strong>に割り当てます。デフォルトレイアウトでは 210 x 311、コンパクトでは 148 x 252 の共通表示領域を使います。どちらもアスペクト比を維持します。マスクは組み込みの形状を置き換えます。<strong>Custom</strong>でマスク付きの行やバーのみの行を追加します。カスタム行には Bone Branch、Surface Area、Whole Mesh のいずれかを選択します。ランタイムでマッピング、アートワーク、コンテナを変更したら<code>Rebuild()</code>を呼び出します。</p>
+<p>組み込み人物はコードで 11 領域を描画するため、テクスチャは不要です。手の指は手に、足の指は足に属します。デモの下部は胴体下部と腰のボーンを使用します。ウェイト付きジオメトリがない自動領域は N/A と表示されます。</p>
+<p>配列の最初の 6 インデックスは変わりません。デフォルトパネルでは関連する行を見た目上グループ化します。デフォルトレイアウトで<code>TryGetIntegrity</code>を使用するときは次の名前またはインデックスを使います。</p>
+<table>
+<thead>
+<tr>
+<th>API インデックス</th>
+<th>領域</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>Head（頭部）</td>
+</tr>
+<tr>
+<td>1</td>
+<td>Upper torso（胴体上部。Torso も使用可能）</td>
+</tr>
+<tr>
+<td>2, 3</td>
+<td>Left arm（左腕）、Right arm（右腕）</td>
+</tr>
+<tr>
+<td>4, 5</td>
+<td>Left leg（左脚）、Right leg（右脚）</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Lower torso（胴体下部）</td>
+</tr>
+<tr>
+<td>7, 8</td>
+<td>Left hand（左手）、Right hand（右手）</td>
+</tr>
+<tr>
+<td>9, 10</td>
+<td>Left foot（左足）、Right foot（右足）</td>
+</tr>
+</tbody>
+</table>
+<p>既存の 6 領域レイアウトでは手は腕、足は脚に含まれ、胴体の上下も一緒です。コードで新レイアウトへ切り替えるには<code>panel.regions = DPT_IntegrityRegion.Human();</code>を割り当て、<code>panel.Rebuild();</code>を呼び出します。そのパネルのカスタムマッピングが置き換わります。</p>
+<h2>パネルなしで API を使用する</h2>
+<p>アセンブリ定義から<code>DPT.MeshImpact</code>を参照します。選択した対象のリーダーを保持してください。メニューを開くとき、および表示中にはメインスレッドで<code>Refresh()</code>を呼び出します。<code>Changed</code>を購読すると更新後の変更が通知されます。コンストラクターですでに初回サンプルを取得するため、設定時に一度読み取ってください。</p>
+<pre><code class="language-csharp">using DPT.MeshImpact;
+using UnityEngine;
+
+public sealed class CharacterStatus : MonoBehaviour
+{
+    public DPT_Cuttable body;
+    private DPT_MeshIntegrity integrity;
+
+    private void OnEnable()
+    {
+        integrity = new DPT_MeshIntegrity(body);
+        integrity.Changed += UpdateMenu;
+        UpdateMenu();
+    }
+
+    private void LateUpdate() =&gt; integrity.Refresh();
+    private void OnDisable() =&gt; integrity.Changed -= UpdateMenu;
+
+    public float LeftArm { get; private set; }
+    public float Overall { get; private set; }
+
+    private void UpdateMenu()
+    {
+        Overall = integrity.Overall;
+        LeftArm = integrity.TryGetIntegrity("Left arm", out float value) ? value : -1f;
+    }
+}
+</code></pre>
+<p>カスタムマッピングでは<code>DPT_IntegrityRegion[]</code>をコンストラクターの第 2 引数に渡します。パネルから現在の<code>Integrity</code>リーダーと<code>View</code>要素を利用できます。新しい対象のバインドまたは再構築で両方が置き換わります。</p>
+<h2>数値の意味</h2>
+<p>リーダーはメッシュ空間で現在の外側三角形の面積を元のベイクと比較します。ボーン領域ではスキンウェイトを使い、内部キャップは除外します。領域が重なっても全体の値では表面全体を一度だけ数えます。元の<code>Overall</code>と<code>TryGetIntegrity</code>の読み取り値は利用可能なら 0～1 です。パネルは 0% を完全消失に限定し、100% に丸められるような小さな測定可能な損失は 99% と表示します。</p>
+<p>存在しない領域は<strong>N/A</strong>を表示し、<code>TryGetIntegrity</code>は false を返します。対象が存在しない、ベイクが無効、またはタイル型ダメージグリッドがアクティブな場合、<code>IsAvailable</code>は false、<code>Overall</code>は -1 になります。ジオメトリの復元で数値は上がります。視覚的 Ripple、ヘルスのみの変化、面積を保持する変形では変化しない場合があります。完全性を読み取っても領域ヘルス、構造破壊、再生設定は変更されません。</p><h2 id="percentages">パネルなしでパーセントを読み取る</h2>
+<p><strong>Surface area remaining</strong>の読み取り値を使って元の外側表面がどの程度残っているか表示します。ゲームプレイのヘルスを表示する場合は名前付き領域またはプールを個別に読み取ります。どちらも 0～100 ですが、小穴でも失われる面積以上にヘルスを消費する場合があります。</p>
+<pre><code>if (body.TryGetMeshIntegrityPercent(out float whole))
+    Debug.Log($"Exterior: {whole:0.0}%");
+if (body.TryGetMeshIntegrityPercent("Left arm", out float arm))
+    Debug.Log($"Arm: {arm:0.0}%");
+if (body.TryGetAreaHealthPercent(poolName, out float hp))
+    Debug.Log($"Health: {hp:0.0}%");</code></pre>
+<p><code>body</code>は元の<code>DPT_Cuttable</code>です。<code>poolName</code>に実際のヘルスプールまたは関連付けた領域の名前を指定します。Cuttable は独自のスナップショットを更新します。領域名はデフォルトのキャラクターレイアウトに従います。静的な小物にはメッシュ全体の呼び出しを使用します。</p>
+<p>カスタムマッピングでは読み取り前に<code>Refresh()</code>を<code>DPT_MeshIntegrity</code>リーダーで呼び出します。<code>TryGetOverallPercent(out float value)</code>または<code>TryGetIntegrityPercent</code>を独自の領域名または 0 から始まるインデックス、および出力 float とともに使用します。</p>
+<p>ペイントされた領域を読み取るには<code>DPT_IntegritySource.SurfaceArea</code>を使用します。<code>sourceName</code>には正確なペイント領域名を指定します。領域自体の<code>name</code>が検索ラベルです。この例のペイント領域名は<strong>Panel</strong>で、行名は<strong>Casing</strong>です。</p>
+<pre><code>var regions = new[]
+{
+    new DPT_IntegrityRegion
+    {
+        name = "Casing", part = DPT_IntegrityPart.Custom,
+        source = DPT_IntegritySource.SurfaceArea,
+        sourceName = "Panel"
+    }
+};
+var reader = new DPT_MeshIntegrity(body, regions);
+reader.Refresh();
+bool known = reader.TryGetIntegrityPercent("Casing", out float value);</code></pre>
+<p>リーダーは一度だけ作成し、以降の読み取り前に<code>Refresh()</code>を呼び出します。パネルですでに同じマッピングを使用している場合は、2 つ目のリーダーを作る代わりに<code>ui.Refresh()</code>を呼び出して<code>ui.Integrity</code>を使用します。</p>
+<p>false が返る場合も出力には 0 が書き込まれます。完全消失ではなく利用不可とみなしてください。true が返って値が 0 の場合はその測定対象が残っていません。</p></main><!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "8e179a1cf8eb4d4abe8a988a18e4a97b"}'></script><!-- End Cloudflare Web Analytics -->
+</body></html>

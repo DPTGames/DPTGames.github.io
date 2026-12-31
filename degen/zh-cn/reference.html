@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<meta content="Prepare destructible meshes, configure impacts and test runtime damage in Unity." name="description"/><title>DeGen：运行时网格破坏、肢体分离与再生 | DPT Games</title>
+<style>
+:root{color-scheme:dark;--bg:#0f172a;--panel:#1e293b;--text:#e2e8f0;--muted:#bdcbdc;--accent:#38bdf8;--border:#40516b}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:24px}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.7 "Segoe UI","Yu Gothic","Meiryo",Arial,sans-serif}
+main{max-width:1120px;margin:auto;padding:36px 32px 64px}a{color:var(--accent);text-underline-offset:3px}a:hover{color:#bae6fd}a:focus-visible{outline:3px solid #fbbf24;outline-offset:4px}
+.site-nav{display:flex;flex-wrap:wrap;gap:8px 20px;border-bottom:1px solid var(--border);padding-bottom:20px;margin-bottom:32px;font-size:.92rem}.site-nav [aria-current]{color:white;font-weight:700}
+h1,h2,h3,h4{line-height:1.25;color:var(--accent)}h1{font-size:2.25rem;margin:0 0 14px}h2{font-size:1.65rem;margin:48px 0 18px;padding-top:12px;border-top:1px solid var(--border)}h3{font-size:1.22rem;margin:30px 0 12px}h4{font-size:1.06rem}
+p{margin:12px 0 18px}li{margin:7px 0}ul,ol{padding-left:25px}.lead{font-size:1.18rem;color:var(--muted);max-width:850px}.intro{margin:28px 0}.toc{background:var(--panel);padding:20px 24px;border:1px solid var(--border);border-radius:9px;margin:28px 0}.toc h2{margin:0 0 10px;padding:0;border:0;font-size:1.15rem}.toc ul{columns:2;column-gap:36px;margin:0}.toc li{break-inside:avoid}
+.callout,.example{background:var(--panel);border-left:4px solid var(--accent);border-radius:0 7px 7px 0;padding:14px 20px;margin:22px 0}.example{border-color:#a3e635}.callout p:last-child,.example p:last-child{margin-bottom:0}.callout p:first-child,.example p:first-child{margin-top:0}
+.table-wrap{overflow-x:auto;margin:20px 0;border:1px solid var(--border);border-radius:7px}table{border-collapse:collapse;width:100%;font-size:.95rem}th,td{text-align:left;vertical-align:top;padding:13px 16px;border-bottom:1px solid var(--border)}thead{background:#25354c}th{color:#f8fafc}td:first-child{font-weight:600;min-width:145px}tr:last-child td{border-bottom:0}tbody tr:nth-child(even){background:#172238}
+code,kbd{font-family:Consolas,"Courier New",monospace;font-size:.92em;background:#27354c;padding:2px 5px;border-radius:4px;overflow-wrap:anywhere}kbd{white-space:nowrap;border:1px solid #50617a}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#09111f;border:1px solid var(--border);padding:20px;border-radius:7px}pre code{background:transparent;padding:0}
+.back-top{font-size:.88rem}.table-hint{display:none;color:var(--muted);font-size:.9rem}.footer{color:var(--muted);font-size:.9rem;border-top:1px solid var(--border);margin-top:34px;padding-top:16px}details{background:var(--panel);padding:14px 18px;border:1px solid var(--border);border-radius:7px;margin:16px 0}summary{cursor:pointer;font-weight:600;color:var(--accent)}.alias{display:block;scroll-margin-top:24px}
+@media(max-width:650px){main{padding:24px 18px 44px}h1{font-size:1.85rem}h2{font-size:1.4rem}.toc ul{columns:1}th,td{padding:11px 12px}.site-nav{gap:8px 16px}.table-wrap table{min-width:570px}.callout,.example{padding:13px 16px}.table-hint{display:block}}
+@media print{:root{color-scheme:light}body{background:white;color:#202020;font-size:10.5pt}main{max-width:none;padding:0}h1,h2,h3,h4,a{color:#075985} .site-nav,.back-top,.table-hint{display:none}.callout,.example,.toc,details,thead,tbody tr:nth-child(even){background:#f1f5f9}.table-wrap{overflow:visible}h2,h3{break-after:avoid}tr{break-inside:avoid}code,kbd,pre{background:#f1f5f9;color:#202020}a{overflow-wrap:anywhere}}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}
+@page {
+  size: A4;
+  margin: 16mm 17mm;
+}
+@media print {
+  .toc, .callout, .example, .table-wrap, pre, .footer { border-color: #94a3b8; }
+  th, td, h2 { border-color: #cbd5e1; }
+  th { color: #202020; }
+  pre { font-size: 9.5pt; }
+}
+</style>
+</head>
+<body>
+<main id="top">
+<nav aria-label="文档" class="site-nav"><a href="https://dptgames.github.io/">DPT Games 首页</a><a aria-current="page" href="#top">DeGen 参考指南</a><a href="#setup">设置</a><a href="#demo">示例</a><a href="#api">运行时接入</a><a href="index.html">DeGen 指南</a><a href="../reference.html">English</a><a href="../ja/reference.html">日本語</a><a href="../ko/reference.html">한국어</a><a aria-current="page" href="reference.html">简体中文</a></nav><header>
+<h1>DeGen：运行时网格破坏、肢体分离与再生</h1>
+<p class="lead">准备网格，选择其受击响应，并观察修复过程中的变化。</p>
+<p><a href="../DeGen-Guide.pdf">下载 DeGen 指南（PDF）</a> · <a href="mesh-integrity.html">网格完整度界面</a></p></header>
+<nav aria-label="本页目录" class="toc">
+<h2>本页目录</h2>
+<ul>
+<li><a href="#setup">设置</a></li>
+<li><a href="#demo">示例</a></li><li><a href="#repair-demo">试用修复控制项</a></li>
+<li><a href="#impacts">冲击配置和表面响应</a></li>
+<li><a href="#dissolve">溶解</a></li>
+<li><a href="#materials">穿透与护甲</a></li>
+<li><a href="#areas">表面区域和角色</a></li>
+<li><a href="#physics">碰撞体与烘焙损伤网格</a></li>
+<li><a href="#api">运行时接入</a></li>
+<li><a href="#performance">性能与故障排查</a></li>
+<li><a href="index.html#reattach-as-is">按现状重新连接</a></li><li><a href="index.html#footprints">脚印与自定义鞋底</a></li><li><a href="index.html#blend-shapes">切割后保留混合形状</a></li><li><a href="index.html#custom-interiors">自定义切面内部</a></li></ul>
+</nav><p class="table-hint">小屏幕上可横向滚动宽表格，以查看所有列。</p>
+<section aria-labelledby="setup-heading" id="setup">
+<h2 id="setup-heading">设置</h2>
+<p>使用 Unity 6.3 或更高版本，并安装编辑器工具所需的 DPT Core。附带示例使用通用渲染管线（URP）。Runtime 程序集不依赖 DPT Core 或 Vertex 3D Modeller。</p>
+<ol>
+<li>创建 <strong>Surface Response</strong> ，菜单为 <strong>Assets &gt; Create &gt; DPT &gt; DeGen</strong>。设置内部材质和颜色。</li>
+<li>打开 <strong>Tools &gt; DPT Games &gt; DeGen &gt; Open Tool</strong>。在 <strong>Setup &amp; Settings</strong>中，将该响应指定为 <strong>Default for New Targets</strong>。</li>
+<li>选择场景层级中的根对象并点击 <strong>Use Selection</strong> ，或将根对象指定到 <strong>Object / Prefab</strong>。工具会准备受支持的渲染器及其烘焙网格资源。逐个检查目标的碰撞体设置。</li>
+<li>创建 <strong>Impact Profile</strong>。设置操作、形状、尺寸和力度。为投射物预制体添加 <strong>Impact Projectile</strong> 并指定配置，也可通过自己的脚本传入命中信息。</li>
+</ol>
+<p>对于单个渲染器，添加 <strong>Cuttable Mesh</strong>，指定渲染器后选择 <strong>Bake Mesh Data</strong>。源网格更改时请重新烘焙。拓扑或三角形顺序变化后，复查表面区域。</p>
+<p>烘焙为静态和蒙皮三角网格存储 CPU 几何数据，其中包括已有的颜色、UV 通道、蒙皮权重和混合形状帧。源网格可保持 <strong>Read/Write</strong> 关闭。多个实例引用同一烘焙资源可节省设置数据。受损实例各自拥有运行时网格。</p>
+<div class="callout"><p>在设置窗口中选择 <strong>Open Demo Scene</strong> 以加载附带示例场景。</p></div>
+</section>
+<section aria-labelledby="demo-heading" id="demo">
+<h2 id="demo-heading">示例</h2>
+<p>打开 <code>Demo/Runtime_Mesh_Destruction_Demo.unity</code> 并进入播放模式。单击或按住鼠标左键触发效果。右键拖动旋转视角，中键拖动平移，滚轮缩放。按 <kbd>R</kbd> 重置目标，按 <kbd>C</kbd> 切换控制项，按 <kbd>H</kbd> 查看帮助。</p>
+<p>顶部栏可选择 <strong>Bore</strong>, <strong>Torn</strong>, <strong>Blast</strong>, <strong>Box</strong>, <strong>Slice</strong>, <strong>Explosion</strong>, <strong>Dissolve</strong> or <strong>Ripple</strong>。Ripple 只使表面变形，不切割网格。选择 <strong>Make footprints</strong> 测试雪地脚印。尺寸、角度或碎片数量控制项随操作变化。选择 <strong>Surface</strong> 打开 <strong>Surface &amp; Effects</strong> 面板。 <strong>Firing</strong> 可切换可见投射物与即时命中，并控制穿透和触发频率。两种模式均以准星下的表面为目标。对准可破坏表面时，可见投射物沿该路径到达首次接触点，再应用配置的反弹与穿透。</p>
+<p>使用 <strong>Baked Surfaces</strong> 测试每个目标预设的响应。在 Slice 中，使用 <strong>Blade width</strong> 制作可见开口，使用 <strong>Respect armour protection</strong> 切割僵尸头盔周围裸露区域。</p><p>在示例中，Explosion 默认启用 <strong>Whole mesh</strong>。若要使用局部爆炸半径，请关闭此项。</p><p>示例组件默认启用 <strong>Synchronize Visual Results</strong>。符合条件的附属模型与其所属模型会同步显示结果；其他结果一经准备完成即显示。此设置独立于附属部件的音频设置。</p><p>在自己的兼容配置中，请将 <code>owner.BindVisualPublication(attachment, presenter)</code> 与 <code>DPT_VisualSynchronizer</code> 配合使用。该方法返回可释放的注册对象；如果无法注册附属部件，则返回 null。不再需要时请释放注册对象。呈现器上的 <code>SynchronizeVisualResults</code> 控制视觉呈现时序。</p>
+<div class="example"><p>选择 <strong>Dissolve</strong> ，命中静态道具或僵尸一次。打开 <strong>Surface</strong> ，为下次命中调整 <strong>Smooth steps</strong>、 <strong>Affect covering hand</strong> 和 <strong>Minimum scrap thickness</strong> 。按 <kbd>R</kbd> 重置后比较结果。</p></div>
+<div class="table-wrap"><table>
+<thead><tr><th scope="col">目标</th><th scope="col">测试方法</th></tr></thead>
+<tbody>
+<tr><td>墙</td><td>沿墙面切出一排相互重叠的孔。墙中烘焙的网格支持平滑开孔，并释放已分离的部分。切片背景墙可在仍固定的各段之间留下可见空隙。</td></tr>
+<tr><td>柱子</td><td>在同一位置反复使用 <strong>Bore</strong>。石材表面会产生不规则崩口，后续命中可深入去除柱体中的材料。</td></tr>
+<tr><td>方块</td><td>命中方块，切出分叉凹槽和中心崩口。凹槽是网格的一部分。</td></tr>
+<tr><td>树</td><td>将树冠置于相机与树干之间。命中可撕开树叶并延伸至树干，产生碎裂状开口。将 <strong>Objects to penetrate</strong> 在 <strong>Firing</strong>中设为 1 或更高。切开树冠下方的树干，使树叶脱离。</td></tr>
+<tr><td>僵尸</td><td>在 <strong>Projectiles</strong> 模式下，命中头盔可查看反弹和凹痕。再次命中凹痕可破坏该区域。分别在僵尸站立和布娃娃模式下测试损伤。</td></tr>
+</tbody>
+</table></div>
+<p>僵尸在初始姿态下呼吸，受到未使其倒地的命中时会短暂后仰。触发布娃娃后，物理系统接管动作。重置会恢复姿态和呼吸待机动画。</p>
+<p> <strong>Character</strong> 面板控制布娃娃响应，以及分离肢体是否保留关节骨架。 <strong>Ragdoll now</strong> 可直接将当前角色切换到物理模拟。重置恢复场景的初始目标状态并清除生成的碎片。</p>
+</section>
+<section aria-labelledby="repair-demo-heading" id="repair-demo">
+<h2 id="repair-demo-heading">试用修复控制项</h2>
+<p>在附带示例中打开 <strong>Character &gt; Repair</strong> 。开启 <strong>Automatic mesh repair</strong>、 <strong>Progressive wound healing</strong> 和 <strong>Regenerate detached limbs</strong>。选择 <strong>Timer</strong> 以进行可重复测试。若僵尸倒下，开启 <strong>Heal while ragdolled</strong> 让修复继续运行。</p>
+<h3>暂停部分再生</h3>
+<p>在 <strong>Limb Regrowth Limit</strong>下，选择 <strong>Regrow</strong> ，随后选择 <strong>Stump (35%)</strong> ，再进行符合条件的肢体切割。肢体会停留在接近限制值的最后一个有效阶段。这不是精确的肢体长度测量。选择 <strong>Finish (100%)</strong> 继续再生。 <strong>Hold (0%)</strong> 停止后续生长，但不会撤销之前的修复。</p>
+<h3>选择重新连接方向</h3>
+<p>切割前选择 <strong>Reconnect</strong> ，然后将 <strong>Reconnect Sweep Axis</strong> 设为 <strong>Local X</strong>、 <strong>Local Y</strong> 或 <strong>Local Z</strong>。使用 <strong>Reverse direction</strong> 反转扫描方向，或选择 <strong>Even</strong> 进行常规重新连接。Slice 模式使用大于零的 Blade width。比较方向时，先重置目标并进行新的分离。</p>
+<h3>比较更平滑的愈合</h3>
+<p>切换 <strong>Smooth Skinned Topology Healing</strong> 并观察各修复步骤之间的变化。它仅影响可见的蒙皮网格，不影响碰撞体或完成条件。不安全的步骤会使用常规修复显示。</p>
+<p>定向重新连接需要带空隙的兼容切口。无间隙切片不包含在此示例控制项中。</p>
+<p>附带示例中的 <strong>Character &gt; Repair &gt; Healing particles</strong> 默认关闭。当渐进式伤口愈合启用时，可开启此项，观察粒子随已提交的修复进度向内移动。此效果仅影响视觉表现。</p>
+<p><strong>Visual Fragment Recall</strong> 是一种独立的可选静态视觉效果。对于静态 Cuttable，启用 Automatic Mesh Repair、Progressive Wound Repair、Regenerate Detached Sections 和 Regenerate Isolated Fractures。设置 Independent Timer、Instant 和 Remove On Completion。在 Health &amp; Healing &gt; Advanced Geometry 中启用 Visual Fragment Recall（默认关闭）。使用 Recall Start Fraction 和 Limb Regeneration Duration 设置时序。该效果支持一次兼容的独立破碎，具有 1 至 4 个完整的受跟踪刚性快照碎片、匹配的均匀正变换，且没有转移的解剖结构、骨架或自定义渲染器属性块。临时视觉对象返回；原物理对象和碰撞体仍保持原位，直到修复完成。无效或缺失的碎片会取消效果，不覆盖修复权限。此效果与蒙皮 Cuttable 上的 Exact Multi Piece Slice Recall 不同。</p>
+</section>
+<section aria-labelledby="impacts-heading" id="impacts">
+<h2 id="impacts-heading">冲击配置和表面响应</h2>
+<p> <strong>Impact Profile</strong> 描述命中。 <strong>Surface Response</strong> 描述被命中材质的响应。两种资源均可通过 <strong>Assets &gt; Create &gt; DPT &gt; DeGen</strong>创建。</p>
+<div class="table-wrap"><table>
+<thead><tr><th scope="col">操作</th><th scope="col">结果</th></tr></thead>
+<tbody>
+<tr><td>Remove Volume</td><td><strong>Cylinder</strong> 沿命中方向开圆柱孔。 <strong>Box</strong> 使用宽度和高度。 <strong>Sphere</strong> 移除命中点周围的圆形体积。 <strong>Torn</strong> 添加不规则切口及可选的边缘翻片。</td></tr>
+<tr><td>Slice</td><td>沿平面分离网格。将 <strong>Slice Width</strong> 设为世界单位以去除一条带状区域。使用 <strong>Slice Axis</strong> 配置投射物驱动的切割，或在代码中传入世界空间平面法线。</td></tr>
+<tr><td>Fracture</td><td>将目标分裂为多个部分并施加冲量。 <strong>Explosion Radius</strong> 包含附近的可切割目标。半径为零时只影响被命中的目标。</td></tr>
+<tr><td>Dissolve</td><td>在烘焙后的静态或蒙皮网格上分阶段移除几何。有关时序和反馈，请参阅 <a href="#dissolve">Dissolve</a> 。</td></tr>
+</tbody>
+</table></div>
+<p><strong>Tear Count</strong> 和 <strong>Tear Length</strong> 塑造撕裂开口的边缘。将 <strong>Rim</strong> 设为 Flat、Entry、Exit 或 Both，并调整 <strong>Rim Lift</strong>。对于树叶或纸张等开放薄片，可关闭 <strong>Cap Cut Surfaces</strong> ，如需显示双面则使用双面材质。</p>
+<p>在 Impact Profile 中选择 <strong>Remove Volume &gt; Torn</strong>。将 <strong>Tear Length</strong> 设为大于零，并比较 <strong>Tear Direction</strong> 的效果：0 为向内翻折，0.5 为混合，1 为向外撕裂。设为 1 时没有可抬起的翻片。 <strong>Tear Irregularity</strong> 改变轮廓和翻片位置。保持种子不变，每次重置后命中同一位置，以查看变化。在配置 Inspector 中调整这两个滑块，而不是示例工具栏。</p>
+<p><strong>Chunk Shape</strong> 设置破碎样式。Angular 生成倾斜切面，Blocks 沿网格轴切割，Slabs 采用平行切割，Splinters 保留最长轴，Organic 对切割边缘作圆滑处理。 <strong>Fracture Pieces</strong> 为目标碎片数量。细小碎片及几何限制可能使实际数量减少。</p>
+<h3>切割样式与边缘处理</h3>
+<p>在 Cuttable Mesh 上指定 <strong>Default Surface</strong> 以及可选的按材质槽分配的 <strong>Surfaces</strong> 。已绘制区域可提供独立响应。配置中的 <strong>Surface Override</strong> 可以替换外层响应。</p>
+<p>表面默认使用配置的形状。对于体积移除， <strong>Cut Style</strong> 也可选择 <strong>Splinter</strong>、 <strong>Chip</strong>、 <strong>Crack</strong> 或 <strong>Tear</strong>。将 <strong>Crack Centre Chip</strong> 设为零时仅生成凹槽，最高设为 1 以按冲击半径缩放中心崩口。使用粗糙度设置改变切割边缘。增加细分会增加处理量和几何数量。</p>
+<p>为暴露的面指定 <strong>Interior Material</strong> 。 <strong>Write Vertex Colour</strong> 将 <strong>Interior Colour</strong> 写入支持读取顶点颜色的着色器。UV 缩放、偏移和旋转控制投影。未指定内部材质时， <strong>Inherit Surface Colour</strong> 会保留源顶点颜色，并从每个源区域使用一个代表性 UV，使原材质采样对应纹理区域，而非重复整张图集。</p>
+<p>在表面上启用 <strong>Smooth Impact Normals</strong> 以生成圆滑的凹痕与切口。配置的 <strong>Smooth Cut Normals</strong> 可对生成面进行平滑着色。示例 Blast 配置将其与粗糙度一起使用。</p>
+</section>
+<section aria-labelledby="dissolve-heading" id="dissolve">
+<h2 id="dissolve-heading">溶解</h2>
+<p>将 Impact Profile 的 <strong>Operation</strong> 设为 <strong>Dissolve</strong>。命中会在已烘焙的静态或蒙皮网格上开始限时侵蚀。对于动画目标，当接触点可定位到某个骨骼时，后续切割会跟随该骨骼。</p>
+<div class="table-wrap"><table>
+<thead><tr><th scope="col">设置</th><th scope="col">行为</th></tr></thead>
+<tbody>
+<tr><td>Radius and Depth</td><td>以世界单位设置最终尺寸。 <strong>Initial Size</strong> 设置首次切割所使用的比例。 <strong>Edge Variation</strong> 改变轮廓。</td></tr>
+<tr><td>Duration and Stages</td><td>设置最终切割的时间和最多八次切割。单阶段会在持续时间结束时进行一次完整尺寸的切割。持续时间为零时会在可调度后立即执行一次切割。</td></tr>
+<tr><td>Smooth Steps</td><td>若时间允许，可在配置阶段之间增加切割。默认关闭；运行额外切割时会增加几何工作量。</td></tr>
+<tr><td>Break Through</td><td>将最终切割延伸穿过命中的部分。保持关闭可把切割限制在 <strong>Depth</strong>。</td></tr>
+<tr><td>Affect Covering Hand</td><td>默认关闭。保护示例角色或 Wound Cover IK 报告的手。直接命中仍可溶解手部。如果没有安全的间隙，可跳过该阶段。</td></tr>
+<tr><td>Minimum Scrap Thickness</td><td>在最终切割中移除新分离的薄碎片。默认为 0.006 世界单位。设为零可保留碎片。</td></tr>
+</tbody>
+</table></div>
+<h3>材质与反馈</h3>
+<p>为侵蚀面指定 <strong>Interior Material</strong> 。空槽会复用命中的材质。若要给新面着色，设置 <strong>Interior Colour</strong>、启用 <strong>Write Vertex Colour</strong> ，并使用可读取顶点颜色的材质。</p>
+<p>在 <strong>Start Feedback</strong> 和 <strong>Completion Feedback</strong>中指定自己的粒子预制体和音频片段。溶解成功且网格发生变化后播放完成反馈。使用 <strong>Override Surface Feedback</strong> 可用配置的反馈替代被命中表面的反馈。</p>
+<h3>时序与性能</h3>
+<p><code>ApplyImpact</code> 在溶解结束时完成。 <code>CutCompleted</code> 报告每次几何提交。所有目标一次仅调度一个溶解阶段。若中间切割逾期，可跳过。在增加阶段数量前，请在有代表性的网格上比较 <code>processingMilliseconds</code> 和 <code>commitMilliseconds</code> 。</p>
+</section>
+<section aria-labelledby="materials-heading" id="materials">
+<h2 id="materials-heading">穿透与护甲</h2>
+<h3>单个网格内的切割深度</h3>
+<p>对于圆柱、方盒和撕裂切割， <strong>Through</strong> 沿冲击方向穿过命中的网格。关闭此项，并使用 <strong>Depth</strong> 制作非贯通切割。Blast 使用半径决定自然深度。启用 <strong>Limit Depth</strong> 可指定凹坑深度，启用 <strong>Vary Blast Shape</strong> 可通过种子改变轮廓与形状。表面可提供自身的凹坑或破口深度。对于蒙皮网格，包括护甲破口在内的贯通切割可以穿过命中部位，并在另一部位前方的空隙处结束。穿过躯干前方的手部时，躯干保持完整。</p>
+<h3>从一个对象延伸到另一个对象</h3>
+<ol>
+<li>使用 <strong>Remove Volume</strong> 并在 Impact Profile 上设置 <strong>Objects to Penetrate</strong> 。值为 1 时允许穿过一个对象，随后在下一接触点停止。</li>
+<li>在可被穿过的每个表面响应上启用 <strong>Allow Penetration</strong> 。配置的 <strong>Power</strong> 还须达到该表面的 <strong>Resistance</strong>。</li>
+<li>对于实体投射物使用 <strong>Impact Projectile</strong> 。示例中的 <strong>Instant hit</strong> 模式展示了基于射线的命中采用同样规则。下一个接触点会解析自己的表面、切割样式和反馈。自定义命中循环需要处理接触之间的延续。</li>
+</ol>
+<div class="callout"><p><strong>Through</strong> 决定单个网格内部的切割。 <strong>Objects to Penetrate</strong> 决定命中在对象之间的延续范围。</p></div>
+<h3>护甲与分层表面</h3>
+<p>在护甲响应上设置 <strong>Protect From Slice</strong> ，并在 Slice 配置上启用 <strong>Respect Slice Protection</strong> 。切片跨度中受保护部分保持完整，未保护的部分被切开。受保护的 Slice 使用最小 1 mm 开口。</p>
+<p><strong>Use Profile Geometry</strong> 使用配置中的体积形状和粗糙度，保留目标材质、区域事件和效果。</p>
+<p>给护甲板材质槽或表面区域分配护甲响应。设置 <strong>Ricochet Chance</strong> 作为完整护甲的实体投射物反弹概率，并设置正值 <strong>Crater Depth</strong> 以产生凹痕。为响应指定 <strong>Underlying Surface</strong> ，以显示护甲下不同的材质和反馈。</p>
+<p>随后命中凹坑可破坏表面。启用 <strong>Bore Through On Breach</strong> 进行贯通切割，或者保持关闭并设置 <strong>Breach Depth</strong> 以按世界单位限制额外深度。较浅的破口可以保留远侧的护甲板。为角色设置深度时，请沿斜向接触路径测量模型厚度。</p>
+<p>示例在护甲与头盔凹痕上使用平滑着色。僵尸身体具有独立的组织表面响应，使用单独的内部材质和命中效果。</p>
+</section>
+<section aria-labelledby="areas-heading" id="areas">
+<h2 id="areas-heading">表面区域和角色</h2>
+<h3>给面分配响应</h3>
+<ol>
+<li>在 <strong>Open Tool</strong>中，从 <strong>Mesh Target</strong> 选择渲染器并打开 <strong>Surface Areas</strong> 选项卡。</li>
+<li>选择 <strong>Add Area</strong>。为区域命名并分配 <strong>Response</strong>。拖动选择面，Shift 拖动框选，或按住 Ctrl/Cmd 从选区中减去面。</li>
+<li>点击 <strong>Assign Selected Faces</strong>。分配结果保存在烘焙中，并由引用该资源的目标共享。使用 <strong>Select Area Faces</strong> 检查区域，或使用 <strong>Unassign Faces</strong> 将选定面恢复为默认响应。</li>
+</ol>
+<p>示例僵尸生成的 <code>.dptimpactbake</code> 文件会在窗口中显示其面分配。要绘制这些面，请选择 <strong>Create Editable Copy</strong> 并把新资源指定给相应的 Cuttable Mesh。</p>
+<p>区域可继承接收器的反应，通过 <strong>None</strong> 抑制反应，或请求 <strong>Ragdoll On Hit</strong>、 <strong>Ragdoll On Cut</strong> 或 <strong>Ragdoll On Separation</strong>。对于自定义响应，在区域中输入 <strong>Event Key</strong> ，并在 Cuttable Mesh 的 <strong>Events &gt; Area Events</strong> 中添加匹配条目。将该条目的 <strong>On Hit</strong> 事件绑定到脚本。</p>
+<h3>设置角色</h3>
+<p>在角色根对象添加 <strong>Impact Receiver</strong> 并指定身体及其他可切割渲染器。使用骨骼碰撞体将接触传递给移动中的蒙皮角色；若命中还应切割相交的衣物或护甲渲染器，请开启 <strong>Affect All Intersecting Meshes</strong> 。</p>
+<p><strong>Follow Detached Bones</strong> 使模块化部件保留在骨架分支上。为眼睛、头发等部件设置 <strong>Attachment Bone Name</strong> 。使用 <strong>Attachment Owner</strong> 将独立部件关联至身体网格。对不应触发角色反应的装饰部件，取消 <strong>Affects Character Reaction</strong> 。</p>
+<p>对于分离肢体， <strong>Rigid Snapshot</strong> 将当前姿态用作刚性碎片。 <strong>Skinned Ragdoll</strong> 保留带关节的骨架。 <strong>Keep In Mesh</strong> 将分离区域保留在原始渲染器上。 <strong>Static</strong> 创建使用静态碰撞体、可独立切割的碎片。这些模式独立于接收器的整个角色布娃娃反应。</p>
+<h3>解剖内部结构与材质层</h3><p>使用 Anatomical Interior 对齐内部几何。它不同于 Custom Interior 伤口嵌入物和可独立命中的材质层。在支持的首次贯通开孔中，经验证的内部切割可能在外部网格之后完成；重置会取消尚未完成的工作。有关设置和限制，请参阅 <a href="index.html#anatomical-interior">解剖内部结构指南</a> 。</p><p>共享骨架上的开放衣物、小型刚性叠层和紧凑的混合蒙皮有限分层有不同要求。后两种为经过验证的可选处理方式。配置新目标前，请参阅 <a href="index.html#material-layers">材质层与共享骨架</a> 。</p><h3>安全遮盖伤口</h3><p>Wound Cover IK 可自动解析 Humanoid。对于 Generic 骨架，请指定可用的上臂、前臂、手以及胸部和髋部，并根据身体调整 Clearance 和 Torso Radius。请求成功不代表已经接触：在 LateUpdate 后检查 <code>IsPoseApplied</code> 和 <code>ActiveHand</code> 。如果另一侧手臂无法安全遮盖伤口，则恢复常规动画。</p></section>
+<section aria-labelledby="physics-heading" id="physics">
+<h2 id="physics-heading">碰撞体与烘焙损伤网格</h2>
+<div class="table-wrap"><table>
+<thead><tr><th scope="col">碰撞体模式</th><th scope="col">用途</th></tr></thead>
+<tbody>
+<tr><td>Automatic</td><td>静态网格使用三角形碰撞，动态碎片使用凸形碰撞，蒙皮目标使用配置的骨骼碰撞体。</td></tr>
+<tr><td>Keep Existing</td><td>保留配置好的碰撞体。碰撞仍可能覆盖渲染网格中已打开的区域。</td></tr>
+<tr><td>Exact Static</td><td>静态及运动学碰撞使用切割后的三角形。动态刚体使用凸形碰撞。</td></tr>
+<tr><td>Convex</td><td>对动态刚体使用凸包。凸包可能跨越狭窄的孔洞及凹陷区域。</td></tr>
+<tr><td>Compound Boxes</td><td>使用多个方盒近似体积。近似结果可能仍覆盖小孔，并且会使用更多碰撞体组件。</td></tr>
+<tr><td>None</td><td>禁用目标渲染器上的碰撞体，不创建替代碰撞体。</td></tr>
+</tbody>
+</table></div>
+<p>对于切片或破碎后仍应留在原地的背景墙，使用 <strong>Static</strong> 作为 <strong>Detached Pieces</strong> 的设置。将 Slice 设为正宽度以显示切割线。零宽度会让两段继续接触。在物理碎片目标上启用 <strong>Release All Static Pieces</strong> 以同时释放剩余部分。</p>
+<p><strong>Supported By</strong> 将独立静态网格（如树冠）关联到固定树干。如果树干失去顶部，剩余树冠会作为一个可切割部件落下。</p>
+<p><strong>Anchor Static Base</strong> 保留仍延伸至支撑带的部分，并在上部断开时释放。使用 <strong>Static Base Fraction</strong> 沿网格局部 Y 轴设置支撑带。 <strong>Simple Explosion Colliders</strong> 对破碎碎片使用拟合方盒。若更准确的碰撞形状值得增加烹制时间，可关闭此项。</p>
+<h3>准备承受连续命中的墙体</h3>
+<ol>
+<li>使用正缩放的封闭长方体、一种材质且无已绘制表面区域。烘焙网格并保持 <strong>Cap Cut Surfaces</strong> 启用。</li>
+<li>选择 <strong>Automatic</strong> 或 <strong>Exact Static</strong>。启用 <strong>Use Baked Damage</strong>，设置 <strong>Cell Size (World)</strong> 并点击 <strong>Bake Damage Grid</strong>。</li>
+<li>测试预期的最小孔洞。较小的单元格保留更多细节，但会增加内存与几何处理量。大型结构尽可能分成较小区段烘焙。</li>
+</ol>
+<p>兼容命中会更新受影响的单元块及相连部分。若操作超出网格支持的形状与表面设置，则现有损伤会转交三角形切割器。蒙皮网格使用常规网格烘焙。</p>
+</section>
+<section aria-labelledby="api-heading" id="api">
+<h2 id="api-heading">运行时接入</h2>
+<p>使用 <code>DPT.MeshImpact</code> 命名空间，在 Unity 主线程调用组件。如果游戏逻辑取决于几何和碰撞体何时更新，请等待结果。脚本命中应传入接触点的世界空间位置、方向和法线。</p>
+<p>判断孔洞是否贯通前，请先检查结果。 <code>throughBoreFallback</code> 表示 DeGen 无法封闭贯通切口，改为生成浅凹陷。 <code>localRecessFallback</code> 表示生成局部凹陷以保留之前的损伤。 <code>usedRecovery</code> 本身不能说明最终形状。</p>
+<pre><code>using DPT.MeshImpact;
+using System.Threading.Tasks;
+using UnityEngine;
+
+public class MeshDamage : MonoBehaviour
+{
+    public DPT_ImpactProfile profile;
+
+    public async Task&lt;DPT_ImpactReport&gt; Cut(
+        DPT_Cuttable target, RaycastHit hit, Vector3 direction)
+    {
+        return await target.ApplyImpact(profile, hit.point, direction, hit.normal);
+    }
+}</code></pre>
+<ul>
+<li><code>Slice(profile, point, planeNormal)</code> 直接设置平面。五参数重载还接收冲击方向与接触法线。</li>
+<li><code>SeverSkinnedLimb(profile, branch, point, direction, normal)</code> 使用 Remove Volume 配置与所选的骨骼分支。</li>
+<li><code>DPT_ImpactReceiver.ApplyImpact</code> 路由至受影响的角色网格并返回报告数组。 <code>DPT_ImpactProjectile.Hit</code> 接收投射物上的自定义碰撞体接触。</li>
+<li><code>PrepareAsync()</code> 在加载时准备 Cuttable Mesh。 <code>ResetDamage()</code> 恢复网格并清除其碎片。在接收器上还会恢复原始角色骨架。</li>
+</ul>
+<p>对于包含 <strong>Impact Projectile</strong>的预制体，将 <strong>Layers</strong> 设为接受的层。 <strong>After Impact</strong> 设置投射物在停止接触点保留、禁用还是销毁。快速移动的投射物启用 <strong>Swept Detection</strong> 。</p>
+<h3>事件与反馈</h3>
+<p>使用 <strong>On Impact</strong> 对接触作出反应， <strong>On Cut Completed</strong> 处理成功请求， <strong>On Separated</strong> 处理分离碎片， <strong>On Failure</strong> 处理失败。如果回调需要新网格，请检查 <code>meshChanged</code> 。若该体积已被去除，成功请求可能被合并。</p>
+<p>对于整个角色的逻辑，在物理骨架启用时使用接收器的 <strong>On Ragdolled</strong> ，恢复时使用 <strong>On Ragdoll Reset</strong> 。 <strong>On Post Impact</strong> 按受影响网格触发。</p>
+<p>配置和表面可在命中、切割或分离时播放池化的预制体与音频。 <strong>Override Surface Feedback</strong> 使用配置的反馈。 <strong>Spatial Cooldown</strong> 和 <strong>Spatial Radius</strong> 限制邻近接触处重复效果。要播放独立反馈，请调用 <code>DPT_ImpactEffects.Play</code> ，传入设置、世界空间位置及法线。</p>
+</section>
+<section aria-labelledby="performance-heading" id="performance">
+<h2 id="performance-heading">性能与故障排查</h2>
+<h3>首次命中与快速连续命中</h3>
+<p>启用 <strong>Prepare On Start</strong> 或在游戏开始前调用 <code>PrepareAsync()</code> 。示例可在启动时准备首次命中。兼容的排队体积命中共享姿态捕获、网格上传和碰撞体处理。 <strong>Burst Batch Size</strong> 限制共享一次提交的命中数量， <strong>Queue Limit</strong> 限制等待中的请求数量。</p>
+<p>连续命中测试中，应比较 <code>processingMilliseconds</code> （几何处理）、 <code>batchProcessingMilliseconds</code> （共享后台任务）、 <code>commitMilliseconds</code> （应用结果）及 <code>totalMilliseconds</code> （完整请求）。在每份报告中检查 <code>batchSize</code>、三角形数量、 <code>succeeded</code>、 <code>meshChanged</code> 和 <code>message</code> 。</p>
+<p>在支持的平台上，几何处理可在工作线程运行。Unity 网格上传与场景更改在主线程执行。精确静态碰撞体可以复用渲染网格。碰撞体烹制及碎片同样影响帧耗时。WebGL 在主线程处理几何，所以请在 Player 构建中使用代表性目标和命中频率测试。</p>
+<h3>几何与未生效的切割</h3>
+<ul>
+<li><strong>命中后没有出现新面。</strong> 检查报告是否因已有孔洞而合并、发生反弹、力度不足、队列已满或超时。检查碰撞体与可见网格是否仍对齐。</li>
+<li><strong>边缘看起来粗糙。</strong> 检查源模型比例、形状分段与网格单元格大小。 <strong>Protect Closed Meshes</strong> 可通过对输入进行采样来恢复部分难以封闭的切口。恢复可能简化小细节。检查 <code>usedRecovery</code> 以识别这些切割。</li>
+<li><strong>薄片生成了不需要的封口面。</strong> 关闭 <strong>Cap Cut Surfaces</strong> 适用于带孔薄片；如果开口需要内壁，则为模型制作实际厚度。</li>
+<li><strong>重复切割变得耗时。</strong> 使用整洁且绕序一致的三角形，减少不需要细节的高密度区域。将大型静态结构分成适当区段，对兼容的墙体使用烘焙网格，并控制碎片数量。重叠的壳层、非流形边及极端缩放比例可能使切割产生歧义。</li>
+</ul>
+<div class="callout"><p>为 LOD 变体、网络同步、损伤保存和导航更新分别规划接入。在围绕特定命中频率构建游戏玩法前，请在目标硬件上测试切割及碰撞体行为。</p></div>
+</section>
+<div class="callout"><p>有关动画恢复、被动结构支撑以及共享的首次冲击准备，请参阅当前使用指南中的 <a href="index.html#repair-demo">修复与再生</a> 和 <a href="index.html#performance">性能与烘焙</a> 。</p></div><p class="back-top"><a href="#top">返回顶部</a></p><footer class="footer">DPT Games</footer></main>
+<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "8e179a1cf8eb4d4abe8a988a18e4a97b"}'></script><!-- End Cloudflare Web Analytics -->
+</body>
+</html>
